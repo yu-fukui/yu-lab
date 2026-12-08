@@ -36,7 +36,7 @@
   .filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink);
     padding:6px 14px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer;min-height:44px}
   .filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;padding-bottom:56px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px;padding-bottom:56px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
   .shot{aspect-ratio:16/10;background:var(--tag);display:flex;align-items:center;justify-content:center;
     color:var(--muted);font-size:.85rem;position:relative}
@@ -69,6 +69,17 @@
   footer p{margin:0 0 6px}
   footer{padding:20px 0;color:var(--muted);font-size:.875rem}
   @media (max-width:520px){ nav a{margin-left:.8em;display:inline-flex;align-items:center;min-height:44px} .logo small{margin-left:.35em} .hero{padding:36px 0 24px} .contact{padding:28px 0} .contact .notebtn{display:flex;justify-content:center;width:100%} }
+  .filters{scroll-margin-top:16px}
+  .card .body h2{line-height:1.4;overflow-wrap:anywhere}
+  .card .body p{line-height:1.65}
+  .btn[href]:active,.filters button:active,nav a:active{box-shadow:inset 0 0 0 2px currentColor}
+  .back-to-filters{position:fixed;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10;background:var(--ink);color:var(--bg);text-decoration:none;font-size:.875rem;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .back-to-filters[hidden]{display:none}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .btn.primary.disabled{opacity:1;background:#343c3b;color:#b6c2be}
+    :root:not([data-theme="light"]) .btn.ghost,:root:not([data-theme="light"]) .filters button[aria-pressed="false"]{border-color:#69737c}
+  }
+  @media (max-width:520px){ .card .shot{aspect-ratio:16/9} header nav{display:flex;align-items:center;gap:12px} header nav a{margin-left:0} }
 </style>
 </head>
 <body>
@@ -90,9 +101,10 @@
 
   <section id="list">
     <div class="wrap">
-      <div class="filters" id="filters" role="group" aria-label="用途で絞り込む"></div>
+      <div class="filters" id="filters" role="group" aria-label="用途で絞り込む" tabindex="-1"></div>
       <p class="count" id="count" aria-live="polite"></p>
       <div class="grid" id="grid"></div>
+      <a class="back-to-filters" id="toFilters" href="#filters" hidden>絞り込みへ戻る</a>
     </div>
   </section>
 
@@ -127,7 +139,7 @@ function render(filter){
         ? `<a class="btn primary" href="${esc(d.url)}"${/^https?:\/\//.test(d.url) ? ' target="_blank" rel="noopener"' : ""}>${esc(d.cta || "デモを開く")}</a>`
         : `<span class="btn primary disabled">準備中</span>`;
       return `
-      <article class="card">
+      <article class="card" data-id="${esc(d.id)}">
         <div class="shot">
           <span class="fallback">${esc(d.name)}</span>
           ${d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy" width="640" height="400" onerror="this.remove()">` : ""}
@@ -164,6 +176,18 @@ function load(){
     .catch(() => { grid.innerHTML = '<p class="loaderr">一覧を読み込めませんでした。<button type="button" onclick="location.reload()">再読み込み</button></p>'; });
 }
 load();
+
+// 絞り込みへ戻る：絞り込みが画面の上へ出ていて、上へ戻ろうとしているときだけ出す。下の欄が見えたら隠す
+(function(){
+  const btn=document.getElementById("toFilters"), f=document.getElementById("filters"), c=document.getElementById("contact");
+  if(!("IntersectionObserver" in window)) return;
+  let above=false, atEnd=false, goingUp=false, lastY=scrollY;
+  const upd=()=>{btn.hidden=!(above&&!atEnd&&goingUp);};
+  addEventListener("scroll",()=>{const y=scrollY; if(Math.abs(y-lastY)>8){goingUp=y<lastY; lastY=y; upd();}},{passive:true});
+  new IntersectionObserver(es=>{es.forEach(e=>{above=!e.isIntersecting && e.boundingClientRect.top<0;});upd();}).observe(f);
+  new IntersectionObserver(es=>{es.forEach(e=>{atEnd=e.isIntersecting;});upd();}).observe(c);
+  btn.addEventListener("click",e=>{e.preventDefault();f.scrollIntoView({behavior:"smooth",block:"start"});f.focus({preventScroll:true});});
+})();
 </script>
 </body>
 </html>
