@@ -80,6 +80,19 @@
     "howto": []
   },
   {
+    "id": "vote",
+    "name": "投票アプリ",
+    "summary": "（説明文は確認中）",
+    "industries": [
+      "業種を問わず"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": []
+  },
+  {
     "id": "game-fukui",
     "name": "福井、一位へ。",
     "summary": "福井の名物を落として、合体させていくゲーム。",
