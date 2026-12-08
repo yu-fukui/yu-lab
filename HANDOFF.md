@@ -5,6 +5,7 @@
 ## いまの状態
 - 公開中：https://yu-lab.fukui-fukui.com/ （GitHub Pages・main の / から）。リポジトリ：yu-fukui/yu-lab
 - DNS：さくらインターネット。`yu-lab` CNAME → `yu-fukui.github.io.`
+- mitekara-web のサムネは数字の帯を外した画像（数字の裏付けをメインが代表に確認中）。
 - 仮公開のため `noindex`。正式公開の OK が出たら外す。
 - 作業は main に直接（代表の指示）。
 - 代表の指示（12/8）：「準備中やサムネ無しがなくなるまで進めて」「各セクションごとに codex のレビューを入れてブラッシュアップ」。
@@ -15,7 +16,9 @@
 - `index.html`：一覧。`demos.json` を読んでカードを出す。画像が読めないときは名前を表示。
 - `demo.html?id=…`：紹介ページ。
 - `demos.json` の項目：id, name, summary, industries, image, url, status(open/soon), cta, note, kind, features, howto
-  - `kind`：`サービス紹介`／`サイトの見本`／`作り方の記事`／`画面の紹介`／`運用中のサイト`。カードに印が付く。
+  - `kind`：`操作デモ`／`ゲーム`／`ダウンロード`／`会話例`／`運用中のサイト`／`サービス紹介`／`サイトの見本`／`作り方の記事`。カードに印が付く。
+  - `categories`：絞り込み用（業務ツール／動画・制作／イベント・投票／店舗・集客／採用・研修／地域・観光／ゲーム）。`industries` は対象者タグとしてカードに出す。
+  - 準備中の表示はボタン1か所だけ（画像・バッジには出さない）。
 - `images/<id>.webp`：カードの画像（640×400）。公開中は実際の画面を撮影。
 - `games/coffee/`：わたしのコーヒーの木（Artifact から）。
 - `samples/`：Artifact から置いた見本（hikari-to-kami, mirai-seiki, koenavi, threads-kit）と LINE ボットの紹介（linebot）。
