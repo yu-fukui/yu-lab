@@ -28,10 +28,10 @@
   .logo small{font-weight:400;color:var(--muted);margin-left:.5em;font-size:.8rem}
   nav a{color:var(--ink);text-decoration:none;margin-left:1.2em;font-size:.92rem}
   .hero{padding:56px 0 36px}
-  .hero h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 .4em;line-height:1.4}
+  .hero h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 .4em;line-height:1.4;word-break:auto-phrase;text-wrap:balance}
   .hero p{margin:0;color:var(--muted);max-width:40em}
   .note{display:inline-block;margin-top:18px;background:var(--warn-bg);color:var(--warn);
-    padding:6px 12px;border-radius:6px;font-size:.85rem}
+    padding:6px 12px;border-radius:6px;font-size:.875rem}
   .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
   .filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink);
     padding:6px 14px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
@@ -61,23 +61,23 @@
   .contact h2{margin:0 0 .3em;font-size:1.2rem}
   .contact p{margin:0;color:var(--muted)}
   footer{padding:20px 0;color:var(--muted);font-size:.8rem}
-  @media (max-width:520px){ nav a{margin-left:.8em} .logo small{margin-left:.35em} }
+  @media (max-width:520px){ nav a{margin-left:.8em;display:inline-flex;align-items:center;min-height:44px} .logo small{margin-left:.35em} .hero{padding:36px 0 24px} }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <div class="logo">YU Lab<small>デモ一覧</small></div>
-    <nav><a href="#list">デモ</a><a href="#contact">お問い合わせ</a></nav>
+    <nav><a href="#list">デモを見る</a><a href="#contact">お問い合わせ</a></nav>
   </div>
 </header>
 
 <main>
   <section class="hero">
     <div class="wrap">
-      <h1>AIで作ったシステムを、<br>その場で試せるデモに。</h1>
-      <p>見積・請求の管理、問い合わせ窓口のチャット、PDFの整理、写真の投票など。ブラウザで開いて、そのまま試せます。サービスの紹介ページも載せています。</p>
-      <span class="note">デモに入っているデータは架空のものです。実在の会社・制度・人物とは関係ありません。</span>
+      <h1>AIで作ったアプリ・ツールのデモ一覧</h1>
+      <p>YU Lab が AI を使って作ったアプリやツールを紹介します。写真・動画の投票アプリや、ブラウザで遊べるゲームは、その場で試せます。配布しているツールやサービスの紹介ページ、サイトの見本も載せています。</p>
+      <span class="note">デモにあらかじめ入っているサンプルデータは架空です。実在の会社・制度・人物とは関係ありません。</span>
     </div>
   </section>
 
