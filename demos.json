@@ -26,6 +26,32 @@
     "cta": "note で入手する"
   },
   {
+    "id": "mask-tracker",
+    "name": "Mask Tracker for Premiere",
+    "summary": "Premiere でトラッキングしたマスクの動きを、テキスト・グラフィック・画像に貼る Mac 用の拡張機能。",
+    "industries": [
+      "動画編集"
+    ],
+    "image": "images/mask-tracker.png",
+    "url": "https://note.com/yuchannel/n/na7d1f83e1b02",
+    "status": "open",
+    "cta": "note で入手する",
+    "note": "https://note.com/yuchannel/n/na7d1f83e1b02",
+    "features": [
+      "トラッキング済みのマスクの動きを、ボタン2つで別のクリップに貼る",
+      "位置・スケール・回転のキーフレームがコマごとに入る",
+      "置いてある位置・大きさ・角度はそのまま、動いた分だけを足す",
+      "もう一度押すと、前のキーを消して貼り直す",
+      "通信しない。プロジェクトファイルは読むだけで書き換えない",
+      "動作環境：Mac のみ、Premiere Pro 2026・2027（26.0 以降）。β版"
+    ],
+    "howto": [
+      "Premiere でマスクを作って、トラッキングする",
+      "パネルの「保存してマスクを読み込む」を押す",
+      "貼りたいテキストなどを選んで「選んだクリップに貼る」を押す"
+    ]
+  },
+  {
     "id": "vote",
     "name": "写真・動画 投票アプリ「みんなで投票」",
     "summary": "写真や動画を持ち寄って、匿名で投票して競うアプリ。回をつくれば、その場で試せます。",
