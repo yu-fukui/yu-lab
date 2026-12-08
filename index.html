@@ -24,8 +24,8 @@
       <p>YU Lab は、YU の仕事と、作ったものを紹介するサイトです。福井で、動画・Web 制作と SNS 運用をしています。プログラムは書かずに、AI で業務ツールや投稿の自動化を作っています。</p>
       <p>作ったものは、このサイトで試せます。</p>
       <div class="cta-row">
-        <a class="btn primary" href="demos.html">デモを見る</a>
-        <a class="btn ghost" href="about.html">できることを見る</a>
+        <a class="btn primary" href="services.html">頼めることを見る</a>
+        <a class="btn ghost" href="demos.html">デモを見る</a>
       </div>
     </div>
   </section>
@@ -62,15 +62,16 @@
 
   <section class="contact" id="contact">
     <div class="wrap">
-      <h2>制作記事</h2>
-      <p>作ったもの、つまずいた所、かかった費用を note にまとめています。</p>
-      <p><a class="notebtn" href="https://note.com/yuchannel" target="_blank" rel="noopener">YU Lab の note を読む</a></p>
+      <h2>ご相談の窓口は準備中です</h2>
+      <p>それまでは、作ったものと作り方を note の制作記事でご覧いただけます。</p>
+      <p><a class="notebtn" href="https://note.com/yuchannel" target="_blank" rel="noopener">note で制作記事を読む</a></p>
     </div>
   </section>
 </main>
 
 <footer><div class="wrap"><p class="fnote">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p>運営：YU Lab　© YU Lab</p></div></footer>
 <script>
+if (location.hash === "#list") location.replace("demos.html#list");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PICK = ["vote","sales","chatbot","game-coffee","game-fukui","odekake"];
 fetch("demos.json").then(r => { if(!r.ok) throw 0; return r.json(); }).then(all => {
