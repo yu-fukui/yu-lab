@@ -75,19 +75,23 @@
   .detail .actions{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:16px;max-width:none}
   .detail .actions .btn{flex:0 1 360px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:8px 12px}
   .detail .shot{border-radius:12px;border:1px solid var(--line);max-width:720px;margin-top:28px}
-  .detail .notice{margin:16px 0 0;color:var(--muted)}
+  .detail .notice{margin:12px 0 0;color:var(--muted);max-width:42em}
+  .detail .cap{margin:6px 0 0;color:var(--muted);font-size:.8rem}
+  .back,header nav a{display:inline-flex;align-items:center;min-height:44px}
+  main button{min-height:44px;padding:0 14px;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  .btn[href]:active,nav a:active{box-shadow:inset 0 0 0 2px currentColor}
   .detail .note{display:inline-block}
   .detail h2{font-size:1.05rem;margin:28px 0 .4em}
   .detail ul,.detail ol{margin:0;padding-left:1.4em}
   .back{display:inline-block;margin-bottom:16px;color:var(--muted);font-size:.9rem}
-  @media (max-width:520px){ .detail{padding-top:24px} }
+  @media (max-width:520px){ .detail{padding-top:24px} .detail .shot{aspect-ratio:16/9} }
 </style>
 </head>
 <body>
 <header><div class="wrap"><a class="logo" href="./" style="color:inherit;text-decoration:none">YU Lab</a>
 <nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html">デモ</a><a href="./#articles">制作記事</a></nav></div></header>
 <main class="detail"><div class="wrap" id="main">読み込み中…</div></main>
-<footer><div class="wrap"><p style="margin:0 0 6px">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p style="margin:0">運営：YU Lab　© YU Lab</p></div></footer>
+<footer><div class="wrap"><p style="margin:0 0 6px">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p style="margin:0">この紹介サイトの運営：YU Lab　© YU Lab</p></div></footer>
 <script>
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const id = new URLSearchParams(location.search).get("id");
@@ -111,9 +115,11 @@ function show(d){
     <p class="lead">${esc(d.summary)}</p>
     ${d.status==="open" ? "" : '<p class="status">デモは公開の準備中です。</p>'}
     <div class="tags">${d.industries.map(i=>`<span>${esc(i)}</span>`).join("")}</div>
-    ${btn || noteLink ? `<div class="actions">${btn}${noteLink}</div>` : ""}
-    <div class="shot"><span class="fallback">${esc(d.name)}</span>${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.shotAlt||"")}" width="640" height="400" onerror="this.remove()">` : ""}</div>
+    ${d.operator ? `<p class="notice">${esc(d.operator)}</p>` : ""}
     ${d.notice ? `<p class="notice">${esc(d.notice)}</p>` : ""}
+    ${btn || noteLink ? `<div class="actions">${btn}${noteLink}</div>` : ""}
+    <div class="shot"><span class="fallback" aria-hidden="true">${esc(d.name)}</span>${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.shotAlt||"")}" width="640" height="400" onerror="this.remove()">` : ""}</div>
+    ${d.shotCaption ? `<p class="cap">${esc(d.shotCaption)}</p>` : ""}
     ${hl}${feats}${how}`;
 }
 if(!id){ el.innerHTML = back + '<p>紹介ページが指定されていません。</p>'; }
@@ -121,7 +127,7 @@ else fetch("demos.json").then(r => { if(!r.ok) throw new Error(r.status); return
   const d = demos.find(x=>x.id===id);
   if(!d){ el.innerHTML = back + '<p>この紹介ページは見つかりませんでした。<a href="demos.html#list">デモ一覧へ</a></p>'; return; }
   show(d);
-}).catch(() => { el.innerHTML = back + '<p>読み込めませんでした。<button type="button" onclick="location.reload()">再読み込み</button></p>'; });
+}).catch(() => { el.innerHTML = back + '<p role="alert">読み込めませんでした。<button type="button" onclick="location.reload()">再読み込み</button></p>'; });
 </script>
 </body>
 </html>

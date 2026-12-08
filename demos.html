@@ -80,7 +80,7 @@
     :root:not([data-theme="light"]) .btn.primary.disabled{opacity:1;background:#343c3b;color:#b6c2be}
     :root:not([data-theme="light"]) .btn.ghost,:root:not([data-theme="light"]) .filters button[aria-pressed="false"]{border-color:#69737c}
   }
-  @media (max-width:520px){ .card .shot{aspect-ratio:16/9} header nav{display:flex;align-items:center;gap:12px} header nav a{margin-left:0} }
+  @media (max-width:520px){ .back-to-filters{left:0;right:0;bottom:0;border-radius:0;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);min-height:calc(44px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(0,0,0,.15)} .card .shot{aspect-ratio:16/9} header nav{display:flex;align-items:center;gap:12px} header nav a{margin-left:0} }
 </style>
 </head>
 <body>
@@ -133,7 +133,7 @@ const countEl = document.getElementById("count");
 function render(filter){
   const list = DEMOS.filter(d => !filter || (d.categories || []).includes(filter));
   countEl.textContent = (filter ? filter + "：" : "すべて：") + list.length + "件";
-  grid.innerHTML = list.map(d => {
+  grid.innerHTML = list.map((d, i) => {
       const open = d.status === "open" && d.url;
       const showNote = d.note && d.note !== d.url;
       const live = d.status === "open";
@@ -144,8 +144,8 @@ function render(filter){
       return `
       <article class="card" data-id="${esc(d.id)}">
         <div class="shot">
-          <span class="fallback">${esc(d.name)}</span>
-          ${d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy" width="640" height="400" onerror="this.remove()">` : ""}
+          <span class="fallback" aria-hidden="true">${esc(d.name)}</span>
+          ${d.image ? `<img src="${esc(d.image)}" alt="" loading="${i === 0 ? "eager" : "lazy"}" width="640" height="400" onerror="this.remove()">` : ""}
           ${live && d.kind ? `<span class="badge kind">${esc(d.kind)}</span>` : ""}
         </div>
         <div class="body">
@@ -177,7 +177,7 @@ render("");
 function load(){
   fetch("demos.json").then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => { DEMOS = d; setup(); })
-    .catch(() => { grid.innerHTML = '<p class="loaderr">一覧を読み込めませんでした。<button type="button" onclick="location.reload()">再読み込み</button></p>'; });
+    .catch(() => { grid.innerHTML = '<p class="loaderr" role="alert">一覧を読み込めませんでした。<button type="button" onclick="location.reload()">再読み込み</button></p>'; });
 }
 load();
 
@@ -186,11 +186,12 @@ load();
   const btn=document.getElementById("toFilters"), f=document.getElementById("filters"), c=document.getElementById("contact");
   if(!("IntersectionObserver" in window)) return;
   let above=false, atEnd=false, goingUp=false, lastY=scrollY;
-  const upd=()=>{btn.hidden=!(above&&!atEnd&&goingUp);};
+  const small=matchMedia("(max-width:520px)");
+  const upd=()=>{btn.hidden=!(above&&!atEnd&&(small.matches||goingUp));};
   addEventListener("scroll",()=>{const y=scrollY; if(Math.abs(y-lastY)>8){goingUp=y<lastY; lastY=y; upd();}},{passive:true});
   new IntersectionObserver(es=>{es.forEach(e=>{above=!e.isIntersecting && e.boundingClientRect.top<0;});upd();}).observe(f);
   new IntersectionObserver(es=>{es.forEach(e=>{atEnd=e.isIntersecting;});upd();}).observe(c);
-  btn.addEventListener("click",e=>{e.preventDefault();f.scrollIntoView({behavior:"smooth",block:"start"});f.focus({preventScroll:true});});
+  btn.addEventListener("click",e=>{e.preventDefault();f.scrollIntoView({behavior:"smooth",block:"start"});(f.querySelector('[aria-pressed="true"]')||f).focus({preventScroll:true});});
 })();
 </script>
 </body>
