@@ -11,7 +11,8 @@
     "url": "",
     "status": "soon",
     "features": [],
-    "howto": []
+    "howto": [],
+    "note": ""
   },
   {
     "id": "sales",
@@ -25,7 +26,8 @@
     "url": "",
     "status": "soon",
     "features": [],
-    "howto": []
+    "howto": [],
+    "note": ""
   },
   {
     "id": "pdf",
@@ -38,7 +40,8 @@
     "url": "",
     "status": "soon",
     "features": [],
-    "howto": []
+    "howto": [],
+    "note": ""
   },
   {
     "id": "mitekara",
@@ -51,7 +54,8 @@
     "url": "",
     "status": "soon",
     "features": [],
-    "howto": []
+    "howto": [],
+    "note": ""
   },
   {
     "id": "mitekara-training",
@@ -64,7 +68,8 @@
     "url": "",
     "status": "soon",
     "features": [],
-    "howto": []
+    "howto": [],
+    "note": ""
   },
   {
     "id": "linebot",
@@ -77,7 +82,8 @@
     "url": "",
     "status": "soon",
     "features": [],
-    "howto": []
+    "howto": [],
+    "note": ""
   },
   {
     "id": "vote",
@@ -100,7 +106,8 @@
       "「新しい回をつくる」でタイトルと持ち点などを入れる",
       "参加者が写真・動画を投稿する",
       "投票して、管理画面で結果を発表する"
-    ]
+    ],
+    "note": ""
   },
   {
     "id": "game-fukui",
@@ -113,7 +120,8 @@
     "url": "https://claude.ai/artifact/C8bYQwNGm6Npuno2QxVmxY",
     "status": "soon",
     "features": [],
-    "howto": []
+    "howto": [],
+    "note": ""
   },
   {
     "id": "game-coffee",
@@ -126,6 +134,7 @@
     "url": "https://claude.ai/artifact/AWnLSPE5NL9fNCGRN1kB7n",
     "status": "soon",
     "features": [],
-    "howto": []
+    "howto": [],
+    "note": ""
   }
 ]

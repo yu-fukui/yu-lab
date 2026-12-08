@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>デモの紹介｜YU Lab</title>
+<title>デモの紹介｜YU Lab デモ一覧</title>
 <meta name="robots" content="noindex">
 <style>
   :root{
@@ -55,7 +55,7 @@
   .contact h2{margin:0 0 .3em;font-size:1.2rem}
   .contact p{margin:0;color:var(--muted)}
   footer{padding:20px 0;color:var(--muted);font-size:.8rem}
-  @media (max-width:520px){ nav a{margin-left:.8em} .logo small{display:none} }
+  @media (max-width:520px){ nav a{margin-left:.8em} .logo small{margin-left:.35em} }
 </style>
 <style>
   .detail{padding:40px 0 56px}
@@ -63,6 +63,7 @@
   .detail h1{font-size:clamp(1.4rem,4vw,1.9rem);margin:24px 0 .3em}
   .detail h2{font-size:1.05rem;margin:28px 0 .4em}
   .detail ul,.detail ol{margin:0;padding-left:1.4em}
+  .notelink{color:var(--accent);text-decoration:none}
   .back{display:inline-block;margin-bottom:16px;color:var(--muted);text-decoration:none;font-size:.9rem}
   .detail .actions{max-width:360px;margin-top:24px}
 </style>
@@ -79,7 +80,7 @@ const list = (a, tag) => a && a.length ? `<${tag}>${a.map(x=>`<li>${esc(x)}</li>
 fetch("demos.json").then(r=>r.json()).then(demos=>{
   const d = demos.find(x=>x.id===id); const el = document.getElementById("main");
   if(!d){ el.innerHTML = '<a class="back" href="./">← 一覧へ</a><p>このデモは見つかりませんでした。</p>'; return; }
-  document.title = d.name + "｜YU Lab";
+  document.title = d.name + "｜YU Lab デモ一覧";
   const open = d.status==="open" && d.url;
   el.innerHTML = `
     <a class="back" href="./">← 一覧へ</a>
@@ -87,6 +88,7 @@ fetch("demos.json").then(r=>r.json()).then(demos=>{
     <h1>${esc(d.name)}</h1>
     <p>${esc(d.summary)}</p>
     <div class="tags">${d.industries.map(i=>`<span>${esc(i)}</span>`).join("")}</div>
+    ${d.note ? `<p><a class="notelink" href="${esc(d.note)}" target="_blank" rel="noopener">note の記事を読む →</a></p>` : ""}
     <h2>できること</h2>${list(d.features,"ul")}
     <h2>使い方</h2>${list(d.howto,"ol")}
     <p class="note">デモです。実在のデータではありません。個人情報や大切なデータは入れないでください。</p>

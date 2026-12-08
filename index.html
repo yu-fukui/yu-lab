@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YU Lab｜AIで作ったシステムのデモ</title>
+<title>YU Lab デモ一覧</title>
 <meta name="robots" content="noindex"><!-- 見本のあいだは検索に出さない -->
 <style>
   :root{
@@ -46,6 +46,7 @@
   .body p{margin:0;font-size:.92rem;color:var(--muted)}
   .tags{display:flex;flex-wrap:wrap;gap:6px}
   .tags span{background:var(--tag);font-size:.75rem;padding:2px 8px;border-radius:4px}
+  .notelink{font-size:.85rem;color:var(--accent);text-decoration:none}
   .actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
   .btn{flex:1;text-align:center;text-decoration:none;padding:9px 0;border-radius:8px;font-size:.9rem}
   .btn.primary{background:var(--accent);color:var(--accent-ink)}
@@ -55,7 +56,7 @@
   .contact h2{margin:0 0 .3em;font-size:1.2rem}
   .contact p{margin:0;color:var(--muted)}
   footer{padding:20px 0;color:var(--muted);font-size:.8rem}
-  @media (max-width:520px){ nav a{margin-left:.8em} .logo small{display:none} }
+  @media (max-width:520px){ nav a{margin-left:.8em} .logo small{margin-left:.35em} }
 </style>
 </head>
 <body>
@@ -114,6 +115,7 @@ function render(filter){
           <h2>${esc(d.name)}</h2>
           <p>${esc(d.summary)}</p>
           <div class="tags">${d.industries.map(i => `<span>${esc(i)}</span>`).join("")}</div>
+          ${d.note ? `<a class="notelink" href="${esc(d.note)}" target="_blank" rel="noopener">note の記事を読む →</a>` : ""}
           <div class="actions">
             <a class="btn ghost" href="demo.html?id=${esc(d.id)}">くわしく</a>
             <a class="btn primary" href="${open ? esc(d.url) : "#"}" ${open ? 'target="_blank" rel="noopener"' : 'aria-disabled="true"'}>${open ? "デモを開く" : "準備中"}</a>
