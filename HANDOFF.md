@@ -16,7 +16,8 @@
   - `status`：`open`（ボタンが押せる）／`soon`（「準備中」で押せない）
   - `cta`：ボタンの文字（例「note で入手する」）。なければ「デモを開く」
   - `note`：note 記事の URL。あればカードと紹介ページに「note の記事を読む」
-- `images/`：カードの画像
+- `images/<id>.webp`：カードの画像（640×400）。公開 URL のあるものは画面を撮影、ほかは仮の絵柄（準備中の帯つき）。読み込めないときは名前を表示
+- `kind`：`サービス紹介` を入れるとカードに印が付き、紹介ページの「デモです」の注意書きが消える
 
 ## 載せているもの（20件。12/8 にドライブの「yu-lab_デモURL一覧.md」と照らして10件追加）
 | id | 名前 | 状態 | メモ |
@@ -26,13 +27,13 @@
 | vote | 写真・動画 投票アプリ「みんなで投票」 | open | https://photo-vote-one.vercel.app 。本番と同じ環境で、だれでも回を作れる点は代表に確認中 |
 | chatbot | 事務局チャットボット | soon | 架空の制度で作成中 |
 | sales | 売上管理 | soon | note 記事あり。ログインが要るので公開デモの URL なし |
-| mitekara | ミテカラ（会社説明会） | soon | 説明文は確認中 |
-| mitekara-training | ミテカラ（社内研修） | soon | デモ用モードなし。画面だけ動く版を作るか代表に確認中 |
+| mitekara | ミテカラ｜オンライン会社説明会 | open（サービス紹介） | LP https://yu-fukui.github.io/mitekara-lp/ |
+| mitekara-training | ミテカラ 社内研修 | open（サービス紹介） | LP https://yu-fukui.github.io/mitekara-training-lp/ |
 | linebot | LINEボット | soon | 見せ方（会話の例を見せる形）を確認中 |
 | game-fukui | 福井、一位へ。 | soon | Muse のレビュー待ち |
 | game-coffee | わたしのコーヒーの木 | soon | 公開可。サイト内 games/coffee/ に置く予定（ファイルはメインが受け渡し） |
 | machiyori | 小売店発注管理 | open | https://machiyori.pages.dev 。代表がデモ用に変更済み。ログイン画面から始まり、デモ用 ID の出し方は代表に確認中 |
-| mitekara-web | ミテカラ（ホームページ制作） | soon | LP（Vercel）。載せ方を確認中 |
+| mitekara-web | ミテカラ｜ホームページ制作 | open（サービス紹介） | https://mitekara-lp.vercel.app 。curl では 403（Vercel の確認画面）、ブラウザでは開けた |
 | odekake | ふくいおでかけ | soon | 運用中のサイト。載せてよいか確認中 |
 | auto-setsumeikai | オンライン自動会社説明会 | soon | Artifact。公開してよいか確認中 |
 | threads-kit | Threads 自動投稿キット | soon | Artifact。同上 |
@@ -54,7 +55,7 @@
 - 投票アプリをこのまま公開してよいか
 - machiyori のデモ用ログイン（ID をサイトに書いてよいか）
 - Artifact 7件・VTuber を公開してよいか、どう置くか（共有を広げる／ファイルを yu-lab に置く）
-- ミテカラの LP 3つ・ふくいおでかけを載せるか
+- ふくいおでかけを載せるか
 - うらら向けチャットボットを載せるか
 - 正式公開（noindex を外す）の時期
 

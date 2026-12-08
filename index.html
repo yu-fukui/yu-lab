@@ -40,7 +40,10 @@
   .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
   .shot{aspect-ratio:16/10;background:var(--tag);display:flex;align-items:center;justify-content:center;
     color:var(--muted);font-size:.85rem;position:relative}
-  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot{overflow:hidden}
+  .shot .fallback{padding:0 20px;text-align:center;font-weight:700;font-size:1rem;color:var(--muted)}
+  .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .badge.kind{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .badge{position:absolute;top:10px;left:10px;background:var(--surface);color:var(--muted);
     border:1px solid var(--line);font-size:.75rem;padding:2px 8px;border-radius:4px}
   .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
@@ -73,7 +76,7 @@
   <section class="hero">
     <div class="wrap">
       <h1>AIで作ったシステムを、<br>その場で試せるデモに。</h1>
-      <p>見積・請求の管理、問い合わせ窓口のチャット、PDFの整理、写真の投票など。ブラウザで開いて、そのまま試せます。</p>
+      <p>見積・請求の管理、問い合わせ窓口のチャット、PDFの整理、写真の投票など。ブラウザで開いて、そのまま試せます。サービスの紹介ページも載せています。</p>
       <span class="note">デモに入っているデータは架空のものです。実在の会社・制度・人物とは関係ありません。</span>
     </div>
   </section>
@@ -110,8 +113,9 @@ function render(filter){
       return `
       <article class="card">
         <div class="shot">
-          ${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.name)}の画面">` : "画面の画像（あとで入れます）"}
-          ${open ? "" : `<span class="badge">準備中</span>`}
+          <span class="fallback">${esc(d.name)}</span>
+          ${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.name)}" loading="lazy" width="640" height="400" onerror="this.remove()">` : ""}
+          ${open ? (d.kind ? `<span class="badge kind">${esc(d.kind)}</span>` : "") : `<span class="badge">準備中</span>`}
         </div>
         <div class="body">
           <h2>${esc(d.name)}</h2>

@@ -6,7 +6,7 @@
     "industries": [
       "業種を問わず"
     ],
-    "image": "",
+    "image": "images/pdf.webp",
     "url": "https://note.com/yuchannel/n/n78929c9a5b83",
     "status": "open",
     "features": [
@@ -32,7 +32,7 @@
     "industries": [
       "動画編集"
     ],
-    "image": "images/mask-tracker.png",
+    "image": "images/mask-tracker.webp",
     "url": "https://note.com/yuchannel/n/na7d1f83e1b02",
     "status": "open",
     "cta": "note で入手する",
@@ -58,7 +58,7 @@
     "industries": [
       "イベント・集まり"
     ],
-    "image": "images/vote.png",
+    "image": "images/vote.webp",
     "url": "https://photo-vote-one.vercel.app",
     "status": "open",
     "features": [
@@ -82,12 +82,61 @@
     "industries": [
       "小売店"
     ],
-    "image": "",
+    "image": "images/machiyori.webp",
     "url": "https://machiyori.pages.dev",
     "status": "open",
     "features": [],
     "howto": [],
     "note": ""
+  },
+  {
+    "id": "mitekara",
+    "name": "ミテカラ｜オンライン会社説明会",
+    "summary": "会社説明会の動画をオンラインに置き、視聴からアンケート・エントリーまでを自動でつなげるサービスの紹介ページ。",
+    "industries": [
+      "採用担当"
+    ],
+    "image": "images/mitekara.webp",
+    "url": "https://yu-fukui.github.io/mitekara-lp/",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "kind": "サービス紹介",
+    "cta": "紹介ページを開く"
+  },
+  {
+    "id": "mitekara-training",
+    "name": "ミテカラ 社内研修",
+    "summary": "研修を動画にして、受講者が自分のペースで受けられるサービスの紹介ページ。誰がどこまで終えたかは自動で残ります。",
+    "industries": [
+      "人事・研修担当"
+    ],
+    "image": "images/mitekara-training.webp",
+    "url": "https://yu-fukui.github.io/mitekara-training-lp/",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "kind": "サービス紹介",
+    "cta": "紹介ページを開く"
+  },
+  {
+    "id": "mitekara-web",
+    "name": "ミテカラ｜ホームページ制作",
+    "summary": "北陸の中小企業向けに、先にサンプルサイトを作って見てもらってから決めるホームページ制作の紹介ページ。",
+    "industries": [
+      "店舗・団体の窓口",
+      "業種を問わず"
+    ],
+    "image": "images/mitekara-web.webp",
+    "url": "https://mitekara-lp.vercel.app",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "kind": "サービス紹介",
+    "cta": "紹介ページを開く"
   },
   {
     "id": "chatbot",
@@ -97,7 +146,7 @@
       "自治体・団体の事務局",
       "補助金の窓口"
     ],
-    "image": "",
+    "image": "images/chatbot.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -112,7 +161,7 @@
       "建設業",
       "広告業"
     ],
-    "image": "",
+    "image": "images/sales.webp",
     "url": "",
     "status": "soon",
     "features": [
@@ -131,41 +180,13 @@
     "note": "https://note.com/yuchannel/n/n996491e337f6"
   },
   {
-    "id": "mitekara",
-    "name": "ミテカラ（会社説明会）",
-    "summary": "オンラインで会社説明会を開くためのしくみ。（説明文は確認中）",
-    "industries": [
-      "採用担当"
-    ],
-    "image": "",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "mitekara-training",
-    "name": "ミテカラ（社内研修）",
-    "summary": "章とレッスンに分けた研修動画を、受講者が自分のペースで見て、設問に答えるしくみ。",
-    "industries": [
-      "人事・研修担当"
-    ],
-    "image": "",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
     "id": "linebot",
     "name": "LINEボット",
     "summary": "LINEで質問すると答えが返ってくるボット。会話の例をこのページで見られます。（見せ方は確認中）",
     "industries": [
       "店舗・団体の窓口"
     ],
-    "image": "",
+    "image": "images/linebot.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -179,7 +200,7 @@
     "industries": [
       "遊べるもの"
     ],
-    "image": "",
+    "image": "images/game-fukui.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -193,21 +214,7 @@
     "industries": [
       "遊べるもの"
     ],
-    "image": "",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "mitekara-web",
-    "name": "ミテカラ（ホームページ制作）",
-    "summary": "ホームページ制作の紹介ページ。",
-    "industries": [
-      "店舗・団体の窓口"
-    ],
-    "image": "",
+    "image": "images/game-coffee.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -221,7 +228,7 @@
     "industries": [
       "観光・地域"
     ],
-    "image": "",
+    "image": "images/odekake.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -235,7 +242,7 @@
     "industries": [
       "採用担当"
     ],
-    "image": "",
+    "image": "images/auto-setsumeikai.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -249,7 +256,7 @@
     "industries": [
       "業種を問わず"
     ],
-    "image": "",
+    "image": "images/threads-kit.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -264,7 +271,7 @@
       "小売店",
       "飲食店"
     ],
-    "image": "",
+    "image": "images/koenavi.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -279,7 +286,7 @@
       "小売店",
       "飲食店"
     ],
-    "image": "",
+    "image": "images/ekimae.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -293,7 +300,7 @@
     "industries": [
       "採用担当"
     ],
-    "image": "",
+    "image": "images/mirai-seiki.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -307,7 +314,7 @@
     "industries": [
       "店舗・団体の窓口"
     ],
-    "image": "",
+    "image": "images/hikari-to-kami.webp",
     "url": "",
     "status": "soon",
     "features": [],
@@ -321,7 +328,7 @@
     "industries": [
       "動画編集"
     ],
-    "image": "",
+    "image": "images/vtuber.webp",
     "url": "",
     "status": "soon",
     "features": [],
