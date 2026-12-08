@@ -89,7 +89,7 @@ fetch("demos.json").then(r=>r.json()).then(demos=>{
     <div class="tags">${d.industries.map(i=>`<span>${esc(i)}</span>`).join("")}</div>
     <h2>できること</h2>${list(d.features,"ul")}
     <h2>使い方</h2>${list(d.howto,"ol")}
-    <p class="note">デモです。実在のデータではありません。入力した内容は、このデモの中だけで使われます。</p>
+    <p class="note">デモです。実在のデータではありません。個人情報や大切なデータは入れないでください。</p>
     <div class="actions"><a class="btn primary" href="${open?esc(d.url):"#"}" ${open?'target="_blank" rel="noopener"':'aria-disabled="true"'}>${open?"デモを開く":"準備中"}</a></div>`;
 });
 </script>
