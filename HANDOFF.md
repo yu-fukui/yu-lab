@@ -79,4 +79,4 @@
 - ①最初の画面 ②デモ一覧 ③紹介ページ ④お問い合わせ・フッター ⑤スマホ ⑥-1（linebot・threads-kit・koenavi）⑥-2（hikari-to-kami・mirai-seiki）は反映済み。
 - ⑥-2 の vote、⑥-3 の machiyori・ミテカラ3件・odekake は、このリポジトリの外にあるサイト。指摘は代表への報告に書いた（担当のセッションで直す）。
 - 代表の確認が要るもの：ミテカラ3件が受付中のサービスか見本か、mitekara-web の数字（72時間・30%OFF・14日・200社+、作例カードの数字）の裏付け、koenavi の運営者名と提供条件（今は「掲載の例」と表記し、運営者名は外した）。
-- このあと届く予定：game-coffee・game-fukui・pdf・mask-tracker の指摘。
+- ⑥-4（game-coffee・game-fukui・pdf・mask-tracker）：サイト側で直すところはなし（ゲームの注意とボタンは③で反映済み）。pdf・mask-tracker の指摘は note の記事側（代表かメインの担当）。Codex レビューは一巡。直したセクションの見直しと、デモを足したときの分は同じやり方で頼む。
