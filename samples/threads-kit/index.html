@@ -124,6 +124,12 @@
   /* ── 図 ───────────────────────────────────────────────── */
   figure { margin: 2.2rem 0; }
   figure svg { display: block; width: 100%; height: auto; }
+  .flow-sp { display: none; list-style: none; padding: 0; margin: 0; font-size: 14px; }
+  .flow-sp li { background: var(--surface); border: 1px solid var(--rule); padding: .6rem .9rem; margin-bottom: .5rem; }
+  .flow-sp li.s2 { background: var(--accent-wash); border-color: var(--accent); }
+  @media (max-width: 34rem) { figure svg { display: none; } .flow-sp { display: block; } }
+  .jumps { display: flex; flex-wrap: wrap; gap: .5rem; margin: -2rem 0 1.5rem; }
+  .jumps a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--rule); border-radius: 100px; font-size: .85rem; text-decoration: none; }
   figcaption {
     font-size: .78rem; color: var(--ink-3); margin-top: .8rem;
     text-align: center; font-family: var(--mono);
@@ -215,15 +221,17 @@
   <h1>Threadsの投稿を、書かずに毎日出す仕組みを作った</h1>
   <p class="deck">サーバーなし、月額ツールなし、コードを1行も書かずに。ZIPを1つ上げて、指示書をAIに貼るだけの手順にまとめました。</p>
   <ul class="facts">
-    <li>費用 <b>0円〜／第2段階で1日十数円</b></li>
-    <li>所要 <b>1〜2時間</b></li>
+    <li>費用 <b>Claude Code は契約による／第2段階は API の従量課金</b></li>
+    <li>所要 <b>1〜2時間（筆者が設定したときの目安）</b></li>
     <li>プログラミング知識 <b>不要</b></li>
   </ul>
+  <nav class="jumps" aria-label="ページ内"><a href="#prep">用意するもの</a><a href="#stage1">第1段階</a><a href="#stage2">第2段階</a></nav>
+  <p class="note">この記事では、しくみと設定の手順を紹介しています。このページから配布キットはダウンロードできません。</p>
 </header>
 
-<p>Threadsに毎日3本投稿しています。書いているのはAIで、私は朝に目を通すだけです。</p>
+<p>筆者は Threads に毎日3本投稿しています。書いているのはAIで、私は朝に目を通すだけです。</p>
 
-<p>サーバーは借りていません。月額のツール代もかかっていません。かかっているのは、AIが原稿を書くぶんの1日十数円だけです。</p>
+<p>サーバーは借りていません。月額のツール代もかかっていません。かかっているのは、AIが原稿を書くぶんの API の従量課金だけです（筆者の例で1日十数円）。</p>
 
 <p>この記事は、その仕組みを<strong>同じ手順でもう一度作れるように</strong>まとめたものです。プログラミングの知識は要りません。コードを1行も書きません。ZIPファイルをアップロードして、指示書をAIに貼るだけです。</p>
 
@@ -314,6 +322,7 @@
     <text x="344" y="348" font-size="11" fill="var(--ink-3)" font-family="JetBrains Mono, monospace">（二重投稿の防止）</text>
   </g>
 </svg>
+<ol class="flow-sp"><li class="s2">第2段階：運用ボードと直近の投稿を読んで、Claude が翌日の3本を書く</li><li>予約画面（スマホ・PC どちらでも）</li><li>投稿キュー（GitHub 上のテキストファイル1枚）</li><li>10分おきに時刻を確認（外部 cron → GitHub Actions）</li><li>Threads へ投稿 → 投稿済みとして記録（二重投稿の防止）</li></ol>
 <figcaption>キューに積んで、時間が来たものから出ていく</figcaption>
 </figure>
 
@@ -330,7 +339,7 @@
   <p>公開前に伏せておきたいことは、この仕組みには載せられません。私は「どうせ数時間後に公開するもの」しか入れていないので問題にしていませんが、ここは納得してから始めてください。</p>
 </div>
 
-<h2>用意するもの</h2>
+<h2 id="prep">用意するもの</h2>
 
 <p>第1段階に必要なのはこれだけです。</p>
 
@@ -338,12 +347,12 @@
   <li><strong>Threadsのアカウント</strong></li>
   <li><strong>GitHubのアカウント</strong>（無料。持っていなければ作る）</li>
   <li><strong>Claude Code</strong>（AIに作業してもらうため。<a href="https://claude.ai/code">claude.ai/code</a> からブラウザで使えます）</li>
-  <li><strong>配布ZIP</strong>（この記事の最後に置いてあります）</li>
+  <li><strong>配布ZIP</strong>（このページからはダウンロードできません）</li>
 </ul>
 
-<p>所要時間は<strong>1〜2時間</strong>。そのうち大半は、Threadsの開発者向け設定でトークンを取る作業です。ここだけは少し面倒ですが、一度きりです。</p>
+<p>所要時間は<strong>1〜2時間</strong>（筆者が設定したときの目安）。そのうち大半は、Threadsの開発者向け設定でトークンを取る作業です。ここだけは少し面倒ですが、一度きりです。</p>
 
-<h2>第1段階：予約して自動で投稿する</h2>
+<h2 id="stage1">第1段階：予約して自動で投稿する</h2>
 
 <ol class="steps">
   <li>
@@ -364,7 +373,7 @@
     <p>リポジトリの画面で <strong>Add file → Upload files</strong> を開き、配布ZIPを<strong>そのままドラッグ</strong>して <strong>Commit changes</strong>。</p>
     <div class="note">
       <p><strong>ZIPは展開しないでください。</strong> そのまま1ファイルだけ上げます。</p>
-      <p>ここ、実際に私が失敗したところです。展開して中身をアップロードしたら、<code>.github</code> のようなドット始まりのフォルダが丸ごと抜け落ちました。Macでは隠しファイル扱いで見えないので、抜けたことにも気づきません。結果、<strong>自動投稿の設定ファイル4つが入らないまま「入れたつもり」になりました。</strong></p>
+      <p>ここ、実際に私が失敗したところです。展開して中身をアップロードしたら、<code>.github</code> のようなドット始まりのフォルダが丸ごと抜け落ちました。Macでは隠しファイル扱いで見えないので、抜けたことにも気づきません。結果、<strong>自動投稿の設定ファイル（筆者の例では4つ）が入らないまま「入れたつもり」になりました。</strong></p>
       <p>展開はAIにやらせます。そのほうが確実です。</p>
     </div>
   </li>
@@ -410,7 +419,7 @@
 
 <p>書いて、日時を選んで、「キューに入れる」を押す。それだけです。</p>
 
-<h2>第2段階：翌日の3本をAIに書かせる</h2>
+<h2 id="stage2">第2段階：翌日の3本をAIに書かせる</h2>
 
 <p>ここからが本題です。第1段階が動いていることが前提になります。毎晩きまった時刻に、こういう処理が走ります。</p>
 
@@ -424,7 +433,7 @@ Claudeが翌日の3本を書く（6:00 / 12:00 / 20:00）
         ↓
 翌日、時刻が来たものから第1段階の仕組みが投稿する</code></pre>
 
-<p>朝起きたら、その日の3本が予約済みになっています。目を通して、直したいものだけ予約画面で書き換えます。<strong>公開されるのは時刻が来てからなので、朝までに見れば間に合います。</strong></p>
+<p>朝起きたら、その日の3本が予約済みになっています。目を通して、直したいものだけ予約画面で書き換えます。<strong>確認と直しは、最初の投稿の時刻より前に。この例では 6:00 が最初の投稿です。</strong></p>
 
 <h3>「運用ボード」がすべて</h3>
 
@@ -441,6 +450,7 @@ Claudeが翌日の3本を書く（6:00 / 12:00 / 20:00）
 <p><strong>出てくる文章が気に入らないときに直すのは、コードではなくこのドキュメントです。</strong> ここを1行足すだけで翌日から変わります。</p>
 
 <div class="note">
+  <p>リンクを知っている人は運用ボードを見られます。運用の方針と最近の投稿は、原稿を作るために Anthropic API に送られます。</p>
   <p>共有設定を「リンクを知っている全員が閲覧可」にしてください。認証なしの公開URLから読む作りなので、ここが閉じていると材料なしで書き始めてしまいます。</p>
 </div>
 
@@ -457,7 +467,7 @@ Claudeが翌日の3本を書く（6:00 / 12:00 / 20:00）
   </li>
   <li>
     <h4>AIに指示書を貼る</h4>
-    <p>第2段階の <code>PROMPT.md</code> を貼り付けます。30分ほどで終わります。増えるファイルは2つだけで、第1段階のものは何も書き換えません。</p>
+    <p>第2段階の <code>PROMPT.md</code> を貼り付けます。筆者のときは30分ほどで終わりました。増えるファイルは2つだけで、第1段階のものは何も書き換えません。</p>
   </li>
 </ol>
 
@@ -509,7 +519,7 @@ Claudeが翌日の3本を書く（6:00 / 12:00 / 20:00）
 </table>
 </div>
 
-<p>第1段階までなら<strong>完全に0円</strong>です。第2段階を足しても、月に数百円といったところ。</p>
+<p>初めの設定に使う Claude Code の費用は、契約によります。第2段階の運用には Anthropic API の従量課金がかかります（筆者の例で1日数円〜十数円。量と使うモデルで変わります）。</p>
 
 <div class="note">
   <p><strong>Anthropicの APIキーには利用上限を必ず設定してください。</strong> GitHubのトークンと違い、キー自体に使える範囲の制限がかけられないので、そのまま課金につながります。専用のキーを作って上限を決めておくのが安全です。</p>
@@ -532,16 +542,16 @@ Claudeが翌日の3本を書く（6:00 / 12:00 / 20:00）
   <li>つまずきの症状 → 原因の対応表（上に書いた、実際に踏んだものだけ）</li>
 </ul>
 
-<h2>ダウンロード</h2>
+<h2>配布キットの中身</h2>
 
 <div class="dl">
   <h3>配布キット一式</h3>
   <p>まず <code>step1/README.md</code> を読んでから始めてください。</p>
   <div class="scroll">
     <table>
-      <tr><th></th><th>ZIP</th><th>読むもの</th><th>AIに貼るもの</th></tr>
-      <tr><td>第1段階</td><td class="num">51KB</td><td><code>step1/README.md</code></td><td><code>step1/PROMPT.md</code></td></tr>
-      <tr><td>第2段階</td><td class="num">7KB</td><td><code>step2/README.md</code></td><td><code>step2/PROMPT.md</code></td></tr>
+      <tr><th></th><th>読むもの</th><th>AIに貼るもの</th></tr>
+      <tr><td>第1段階</td><td><code>step1/README.md</code></td><td><code>step1/PROMPT.md</code></td></tr>
+      <tr><td>第2段階</td><td><code>step2/README.md</code></td><td><code>step2/PROMPT.md</code></td></tr>
     </table>
   </div>
   <p class="note" style="margin-top:1rem">このページでは、配布キットの置き場所へのリンクを外しています。</p>
@@ -558,6 +568,8 @@ Claudeが翌日の3本を書く（6:00 / 12:00 / 20:00）
 <p>「誰に向けて、どんな言葉で、何を書きたいのか」。運用ボードを書こうとして、そこが自分でもぼんやりしていたことに気づきました。結局いちばん時間をかけたのは、コードでもトークン取得でもなく、そのドキュメントです。</p>
 
 <p>逆に言えば、そこさえ書ければ、あとは全部自動で回ります。</p>
+
+<p class="note">このページは Google Fonts から文字を読み込んでいます。</p>
 
 <footer class="end">
   質問があればコメントで。詰まったところは、たいてい私も詰まっています。

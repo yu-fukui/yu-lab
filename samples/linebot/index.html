@@ -24,12 +24,15 @@
   .phone .top small{font-weight:400;color:var(--muted)}
   .talk{background:var(--chat);padding:14px 12px;display:flex;flex-direction:column;gap:10px;flex:1}
   .msg{display:flex;gap:8px;align-items:flex-start;max-width:92%}
-  .msg .who{font-size:11px;color:#fff;margin-bottom:2px;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+  .msg .who{font-size:12px;font-weight:600;color:#1f2328;margin-bottom:2px}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .msg .who{color:#fff}}
+  .jump{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:3px}
+  .sample{font-size:11px;color:#5b6370;margin:0 0 4px}
   .msg .b{background:#fff;color:#1f2328;border-radius:14px;padding:7px 11px;font-size:.88rem;line-height:1.6;white-space:pre-line}
   .msg .av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
   .msg.me{align-self:flex-end;flex-direction:row-reverse}
   .msg.me .b{background:var(--me)}
-  .note{font-size:12px;color:#fff;text-align:center;opacity:.9}
+  .note{font-size:12px;color:#fff;text-align:center;opacity:1}
   .notice .b{font-family:inherit;font-size:.84rem}
   .card{background:#fff;color:#1f2328;border-radius:14px;overflow:hidden;font-size:.85rem;max-width:240px}
   .card p{margin:0;padding:10px 12px}
@@ -44,6 +47,7 @@
 <main class="wrap">
   <h1>LINEの案件チャットから、タスクを自動で記録するボット</h1>
   <p class="lead">案件ごとのLINEグループにボットを入れておくと、会話から AI が「誰が・何を・いつまでに」を読み取ってタスクとして記録し、管理用のチャットに毎朝6時にまとめて知らせます。LINE の中で動くしくみのため、ここでは会話の例で動きを紹介します。</p>
+  <p><a class="jump" href="#example">会話と朝6時の知らせの例を見る</a></p>
 
   <h2>できること</h2>
   <ul class="points">
@@ -52,17 +56,17 @@
     <li>「送付しました」などの報告から、完了を自動で見つけます</li>
     <li>はっきりしないものは「候補」として管理用チャットに送り、［登録］［無視］ボタンで決めます</li>
     <li>朝6時の通知には、期限切れ・今日まで・7日以内のタスクの一覧も付きます</li>
-    <li>会話は1年間保存し、それを過ぎたものは自動で消します</li>
+    <li>ボットが受け取った会話は1年間保存し、過ぎたら自動で消します</li>
   </ul>
 
-  <h2>会話の例（架空の案件です）</h2>
+  <h2 id="example">会話の例（架空の案件です）</h2>
   <div class="phones">
     <section class="phone" aria-label="案件チャットの例">
       <div class="top">ABC社 サイト制作（クライアント）<small>案件チャット</small></div>
       <div class="talk">
         <div class="msg"><span class="av" style="background:#c0612b">田</span><div><div class="who">田中</div><div class="b">トップページの修正案、さきほどお送りしました。</div></div></div>
         <div class="msg"><span class="av" style="background:#2f5d8a">A</span><div><div class="who">ABC社 担当</div><div class="b">ありがとうございます。あわせて見積書もいただけますか？</div></div></div>
-        <div class="msg"><span class="av" style="background:#6a4c93">佐</span><div><div class="who">佐藤</div><div class="b">承知しました、金曜までにお送りします</div></div></div>
+        <div class="msg"><span class="av" style="background:#6a4c93">佐</span><div><div class="who">佐藤</div><div class="b">承知しました。来週の金曜（10/16）までにお送りします</div></div></div>
         <p class="note">ボットはこのチャットでは何も話しません</p>
       </div>
     </section>
@@ -75,14 +79,19 @@
 【ABC社 サイト制作】
 🆕 #12 見積書の送付
 　👤佐藤 ⏰10/16(金)
-　💬[クライアント] 佐藤「承知しました、金曜までにお送りします」
+　💬[クライアント] 佐藤「承知しました。来週の金曜（10/16）までにお送りします」
 ✅ #10 トップページ修正案の送付（👤田中）
 ✏️ #8 ロゴ再送
 　→ 期限 10/20(火)
 
 【D社 LP】
-❓ 候補 #15 サイトマップ確認</div></div></div>
-        <div class="msg"><span class="av" style="background:#1f6f5c">B</span><div><div class="card"><p>候補 #15 サイトマップ確認<br>【D社 LP】をタスクに登録しますか？</p><div class="btns"><span>登録</span><span>無視</span></div></div></div></div>
+❓ 候補 #15 サイトマップ確認
+
+📋 未完了のタスク
+期限切れ：なし
+今日まで：なし
+7日以内：#12 見積書の送付（10/16）</div></div></div>
+        <div class="msg"><span class="av" style="background:#1f6f5c">B</span><div><div><p class="sample" style="color:#fff">見本・押せません</p><div class="card"><p>候補 #15 サイトマップ確認<br>【D社 LP】をタスクに登録しますか？</p><div class="btns"><span>登録</span><span>無視</span></div></div></div></div></div>
       </div>
     </section>
   </div>
