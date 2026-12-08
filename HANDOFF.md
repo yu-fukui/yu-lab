@@ -18,7 +18,7 @@
   - `note`：note 記事の URL。あればカードと紹介ページに「note の記事を読む」
 - `images/`：カードの画像
 
-## 載せているもの（10件）
+## 載せているもの（20件。12/8 にドライブの「yu-lab_デモURL一覧.md」と照らして10件追加）
 | id | 名前 | 状態 | メモ |
 |---|---|---|---|
 | pdf | PDFツール | open（note で入手・500円） | note 記事あり |
@@ -30,7 +30,21 @@
 | mitekara-training | ミテカラ（社内研修） | soon | デモ用モードなし。画面だけ動く版を作るか代表に確認中 |
 | linebot | LINEボット | soon | 見せ方（会話の例を見せる形）を確認中 |
 | game-fukui | 福井、一位へ。 | soon | Muse のレビュー待ち |
-| game-coffee | わたしのコーヒーの木 | soon | 公開可。載せ方（Artifact のリンク／サイト内 games/coffee-tree/ に置く）が未決定 |
+| game-coffee | わたしのコーヒーの木 | soon | 公開可。サイト内 games/coffee/ に置く予定（ファイルはメインが受け渡し） |
+| machiyori | 小売店発注管理 | open | https://machiyori.pages.dev 。代表がデモ用に変更済み。ログイン画面から始まり、デモ用 ID の出し方は代表に確認中 |
+| mitekara-web | ミテカラ（ホームページ制作） | soon | LP（Vercel）。載せ方を確認中 |
+| odekake | ふくいおでかけ | soon | 運用中のサイト。載せてよいか確認中 |
+| auto-setsumeikai | オンライン自動会社説明会 | soon | Artifact。公開してよいか確認中 |
+| threads-kit | Threads 自動投稿キット | soon | Artifact。同上 |
+| koenavi | コエナビ | soon | Artifact。同上 |
+| ekimae | エキマエ 店ページ×Google | soon | Artifact。同上 |
+| mirai-seiki | ミライ精機 RECRUIT 2027 | soon | Artifact。同上 |
+| hikari-to-kami | 工房 ひかりと紙 | soon | Artifact。同上 |
+| vtuber | VTuber アバター | soon | 別セッションで作成。同上 |
+
+- 準備中のカードには URL を入れない（Artifact は代表しか開けないため。ゲーム2件の Artifact URL も外した）。
+- 「うらら向けチャットボット」はお客さま向けの可能性があるため、カードを置かずに代表に確認中。
+- 事務局チャットボットの見本 URL（fukui-saigai-shien）は載せない。架空データ版ができたら差し替える。
 
 ## 頼んでいること
 - note制作部（📖【note制作部】Mac）に、記事のない7件の記事作成を依頼済み。公開されたら `demos.json` の `note` に URL を入れる。
@@ -38,7 +52,10 @@
 ## 代表に確認中のこと
 - お問い合わせの連絡先（いまは「確認中」と表示）
 - 投票アプリをこのまま公開してよいか
-- ゲームの載せ方
+- machiyori のデモ用ログイン（ID をサイトに書いてよいか）
+- Artifact 7件・VTuber を公開してよいか、どう置くか（共有を広げる／ファイルを yu-lab に置く）
+- ミテカラの LP 3つ・ふくいおでかけを載せるか
+- うらら向けチャットボットを載せるか
 - 正式公開（noindex を外す）の時期
 
 ## 決まり（代表の好み）

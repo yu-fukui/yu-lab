@@ -76,6 +76,20 @@
     "note": ""
   },
   {
+    "id": "machiyori",
+    "name": "小売店発注管理",
+    "summary": "お店の発注をまとめて管理するシステム。データは見本です。",
+    "industries": [
+      "小売店"
+    ],
+    "image": "",
+    "url": "https://machiyori.pages.dev",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": ""
+  },
+  {
     "id": "chatbot",
     "name": "事務局チャットボット",
     "summary": "制度についての質問に答えるチャット。架空の制度のデータで試せます。",
@@ -166,7 +180,7 @@
       "遊べるもの"
     ],
     "image": "",
-    "url": "https://claude.ai/artifact/C8bYQwNGm6Npuno2QxVmxY",
+    "url": "",
     "status": "soon",
     "features": [],
     "howto": [],
@@ -180,7 +194,135 @@
       "遊べるもの"
     ],
     "image": "",
-    "url": "https://claude.ai/artifact/AWnLSPE5NL9fNCGRN1kB7n",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": [],
+    "note": ""
+  },
+  {
+    "id": "mitekara-web",
+    "name": "ミテカラ（ホームページ制作）",
+    "summary": "ホームページ制作の紹介ページ。",
+    "industries": [
+      "店舗・団体の窓口"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": [],
+    "note": ""
+  },
+  {
+    "id": "odekake",
+    "name": "ふくいおでかけ",
+    "summary": "福井のおでかけ情報のサイト。",
+    "industries": [
+      "観光・地域"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": [],
+    "note": ""
+  },
+  {
+    "id": "auto-setsumeikai",
+    "name": "オンライン自動会社説明会",
+    "summary": "会社説明会を自動で進める見本。",
+    "industries": [
+      "採用担当"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": [],
+    "note": ""
+  },
+  {
+    "id": "threads-kit",
+    "name": "Threads 自動投稿キット",
+    "summary": "Threads への投稿を自動で行うキット。",
+    "industries": [
+      "業種を問わず"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": [],
+    "note": ""
+  },
+  {
+    "id": "koenavi",
+    "name": "コエナビ",
+    "summary": "お店のアンケートを、Google の口コミにつなげる仕組み。",
+    "industries": [
+      "小売店",
+      "飲食店"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": [],
+    "note": ""
+  },
+  {
+    "id": "ekimae",
+    "name": "エキマエ 店ページ×Google",
+    "summary": "お店のページと Google をつなぐ見本。",
+    "industries": [
+      "小売店",
+      "飲食店"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": [],
+    "note": ""
+  },
+  {
+    "id": "mirai-seiki",
+    "name": "ミライ精機 RECRUIT 2027",
+    "summary": "採用サイトの見本（架空の会社）。",
+    "industries": [
+      "採用担当"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": [],
+    "note": ""
+  },
+  {
+    "id": "hikari-to-kami",
+    "name": "工房 ひかりと紙",
+    "summary": "お店・工房のサイトの見本（架空）。",
+    "industries": [
+      "店舗・団体の窓口"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": [],
+    "note": ""
+  },
+  {
+    "id": "vtuber",
+    "name": "VTuber アバター",
+    "summary": "配信で使うアバター。",
+    "industries": [
+      "動画編集"
+    ],
+    "image": "",
+    "url": "",
     "status": "soon",
     "features": [],
     "howto": [],

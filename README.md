@@ -19,4 +19,4 @@ AIで作ったシステム・アプリのデモを公開するサイト（GitHub
 
 ## 決まり
 - どのデモも架空のデータ。お客さまの本物のデータ・本番の URL は載せない。
-- ゲームは `games/<名前>/index.html` に置く予定。
+- ゲームは `games/<名前>/index.html` に置く（games/coffee/、games/fukui/）。
