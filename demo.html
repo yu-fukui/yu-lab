@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>デモの紹介｜ウララ</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --bg:#f7f6f2; --surface:#ffffff; --ink:#1f2328; --muted:#5b6370;
+    --line:#e3e1da; --accent:#1f6f5c; --accent-ink:#ffffff; --tag:#eef3f1; --warn:#8a5a00; --warn-bg:#fff6e0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#16181b; --surface:#1f2226; --ink:#e8e9eb; --muted:#a4abb5;
+      --line:#2e3238; --accent:#5fbfa5; --accent-ink:#0f1a17; --tag:#24302c; --warn:#f0c46a; --warn-bg:#2d2616;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;line-height:1.75}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  header{border-bottom:1px solid var(--line);background:var(--surface)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-weight:700;letter-spacing:.04em}
+  .logo small{font-weight:400;color:var(--muted);margin-left:.5em;font-size:.8rem}
+  nav a{color:var(--ink);text-decoration:none;margin-left:1.2em;font-size:.92rem}
+  .hero{padding:56px 0 36px}
+  .hero h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 .4em;line-height:1.4}
+  .hero p{margin:0;color:var(--muted);max-width:40em}
+  .note{display:inline-block;margin-top:18px;background:var(--warn-bg);color:var(--warn);
+    padding:6px 12px;border-radius:6px;font-size:.85rem}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
+  .filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    padding:6px 14px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
+  .filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;padding-bottom:56px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .shot{aspect-ratio:16/10;background:var(--tag);display:flex;align-items:center;justify-content:center;
+    color:var(--muted);font-size:.85rem;position:relative}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .badge{position:absolute;top:10px;left:10px;background:var(--surface);color:var(--muted);
+    border:1px solid var(--line);font-size:.75rem;padding:2px 8px;border-radius:4px}
+  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .body h2{font-size:1.1rem;margin:0}
+  .body p{margin:0;font-size:.92rem;color:var(--muted)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tags span{background:var(--tag);font-size:.75rem;padding:2px 8px;border-radius:4px}
+  .actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+  .btn{flex:1;text-align:center;text-decoration:none;padding:9px 0;border-radius:8px;font-size:.9rem}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{border:1px solid var(--line);color:var(--ink)}
+  .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+  .contact{background:var(--surface);border-top:1px solid var(--line);padding:40px 0}
+  .contact h2{margin:0 0 .3em;font-size:1.2rem}
+  .contact p{margin:0;color:var(--muted)}
+  footer{padding:20px 0;color:var(--muted);font-size:.8rem}
+  @media (max-width:520px){ nav a{margin-left:.8em} .logo small{display:none} }
+</style>
+<style>
+  .detail{padding:40px 0 56px}
+  .detail .shot{border-radius:12px;border:1px solid var(--line);max-width:720px}
+  .detail h1{font-size:clamp(1.4rem,4vw,1.9rem);margin:24px 0 .3em}
+  .detail h2{font-size:1.05rem;margin:28px 0 .4em}
+  .detail ul,.detail ol{margin:0;padding-left:1.4em}
+  .back{display:inline-block;margin-bottom:16px;color:var(--muted);text-decoration:none;font-size:.9rem}
+  .detail .actions{max-width:360px;margin-top:24px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./" style="color:inherit;text-decoration:none">ウララ<small>デモ一覧</small></a>
+<nav><a href="./#list">デモ</a><a href="./#contact">お問い合わせ</a></nav></div></header>
+<main class="detail"><div class="wrap" id="main">読み込み中…</div></main>
+<footer><div class="wrap">© ウララ</div></footer>
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const id = new URLSearchParams(location.search).get("id");
+const list = (a, tag) => a && a.length ? `<${tag}>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}>` : "<p>（準備中）</p>";
+fetch("demos.json").then(r=>r.json()).then(demos=>{
+  const d = demos.find(x=>x.id===id); const el = document.getElementById("main");
+  if(!d){ el.innerHTML = '<a class="back" href="./">← 一覧へ</a><p>このデモは見つかりませんでした。</p>'; return; }
+  document.title = d.name + "｜ウララ";
+  const open = d.status==="open" && d.url;
+  el.innerHTML = `
+    <a class="back" href="./">← 一覧へ</a>
+    <div class="shot">${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.name)}の画面">` : "画面の画像（あとで入れます）"}</div>
+    <h1>${esc(d.name)}</h1>
+    <p>${esc(d.summary)}</p>
+    <div class="tags">${d.industries.map(i=>`<span>${esc(i)}</span>`).join("")}</div>
+    <h2>できること</h2>${list(d.features,"ul")}
+    <h2>使い方</h2>${list(d.howto,"ol")}
+    <p class="note">デモです。実在のデータではありません。入力した内容は、このデモの中だけで使われます。</p>
+    <div class="actions"><a class="btn primary" href="${open?esc(d.url):"#"}" ${open?'target="_blank" rel="noopener"':'aria-disabled="true"'}>${open?"デモを開く":"準備中"}</a></div>`;
+});
+</script>
+</body>
+</html>

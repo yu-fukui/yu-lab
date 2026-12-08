@@ -1,0 +1,108 @@
+[
+  {
+    "id": "chatbot",
+    "name": "事務局チャットボット",
+    "summary": "制度についての質問に答えるチャット。架空の制度のデータで試せます。",
+    "industries": [
+      "自治体・団体の事務局",
+      "補助金の窓口"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": []
+  },
+  {
+    "id": "sales",
+    "name": "売上管理",
+    "summary": "見積書を作り、そのまま請求書に。入金の確認まで1つの画面で追えます。",
+    "industries": [
+      "建設業",
+      "広告業"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": []
+  },
+  {
+    "id": "pdf",
+    "name": "PDFツール",
+    "summary": "PDFの結合・分割・ページの並び替え。ファイルはパソコンの外に送られません。",
+    "industries": [
+      "業種を問わず"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": []
+  },
+  {
+    "id": "mitekara",
+    "name": "ミテカラ（会社説明会）",
+    "summary": "オンラインで会社説明会を開くためのしくみ。（説明文は確認中）",
+    "industries": [
+      "採用担当"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": []
+  },
+  {
+    "id": "mitekara-training",
+    "name": "ミテカラ（社内研修）",
+    "summary": "章とレッスンに分けた研修動画を、受講者が自分のペースで見て、設問に答えるしくみ。",
+    "industries": [
+      "人事・研修担当"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": []
+  },
+  {
+    "id": "linebot",
+    "name": "LINEボット",
+    "summary": "LINEで質問すると答えが返ってくるボット。会話の例をこのページで見られます。（見せ方は確認中）",
+    "industries": [
+      "店舗・団体の窓口"
+    ],
+    "image": "",
+    "url": "",
+    "status": "soon",
+    "features": [],
+    "howto": []
+  },
+  {
+    "id": "game-fukui",
+    "name": "福井、一位へ。",
+    "summary": "福井の名物を落として、合体させていくゲーム。",
+    "industries": [
+      "遊べるもの"
+    ],
+    "image": "",
+    "url": "https://claude.ai/artifact/C8bYQwNGm6Npuno2QxVmxY",
+    "status": "soon",
+    "features": [],
+    "howto": []
+  },
+  {
+    "id": "game-coffee",
+    "name": "わたしのコーヒーの木",
+    "summary": "コーヒーの木を育てて、焙煎・抽出まで進めるゲーム。",
+    "industries": [
+      "遊べるもの"
+    ],
+    "image": "",
+    "url": "https://claude.ai/artifact/AWnLSPE5NL9fNCGRN1kB7n",
+    "status": "open",
+    "features": [],
+    "howto": []
+  }
+]
