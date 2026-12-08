@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>わたしのコーヒーの木</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 窓辺の鉢植えをかわいがる、のんびりした手帳
+   IDEA: 窓辺に置いた顔つきの鉢。苗木から一杯のコーヒーまでを一台の木箱で
+   PICTURE: 窓とテラコッタの鉢と木。工程が進むと同じ枠の中が焙煎機やドリッパーに変わる
+   COLOUR and TYPE: クリーム地、焙煎ブラウン、完熟チェリーの赤、葉の深緑。Zen Maru Gothic
+   LAYOUT: スクロールなしの1画面。上に工程、中央に舞台、下にようすと操作。記録はスマホでは引き出し、PCでは右のタブ */
+:root{color-scheme:light dark;--bg:light-dark(#f4ead9,#1d130d);--card:light-dark(#fffaf1,#2b1d14);--ink:light-dark(#3b2418,#f3e6d4);--muted:light-dark(#8a6f5c,#b89c84);--brown:#6b3f22;--red:#c8323a;--leaf:#2f6b3a;--line:light-dark(#e2d2bb,#4a3426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden}
+.app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head" "road" "board";gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}
+.head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-weight:700;font-size:clamp(20px,5.4vw,30px);line-height:1.1;margin:0}
+.road{grid-area:road;display:grid;grid-template-columns:minmax(0,1.7fr) repeat(5,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
+.road li{text-align:center;font-size:12px;font-weight:700;padding:4px 2px;border-radius:99px;background:var(--card);color:var(--muted);border:2px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.road li.done{background:var(--brown);color:#fff;border-color:var(--brown)}
+.road li.now{border-color:var(--red);color:var(--red)}
+.board{grid-area:board;align-self:end;min-height:0;display:grid;grid-template-rows:auto auto auto;gap:6px;background:#7a4a2a;border-radius:20px;padding:8px;box-shadow:0 6px 0 #4b2b16,0 12px 24px rgba(0,0,0,.22)}
+.stage{min-height:0;display:flex;justify-content:center;align-items:center}
+.stage svg{display:block;aspect-ratio:9/10;width:auto;max-width:100%;height:min(calc(100dvh - 330px),calc((100vw - 36px)*10/9),620px);touch-action:manipulation}
+.info{display:grid;gap:4px;padding:0 4px}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:#fff3e2;font-weight:700}
+.mini:empty{display:none}
+.mini span{display:grid;gap:2px;font-variant-numeric:tabular-nums}
+.mini i{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden}
+.mini i b{display:block;height:100%;border-radius:6px}
+.mini i.rg{height:8px;background:linear-gradient(90deg,rgba(255,255,255,.18) 35%,rgba(255,255,255,.42) 35% 90%,rgba(255,255,255,.18) 90%)}
+.mini .chip{grid-column:span 2;background:rgba(255,255,255,.14);border-radius:10px;padding:2px 8px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg{min-height:2.9em;color:#fff3e2;font-weight:700;font-size:14px;line-height:1.45;white-space:pre-line}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px}
+button{font:700 16px "Zen Maru Gothic";border:0;border-radius:14px;padding:8px 12px;min-height:48px;cursor:pointer;background:#fff3e2;color:var(--brown);box-shadow:0 4px 0 #c9ab88;flex:1 1 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button.hot{background:var(--red);color:#fff;box-shadow:0 4px 0 #861d23;flex-basis:100%;animation:pulse .8s infinite alternate}
+button.go{background:var(--leaf);color:#fff;box-shadow:0 4px 0 #1b4223}
+button.fire{background:#e2402c;color:#fff;box-shadow:0 4px 0 #8f2416}
+button:active,button.held{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.rec{flex:none;min-height:40px;padding:6px 14px;font-size:15px;background:var(--card);border:2px solid var(--line);box-shadow:none}
+@keyframes pulse{to{filter:brightness(1.15)}}
+.side{grid-area:side;display:none;flex-direction:column;min-height:0;background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.side.open{display:flex;position:fixed;inset:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.tabs{display:flex;gap:4px;padding:8px 8px 0;border-bottom:2px solid var(--line)}
+.tabs button{flex:1 1 0;min-height:44px;font-size:14px;padding:6px 4px;background:transparent;box-shadow:none;color:var(--muted);border-radius:12px 12px 0 0}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs .x{flex:0 0 44px;font-size:20px}
+.panel{flex:1;min-height:0;overflow-y:auto;padding:12px 14px}
+.panel>[hidden]{display:none}
+.backdrop{display:none}
+.side.open+.backdrop{display:block;position:fixed;inset:0;background:rgba(30,18,10,.45);z-index:19}
+.meter{display:grid;grid-template-columns:4.5em 1fr 2.6em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.meter .t{height:12px;border-radius:9px;background:var(--line);position:relative;overflow:hidden}
+.meter .t i{position:absolute;inset:0 auto 0 0;border-radius:9px;transition:width .4s}
+.meter .t b{position:absolute;top:0;bottom:0;left:35%;width:55%;border-left:2px dashed rgba(0,0,0,.25);border-right:2px dashed rgba(0,0,0,.25)}
+.meter span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}.kv b{text-align:right}
+h2{font-size:17px;margin:0 0 8px}
+.hist{list-style:none;margin:0;padding:0;font-size:14px}.hist li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.stars{color:#d99a1e;letter-spacing:1px;white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.fb{margin:8px 0 0;padding-left:1.2em;font-size:14px}.fb li{margin:2px 0}
+.zk{display:grid;gap:8px}.zk div{border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.zk b{font-size:15px}.zk .no{color:var(--muted);border-style:dashed}
+.tag{display:inline-block;background:var(--brown);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;margin-left:6px}
+input{font:16px "Zen Maru Gothic";padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 100%;min-height:44px}
+.blink{animation:bl 4s infinite}@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.sway{animation:sw 5s ease-in-out infinite;transform-origin:180px 300px}@keyframes sw{50%{transform:rotate(1.2deg)}}
+.a1,.a2,.a3{animation:fu .45s both}.a2{animation-delay:.35s}.a3{animation-delay:.75s}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(min-width:880px) and (min-height:540px){
+ .app{max-width:1080px;grid-template-columns:minmax(0,1fr) minmax(300px,360px);grid-template-areas:"head head" "road road" "board side";gap:12px 16px;padding:14px 20px 18px}
+ .board{align-self:stretch;grid-template-rows:minmax(0,1fr) auto auto}.stage svg{height:min(calc(100dvh - 320px),620px)}
+ .side{display:flex}.rec,.tabs .x{display:none}
+ h1{font-size:30px}.road li{font-size:13px;padding:6px 4px}
+}
+@media(prefers-reduced-motion:reduce){.blink,.sway,button.hot,.a1,.a2,.a3{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <h1>わたしのコーヒーの木</h1>
+    <button class="rec" id="recBtn" aria-controls="side" aria-expanded="false">記録</button>
+  </header>
+  <ol class="road" id="road" aria-label="工程"></ol>
+  <section class="board">
+    <div class="stage"><svg id="sv" viewBox="0 0 360 400" role="img" aria-label="ゲーム画面"></svg></div>
+    <div class="info"><div class="mini" id="mini"></div><div class="msg" id="msg" aria-live="polite"></div></div>
+    <div class="ctrl" id="ctrl"></div>
+  </section>
+  <aside class="side" id="side" aria-label="記録">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="status" aria-selected="true">ようす</button>
+      <button role="tab" data-tab="zk" aria-selected="false">品種図鑑</button>
+      <button role="tab" data-tab="hist" aria-selected="false">これまで</button>
+      <button class="x" id="closeSide" aria-label="記録を閉じる">×</button>
+    </div>
+    <div class="panel">
+      <div id="status"></div>
+      <div id="zk" class="zk" hidden></div>
+      <div id="histBox" hidden><ul class="hist" id="hist"></ul></div>
+      <p class="note">育て方で収穫される豆の品種が変わります。記録はこのブラウザに保存され、閉じても木は待っています（留守のあいだも水は減ります）。</p>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const sv=$("sv"),ctrl=$("ctrl");
+const STEPS=["育成","収穫","精製","焙煎","抽出","完成"];
+let paused=false;
+const STAGE=["発芽","苗木","若木","開花","青い実","赤い実"];
+const PER=45;
+const V={
+ "ロブスタ":{roast:[72,95],temp:95,grind:"細挽き",heat:260,hint:"深く煎っても負けない豆らしい",taste:"どっしり苦くて力強い",how:"お世話が少なめだと育つ（放任）"},
+ "モカ":{roast:[42,64],temp:90,grind:"粗挽き",heat:240,hint:"中くらいまでで止めるといいらしい",taste:"ベリーのような果実味",how:"水を控えめに育てる（乾き気味）"},
+ "ティピカ":{roast:[38,60],temp:90,grind:"細挽き",heat:235,hint:"浅め〜中くらいが合うらしい",taste:"すっきり上品な酸味",how:"日なたを控えめに育てる（日陰育ち）"},
+ "ブルボン":{roast:[48,72],temp:90,grind:"中挽き",heat:240,hint:"中くらいの煎り具合が合うらしい",taste:"キャラメルのような甘さ",how:"バランスよく育てる"},
+ "ゲイシャ":{roast:[30,50],temp:85,grind:"中挽き",heat:225,hint:"浅く煎ると花の香りが咲くらしい。強火は苦手",taste:"ジャスミンと柑橘の香り",how:"お世話ほぼ完璧＋イベントを2回以上しのいで1回もミスしない"}};
+const GRADES=["缶コーヒー","喫茶店のブレンド","自家焙煎店の一杯","品評会クラス","伝説の一杯"];
+const GRINDS=["細挽き","中挽き","粗挽き"];
+const fresh=()=>({phase:"grow",name:"マメ",stage:0,prog:0,water:70,sun:60,food:55,careSum:0,careN:0,aw:0,as:0,af:0,evOK:0,evMiss:0,ev:null,bug:false,bugT:0,pollen:false,cherries:[],picked:0,variety:"",proc:1,roast:0,roastName:"",scorch:0,temp:0,grind:"",bloom:0,ml:0,last:Date.now()});
+let S=fresh(),H=[],Z={};
+try{const d=JSON.parse(localStorage.getItem("coffee1")||"null");if(d){S=Object.assign(fresh(),d.S);H=d.H||[];Z=d.Z||{}}}catch(e){}
+const save=()=>{S.last=Date.now();try{localStorage.setItem("coffee1",JSON.stringify({S,H,Z}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const say=t=>$("msg").textContent=t;
+const btn=(label,fn,cls="")=>{const b=document.createElement("button");b.textContent=label;if(cls)b.className=cls;b.onclick=fn;ctrl.appendChild(b);return b};
+const holdBtn=(label,cls,on,off)=>{const b=btn(label,()=>{},cls);
+  const st=e=>{e.preventDefault();b.classList.add("held");on()},en=()=>{if(b.classList.contains("held")){b.classList.remove("held");off()}};
+  b.addEventListener("pointerdown",st);b.addEventListener("pointerup",en);b.addEventListener("pointerleave",en);b.addEventListener("pointercancel",en);
+  b.addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&!e.repeat)st(e)});b.addEventListener("keyup",e=>{if(e.code==="Space"||e.code==="Enter")en()});return b};
+let ac=null;
+function tone(f,d=.15,type="sine",v=.15){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function road(){const idx={grow:0,harvest:1,process:2,roast:3,brew:4,done:5}[S.phase];
+  $("road").innerHTML=STEPS.map((s,i)=>`<li class="${i<idx?"done":i===idx?"now":""}"${i===idx?' aria-current="step"':""}>${i===0&&idx===0?`${s}・${STAGE[S.stage]}`:s}</li>`).join("")}
+const care=()=>S.careN?S.careSum/S.careN:.5;
+function decideVariety(){const n=Math.max(1,S.careN),aw=S.careN?S.aw/n:60,as=S.careN?S.as/n:60,c=care();
+  if(c>=.82&&S.evMiss===0&&S.evOK>=2)return"ゲイシャ";
+  if(c<.5)return"ロブスタ";if(as<52)return"ティピカ";if(aw<52)return"モカ";return"ブルボン"}
+
+/* ---------- イベント ---------- */
+const EVS={
+ typhoon:{min:1,max:4,act:"鉢を室内へ入れる",msg:"台風が近づいてる！ 鉢を室内へ",dur:7,ok:"間一髪！ 鉢は無事",
+   miss:()=>{S.prog=0;S.water=100;return"台風で枝が折れた…成長が少し戻った"}},
+ frost:{min:1,max:4,act:"毛布をかける",msg:"今夜は霜が降りそう！ 毛布をかけて",dur:7,ok:"毛布でぬくぬく。霜をしのいだ",
+   miss:()=>{S.prog=Math.max(0,S.prog-22);S.sun=clamp(S.sun-20,0,100);return"霜で葉が傷んでしまった…"}},
+ cat:{min:0,max:5,act:"ネコをなでてどかす",msg:"ネコが鉢にじゃれてる！",dur:6,ok:"ネコは満足して去っていった",
+   miss:()=>{S.water=clamp(S.water-25,0,100);S.food=clamp(S.food-15,0,100);return"土をひっくり返された…水も栄養も減った"}},
+ bird:{min:4,max:5,act:"鳥を追い払う",msg:"鳥が実をねらってる！",dur:6,ok:"鳥はびっくりして飛んでいった",
+   miss:()=>{S.cherries=S.cherries.filter((c,i)=>i%3!==0);return"実をいくつか食べられた…"}},
+ rain:{min:0,max:5,auto:1,msg:"恵みの雨。お水がたっぷり",fx:()=>{S.water=clamp(S.water+35,0,100)}},
+ gift:{min:1,max:5,auto:1,msg:"ご近所さんから肥料のおすそわけ",fx:()=>{S.food=clamp(S.food+20,0,100)}},
+ butterfly:{min:3,max:3,auto:1,msg:"チョウが花粉を運んでくれた。実が増えそう",fx:()=>{S.pollen=true}}};
+function startEvent(){
+  const ids=Object.keys(EVS).filter(k=>S.stage>=EVS[k].min&&S.stage<=EVS[k].max&&!(k==="butterfly"&&S.pollen));if(!ids.length)return;
+  const id=ids[Math.floor(Math.random()*ids.length)],e=EVS[id];
+  S.ev={id,t:e.auto?4:e.dur};if(e.auto)e.fx();else tone(260,.25,"square",.08);
+  say(e.msg);ctlGrow();
+}
+function evOK(){const e=EVS[S.ev.id];S.evOK++;S.ev=null;tone(880,.1);tone(1320,.15);say(e.ok);refreshPlant();ctlGrow();status();save()}
+function evTick(){if(!S.ev)return;
+  if(--S.ev.t>0){if(!EVS[S.ev.id].auto)say(`${EVS[S.ev.id].msg}（あと${S.ev.t}秒）`);return}
+  const e=EVS[S.ev.id];S.ev=null;if(!e.auto){S.evMiss++;say(e.miss());tone(200,.3,"sawtooth",.08)}ctlGrow()}
+function evBack(){if(!S.ev)return"";const id=S.ev.id;
+  if(id==="typhoon")return`<rect x="40" y="30" width="280" height="230" fill="rgba(40,50,64,.7)"/>${[60,110,160,210].map((y,i)=>`<path d="M${50+i*20} ${y} q60 -14 120 0 t110 0" stroke="#dfe8ee" stroke-width="3" fill="none" opacity=".7"/>`).join("")}`;
+  if(id==="frost")return`<rect x="40" y="30" width="280" height="230" fill="rgba(30,40,90,.75)"/><circle cx="90" cy="70" r="18" fill="#f4f1c8"/>${Array.from({length:18},(_,i)=>`<circle cx="${50+(i*53)%260}" cy="${40+(i*37)%210}" r="2.5" fill="#fff"/>`).join("")}`;
+  if(id==="rain")return`<rect x="40" y="30" width="280" height="230" fill="rgba(90,110,130,.35)"/>${Array.from({length:24},(_,i)=>`<path d="M${50+(i*41)%270} ${40+(i*29)%190} l-6 16" stroke="#7fb6d8" stroke-width="2"/>`).join("")}`;
+  return""}
+function evFront(){if(!S.ev)return"";const id=S.ev.id,top=300-(40+S.stage*36);
+  if(id==="cat")return`<g transform="translate(70 330)"><ellipse cx="0" cy="20" rx="34" ry="20" fill="#e8a04a"/><circle cx="26" cy="-6" r="18" fill="#e8a04a"/><path d="M14 -18 l4 -16 l10 12 M30 -20 l10 -14 l4 16" fill="#e8a04a"/><circle cx="22" cy="-8" r="2.5" fill="#3b2418"/><circle cx="33" cy="-8" r="2.5" fill="#3b2418"/><path d="M-30 20 q-26 -10 -18 -40" stroke="#e8a04a" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="46" cy="10" rx="9" ry="6" fill="#f3c27e"/></g>`;
+  if(id==="bird")return`<g transform="translate(232 ${top+30})"><ellipse rx="16" ry="11" fill="#5b6f8a"/><circle cx="-12" cy="-8" r="8" fill="#5b6f8a"/><path d="M-20 -8 l-9 3 l9 2z" fill="#e8b923"/><circle cx="-13" cy="-10" r="1.8" fill="#fff"/><path d="M0 -4 q12 -18 22 -6 q-10 2 -22 6" fill="#40546e"/></g>`;
+  if(id==="gift")return`<g transform="translate(258 320)"><path d="M0 0 h44 l-4 52 h-36 z" fill="#c9a77a" stroke="#8a6a44" stroke-width="2"/><text x="22" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#5a3a22">肥料</text></g>`;
+  if(id==="butterfly")return`<g transform="translate(222 ${top+40})"><ellipse cx="-7" cy="0" rx="8" ry="11" fill="#f2a6c8" transform="rotate(-20)"/><ellipse cx="7" cy="0" rx="8" ry="11" fill="#f2a6c8" transform="rotate(20)"/><rect x="-1.5" y="-8" width="3" height="16" rx="1.5" fill="#3b2418"/></g>`;
+  return""}
+
+/* ---------- 育成 ---------- */
+const good=v=>v>=35&&v<=90;
+function mood(){if(S.water<12||S.water>96||S.food>96||S.sun<12||S.bug||(S.ev&&!EVS[S.ev.id].auto))return"sad";return[S.water,S.sun,S.food].filter(good).length>=2?"happy":"ok"}
+function leafCol(){return S.water<12?"#9a9a3c":"#2f6b3a"}
+function plantSVG(){
+  const st=S.stage,p=S.prog/PER,hgt=st===0?22+p*20:40+st*36+p*30,top=300-hgt,droop=S.water<12?18:0;
+  let o=`<g class="${S.phase==="grow"?"sway":""}"><path d="M180 300 Q176 ${300-hgt/2} 180 ${top}" stroke="#5a7a32" stroke-width="${3+st}" fill="none" stroke-linecap="round"/>`;
+  if(st===0){o+=`<ellipse cx="170" cy="${top+4}" rx="11" ry="6" fill="#4f9a4a" transform="rotate(${-20+droop} 180 ${top})"/><ellipse cx="190" cy="${top+4}" rx="11" ry="6" fill="#4f9a4a" transform="rotate(${20-droop} 180 ${top})"/></g>`;return o}
+  const n=Math.min(9,1+st*2+Math.floor(p*2));
+  for(let i=0;i<n;i++){
+    const y=300-(i+1)*hgt/(n+1),sz=(10+st*4)*(1-i/(n+3)),ang=28+droop;
+    for(const s of[-1,1])o+=`<g transform="translate(180 ${y}) rotate(${s*(90-ang)})"><ellipse cx="0" cy="${-sz*1.1}" rx="${sz*.45}" ry="${sz*1.1}" fill="${leafCol()}"/><path d="M0 0 L0 ${-sz*2}" stroke="rgba(255,255,255,.25)" stroke-width="1"/></g>`;
+    if(st===3&&i<n-2)for(const s of[-1,1])o+=flower(180+s*6,y);
+  }
+  o+=`<ellipse cx="180" cy="${top}" rx="5" ry="8" fill="#5fae55"/>`;
+  if(st>=4)S.cherries.forEach((c,k)=>{if(!c.p)o+=`<circle data-c="${k}" cx="${c.x}" cy="${c.y}" r="15" fill="transparent" style="cursor:pointer"/><circle pointer-events="none" cx="${c.x}" cy="${c.y}" r="7" fill="${st===5?"#c8323a":"#7fae4a"}" stroke="${st===5?"#861d23":"#4f7a2a"}" stroke-width="1.5"/><circle cx="${c.x-2.5}" cy="${c.y-2.5}" r="2" fill="rgba(255,255,255,.6)" pointer-events="none"/>`});
+  if(S.bug)o+=`<g id="bug" style="cursor:pointer" transform="translate(${S.bug.x} ${S.bug.y})"><circle r="24" fill="transparent"/><ellipse rx="7" ry="5" fill="#5a3a1a"/><circle cx="6" r="3" fill="#2a1a0a"/><path d="M-4 -4 l-3 -4 M0 -5 l0 -5 M4 -4 l3 -4 M-4 4 l-3 4 M0 5 l0 5 M4 4 l3 4" stroke="#2a1a0a" stroke-width="1.2"/></g>`;
+  return o+"</g>";
+}
+function flower(x,y){let o="";for(let a=0;a<5;a++){const r=a*72*Math.PI/180;o+=`<circle cx="${x+Math.cos(r)*4}" cy="${y-6+Math.sin(r)*4}" r="3.2" fill="#fff"/>`}return o+`<circle cx="${x}" cy="${y-6}" r="1.8" fill="#f1d36a"/>`}
+function makeCherries(){const st=S.stage,hgt=40+st*36+30,n=Math.min(9,1+st*2+1),out=[],per=S.pollen?3:2;
+  for(let i=0;i<n-1;i++){const y=300-(i+1)*hgt/(n+1);for(const s of[-1,1])for(let k=0;k<per;k++)out.push({x:180+s*(9+k*9),y:y+4+k*5})}
+  S.cherries=out}
+function faceSVG(m){
+  const mouth=m==="happy"?"M168 352 Q180 362 192 352":m==="ok"?"M170 355 L190 355":"M168 360 Q180 350 192 360";
+  return`<g class="blink" style="transform-origin:180px 340px"><circle cx="166" cy="340" r="4" fill="#3b2418"/><circle cx="194" cy="340" r="4" fill="#3b2418"/></g>
+  <ellipse cx="156" cy="350" rx="6" ry="3.5" fill="#f19a8a" opacity=".7"/><ellipse cx="204" cy="350" rx="6" ry="3.5" fill="#f19a8a" opacity=".7"/>
+  <path d="${mouth}" stroke="#3b2418" stroke-width="3" fill="none" stroke-linecap="round"/>${m==="sad"?`<path d="M206 330 q4 6 0 9 q-4 -3 0 -9" fill="#7fc4e8"/>`:""}`;
+}
+function sceneGrow(){
+  const sun=S.sun/100;
+  sv.innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe2f0"/><stop offset="1" stop-color="#eaf6f8"/></linearGradient>
+  <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2643a"/><stop offset=".5" stop-color="#df8456"/><stop offset="1" stop-color="#a9502b"/></linearGradient></defs>
+  <rect width="360" height="400" fill="#f3e3c8"/>
+  <rect x="30" y="20" width="300" height="250" rx="8" fill="#fff"/><rect x="40" y="30" width="280" height="230" fill="url(#sky)"/>
+  <circle id="sunC" cx="275" cy="75" r="26" fill="#ffd45a" opacity="${.3+sun*.7}"/>
+  <path id="sunR" d="M275 75 L120 300 L240 300 Z" fill="#fff3b0" opacity="${sun*.35}"/>
+  <path d="M60 220 q30 -40 60 0 q30 -30 60 0 q40 -45 80 0 q30 -25 60 0 V260 H40 Z" fill="#cfe7c0"/>
+  <g id="evB">${evBack()}</g>
+  <rect x="178" y="30" width="4" height="230" fill="#fff"/><rect x="40" y="143" width="280" height="4" fill="#fff"/>
+  <rect x="10" y="290" width="340" height="18" rx="4" fill="#b98b5e"/><rect x="10" y="306" width="340" height="94" fill="#e6d2b2"/>
+  <g id="plantG">${plantSVG()}</g>
+  <path d="M128 300 H232 L222 382 Q180 392 138 382 Z" fill="url(#pot)"/><rect x="122" y="292" width="116" height="16" rx="5" fill="#c86b3f"/>
+  <ellipse cx="180" cy="296" rx="52" ry="5" fill="#5a3a22"/>
+  <g id="faceG" data-m="${mood()}">${faceSVG(mood())}</g><g id="evF">${evFront()}</g>`;
+}
+function refreshPlant(){const g=$("plantG");if(!g)return sceneGrow();g.innerHTML=plantSVG();$("evB").innerHTML=evBack();$("evF").innerHTML=evFront();
+  $("sunC").setAttribute("opacity",.3+S.sun/100*.7);$("sunR").setAttribute("opacity",S.sun/100*.35);
+  const f=$("faceG"),m=mood();if(f.dataset.m!==m){f.dataset.m=m;f.innerHTML=faceSVG(m)}}
+sv.addEventListener("click",e=>{
+  if(e.target.closest("#bug")){shooBug();return}
+  const c=e.target.closest("[data-c]");
+  if(c&&S.phase==="harvest"){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());
+    let k=+c.dataset.c,best=1e9;S.cherries.forEach((ch,i)=>{if(ch.p)return;const d=(ch.x-q.x)**2+(ch.y-q.y)**2;if(d<best){best=d;k=i}});
+    if(!S.cherries[k].p){S.cherries[k].p=1;S.picked++;tone(520+S.picked*15,.08,"triangle");refreshPlant();
+    const left=S.cherries.filter(x=>!x.p).length;say(left?`赤い実をつまもう。のこり ${left} 粒`:`全部摘めた！ ${S.picked} 粒のコーヒーチェリー`);
+    save();if(!left)setTimeout(()=>go("process"),700)}}
+});
+function shooBug(){if(!S.bug)return;if(S.bugT<25)S.evOK++;S.bug=false;S.bugT=0;tone(880,.1);say(`${S.name}「ありがとう、くすぐったかった！」`);refreshPlant();ctlGrow();status();save()}
+function careLine(){
+  if(S.water<12)return`${S.name}がしおれてる…お水がほしい`;if(S.water>96)return"水のあげすぎ。根っこが苦しそう";
+  if(S.food>96)return"肥料が濃すぎるみたい";if(S.sun<12)return"暗いなあ。日なたに出してほしい";
+  if(S.bug)return"虫がついた！ タップして追い払って";
+  if(S.stage===5)return"実が真っ赤に熟した！ 収穫しよう";
+  return mood()==="happy"?`${S.name}はごきげん。すくすく育ってる（${STAGE[S.stage]}）`:`${S.name}はまあまあ。メーターの明るい帯に保つとよく育つよ`}
+function growTick(sec=1,offline=false){
+  S.water=clamp(S.water-1.5*sec,0,100);S.sun=clamp(S.sun-1.0*sec,0,100);S.food=clamp(S.food-.55*sec,0,100);
+  if(offline||S.stage>=5)return;
+  const g=[S.water,S.sun,S.food].filter(good).length,over=S.water>96||S.food>96;
+  let gain=S.water<12||over?0:[0,.35,.85,1.5][g];if(S.bug)gain*=.3;if(S.ev&&!EVS[S.ev.id].auto)gain*=.5;
+  S.prog+=gain;S.careSum+=over?0:g/3;S.careN++;S.aw+=S.water;S.as+=S.sun;S.af+=S.food;
+  if(S.bug&&++S.bugT===25){S.evMiss++;say("虫に葉をかじられ放題…")}
+  if(S.prog>=PER){S.prog=0;S.stage++;tone(660,.2);tone(990,.3);if(S.stage===4)makeCherries();if(S.stage===5){S.ev=null;ctlGrow()}}
+  if(!S.ev&&S.stage<5&&Math.random()<.035)startEvent();
+  else if(!S.bug&&!S.ev&&S.stage>=2&&S.stage<5&&Math.random()<.02){S.bugT=0;S.bug={x:150+Math.random()*60,y:300-(40+S.stage*36)*(.3+Math.random()*.5)};ctlGrow()}
+}
+function act(k,v,txt){S[k]=clamp(S[k]+v,0,100);tone(k==="water"?440:k==="sun"?600:330,.12,"triangle");say(txt);refreshPlant();status();save()}
+function ctlGrow(){ctrl.innerHTML="";
+  if(S.stage>=5){btn("収穫する",()=>go("harvest"),"go");return}
+  if(S.ev&&!EVS[S.ev.id].auto)btn(EVS[S.ev.id].act,evOK,"hot");
+  if(S.bug)btn("虫をはらう",shooBug,"hot");
+  btn("水をやる",()=>act("water",28,`${S.name}「ごくごく」`));
+  btn("日なたへ",()=>act("sun",30,`${S.name}「ぽかぽかする」`));
+  btn("肥料",()=>act("food",24,`${S.name}「元気が出てきた」`));
+}
+let timer=null;
+function loopGrow(){clearInterval(timer);timer=setInterval(()=>{if(S.phase!=="grow"||paused)return;const had=!!S.ev;evTick();growTick();refreshPlant();if(!S.ev&&!had)say(careLine());status();road();save()},1000)}
+
+/* ---------- 精製 ---------- */
+let pr={peel:0,dry:0,uneven:0,miss:0,t:null};
+function sceneProcess(){
+  const n=Math.max(6,Math.min(24,S.picked)),peeled=Math.round(n*pr.peel/8);
+  let beans="";for(let i=0;i<n;i++){const x=70+(i%8)*30,y=170+Math.floor(i/8)*34;
+    beans+=i<peeled?`<ellipse cx="${x}" cy="${y}" rx="11" ry="8" fill="${pr.dry>=100?"#cdb98a":"#e8dcb8"}" stroke="#a89464"/><path d="M${x-7} ${y} Q${x} ${y-3} ${x+7} ${y}" stroke="#a89464" fill="none"/>`
+    :`<circle cx="${x}" cy="${y}" r="10" fill="#c8323a" stroke="#861d23"/>`}
+  sv.innerHTML=`<rect width="360" height="400" fill="#f6e7c9"/><circle cx="300" cy="60" r="30" fill="#ffd45a" opacity="${pr.peel>=8?1:.4}"/>
+  <text x="24" y="54" font-size="20" font-weight="700" fill="#3b2418">${pr.peel<8?"果肉をむいて生豆を取り出す":pr.dry<100?"天日で乾かす":"生豆のできあがり"}</text>
+  <text x="24" y="84" font-size="15" font-weight="700" fill="#c8323a">品種：${esc(S.variety)}</text>
+  <rect x="40" y="130" width="280" height="140" rx="10" fill="#8a5a34"/><rect x="48" y="138" width="264" height="124" rx="6" fill="#b88a5c"/>${beans}
+  ${pr.peel>=8?`<rect x="40" y="300" width="280" height="16" rx="8" fill="#e2d2bb"/><rect x="40" y="300" width="${2.8*pr.dry}" height="16" rx="8" fill="#d99a1e"/><text x="180" y="340" text-anchor="middle" font-size="15" fill="#6b3f22">乾燥 ${Math.round(pr.dry)}%${pr.uneven?" ・ ムラが出てる！":""}</text>`:""}`;
+}
+function ctlProcess(){ctrl.innerHTML="";
+  if(pr.peel<8){btn("むく",()=>{pr.peel++;tone(300+pr.peel*30,.06,"square",.06);sceneProcess();if(pr.peel>=8){say("つるんと生豆が出てきた。次は乾燥。ムラが出たらならしてね");ctlProcess();startDry()}},"go");return}
+  if(pr.dry<100)btn("ならす",()=>{if(pr.uneven){pr.uneven=0;tone(700,.08);say("均一になった！")}else say("今はまだ大丈夫");sceneProcess()});
+  else btn("焙煎へ",()=>go("roast"),"go");
+}
+function startDry(){clearInterval(pr.t);pr.t=setInterval(()=>{
+  if(paused)return;
+  if(pr.uneven&&--pr.uneven===0){pr.miss++;say("ムラのまま乾いてしまった…")}
+  pr.dry=Math.min(100,pr.dry+2.5);if(!pr.uneven&&pr.dry<90&&Math.random()<.07){pr.uneven=12;say("ムラが出てきた！「ならす」を押して");tone(250,.15)}
+  sceneProcess();if(pr.dry>=100){clearInterval(pr.t);S.proc=clamp(1-pr.miss*.25,.25,1);save();say(`カラッと乾いた！${pr.miss?"":"ムラなし、上出来。"}`);ctlProcess()}},250)}
+
+/* ---------- 焙煎 ---------- */
+const RN=[[20,"生焼け"],[35,"ライト"],[48,"シナモン"],[60,"ミディアム"],[72,"シティ"],[84,"フルシティ"],[95,"フレンチ"],[999,"焦げ"]];
+const rname=r=>RN.find(x=>r<x[0])[1];
+const CS=[[0,[138,154,91]],[25,[201,178,107]],[42,[168,105,58]],[58,[122,69,36]],[72,[90,49,26]],[86,[58,30,16]],[100,[21,16,16]]];
+function rcol(r){for(let i=1;i<CS.length;i++)if(r<=CS[i][0]){const[a,c1]=CS[i-1],[b,c2]=CS[i],t=(r-a)/(b-a);return`rgb(${c1.map((v,k)=>Math.round(v+(c2[k]-v)*t))})`}return"rgb(21,16,16)"}
+let ro={T:120,r:0,heat:false,raf:0,c1:false,c2:false,warn:false,sc:0,lt:0};
+const coast=()=>Math.min(100,ro.r+Math.pow(Math.max(0,ro.T-150),2)/44/100*5.5);
+function sceneRoast(){
+  const col=rcol(ro.r),T=ro.T,lim=V[S.variety].heat,fc=coast(),ly=320-(lim-100)/150*250;let beans="";
+  for(let i=0;i<22;i++){const a=i*2.4+ro.lt/300,rr=20+(i%5)*12,x=180+Math.cos(a)*rr*1.6,y=210+Math.sin(a)*rr*.6;beans+=`<g transform="translate(${x} ${y}) rotate(${a*57})"><ellipse rx="9" ry="6.5" fill="${col}"/><path d="M-6 0 Q0 -2 6 0" stroke="rgba(0,0,0,.35)" fill="none"/></g>`}
+  sv.innerHTML=`<rect width="360" height="400" fill="#2b1d14"/>
+  <text x="24" y="44" font-size="20" font-weight="700" fill="#f3e6d4">焙煎：${esc(S.variety)}</text>
+  <text x="24" y="68" font-size="13" fill="#d8b89a">${esc(V[S.variety].hint)}</text>
+  <ellipse cx="180" cy="215" rx="130" ry="70" fill="#1a110b" stroke="#6a4a32" stroke-width="6"/>${beans}
+  ${ro.heat?`<g fill="#ff7a2a" opacity=".85">${[110,145,180,215,250].map(x=>`<path d="M${x} 330 q-10 -18 0 -36 q10 18 0 36z"/>`).join("")}</g>`:""}
+  <rect x="320" y="70" width="14" height="250" rx="7" fill="#4a3426"/><rect x="320" y="${320-(T-100)/150*250}" width="14" height="${(T-100)/150*250}" rx="7" fill="${T>lim?"#ffb02e":"#e2402c"}"/>
+  <text x="327" y="340" text-anchor="middle" font-size="14" fill="${T>lim?"#ffb02e":"#f3e6d4"}">${Math.round(T)}℃</text>
+  ${lim<250?`<rect x="314" y="${ly-1}" width="26" height="3" fill="#ffb02e"/><text x="310" y="${ly+4}" text-anchor="end" font-size="11" fill="#ffb02e">焦げやすい</text>`:""}
+  <rect x="24" y="352" width="290" height="14" rx="7" fill="#4a3426"/>${RN.slice(0,7).map(([v])=>`<rect x="${24+v*2.9}" y="350" width="2" height="18" fill="#2b1d14"/>`).join("")}
+  <rect x="24" y="352" width="${Math.min(290,fc*2.9)}" height="14" rx="7" fill="${rcol(fc)}" opacity=".45"/>
+  <rect x="24" y="352" width="${Math.min(290,ro.r*2.9)}" height="14" rx="7" fill="${col}" stroke="#f3e6d4" stroke-width="1"/>
+  <text x="24" y="390" font-size="15" font-weight="700" fill="#f3e6d4">いま ${rname(ro.r)}（${Math.round(ro.r)}）${fc-ro.r>=1?`→ 火を離すと約${Math.round(fc)}（${rname(fc)}）`:""}</text>`;
+}
+function roastLoop(t){
+  if(paused){ro.lt=t;ro.raf=requestAnimationFrame(roastLoop);return}
+  const dt=ro.lt?Math.min(.05,(t-ro.lt)/1000):0;ro.lt=t;
+  ro.T=clamp(ro.T+(ro.heat?55:-22)*dt,120,250);ro.r+=Math.max(0,ro.T-150)/100*dt*5.5;
+  if(ro.T>V[S.variety].heat){ro.sc+=dt;if(!ro.warn){ro.warn=true;say("火が強すぎる！ この豆は表面が焦げやすいみたい")}}
+  if(!ro.c1&&ro.r>=46){ro.c1=true;say("パチッ、パチッ…1ハゼ！ここから香りが立つ");for(let i=0;i<5;i++)setTimeout(()=>tone(1400+Math.random()*600,.04,"square",.08),i*120)}
+  if(!ro.c2&&ro.r>=76){ro.c2=true;say("ピチピチ…2ハゼ。深煎りゾーン、焦がさないで！");for(let i=0;i<8;i++)setTimeout(()=>tone(2200+Math.random()*800,.03,"square",.05),i*70)}
+  if(ro.r>=100){ro.r=100;endRoast();return}
+  sceneRoast();ro.raf=requestAnimationFrame(roastLoop);
+}
+function endRoast(){cancelAnimationFrame(ro.raf);ro.heat=false;S.roast=ro.r;S.roastName=rname(ro.r);S.scorch=ro.sc;save();sceneRoast();
+  say(ro.r<20?"まだ青い…生焼けになっちゃった":ro.r>=95?"真っ黒に焦げた…":`${S.roastName}ローストで仕上がり！ いい香り`);
+  ctrl.innerHTML="";btn("抽出へ",()=>go("brew"),"go")}
+function ctlRoast(){ctrl.innerHTML="";holdBtn("押して加熱","",()=>{ro.heat=true},()=>{ro.heat=false}).style.background="#e2402c";
+  ctrl.lastChild.style.color="#fff";btn("取り出す",()=>{if(ro.r<5){say("まだ温めはじめたばかり");return}endRoast()},"go")}
+
+/* ---------- 抽出 ---------- */
+let br={step:0,grind:0,ml:0,pour:false,fine:false,bloom:0,wait:0,raf:0,lt:0};
+const BT=["お湯の温度を選ぶ","挽き目を選ぶ","豆を挽く","少し注いで蒸らす","蒸らし中…","200mlまで注ぐ"];
+function sceneBrew(){
+  const col=rcol(S.roast),f=Math.min(1,br.ml/260),stream=br.pour?`<path d="M118 112 Q150 120 176 160" stroke="#cfe6f0" stroke-width="${br.fine?1.6:4}" fill="none"/>`:"";
+  let body="";
+  if(br.step===0)body=`<path d="M110 150 h110 l-10 120 h-90 z" fill="#b0b8bc"/><path d="M220 170 q40 0 40 -40" stroke="#b0b8bc" stroke-width="10" fill="none"/><rect x="150" y="130" width="30" height="20" rx="4" fill="#8a9398"/>
+    ${[0,1,2].map(i=>`<path d="M${140+i*20} 120 q-8 -14 0 -28 q8 -14 0 -28" stroke="#c9c2b8" stroke-width="3" fill="none" opacity=".7"/>`).join("")}
+    <text x="165" y="320" text-anchor="middle" font-size="15" fill="#6b3f22">熱いほど苦み、ぬるいほど酸味が出る</text>`;
+  else if(br.step<=2)body=`<rect x="140" y="130" width="80" height="110" rx="10" fill="#8a5a34"/><rect x="150" y="100" width="60" height="34" rx="6" fill="#c9a77a"/><line x1="180" y1="100" x2="${180+Math.cos(br.grind)*40}" y2="${90+Math.sin(br.grind)*20}" stroke="#3b2418" stroke-width="5" stroke-linecap="round"/><circle cx="${180+Math.cos(br.grind)*40}" cy="${90+Math.sin(br.grind)*20}" r="8" fill="#3b2418"/>
+    ${br.step===2?`<rect x="120" y="260" width="120" height="16" rx="8" fill="#e2d2bb"/><rect x="120" y="260" width="${br.grind/10*120}" height="16" rx="8" fill="${col}"/>`:`<text x="180" y="290" text-anchor="middle" font-size="15" fill="#6b3f22">細かいほど濃く、粗いほどすっきり</text>`}`;
+  else body=`<path d="M60 90 h70 l-8 30 h-54 z" fill="#b0b8bc"/><path d="M128 96 q24 4 30 16" stroke="#b0b8bc" stroke-width="7" fill="none" transform="rotate(${br.pour?20:0} 95 105)"/>${stream}
+   <path d="M140 160 h80 l-24 50 h-32 z" fill="#f2f2f2" stroke="#c9c9c9" stroke-width="2"/><path d="M152 168 h56 l-14 30 h-28 z" fill="${col}"/>
+   ${br.step===4?`<ellipse cx="180" cy="170" rx="${24+Math.sin(Date.now()/200)*2}" ry="6" fill="#c9a07a" opacity=".8"/>`:""}
+   <path d="M130 220 h100 l-10 120 q-40 10 -80 0 z" fill="rgba(255,255,255,.6)" stroke="#c9c9c9" stroke-width="2"/>
+   <clipPath id="cl"><path d="M130 220 h100 l-10 120 q-40 10 -80 0 z"/></clipPath>
+   <rect clip-path="url(#cl)" x="120" y="${343-f*120}" width="120" height="${f*125}" fill="${col}"/>
+   <rect x="250" y="${343-200/260*120}" width="40" height="2" fill="#c8323a"/><text x="294" y="${347-200/260*120}" font-size="12" fill="#c8323a">200</text>
+   <text x="180" y="380" text-anchor="middle" font-size="18" font-weight="700" fill="#3b2418">${Math.round(br.ml)} ml</text>`;
+  sv.innerHTML=`<rect width="360" height="400" fill="#f6e7c9"/><text x="24" y="44" font-size="20" font-weight="700" fill="#3b2418">${BT[br.step]}</text>
+   <text x="24" y="68" font-size="13" fill="#8a6f5c">${esc(S.variety)}・${S.roastName}${S.temp?`・${S.temp}℃`:""}${S.grind?`・${S.grind}`:""}</text>${body}`;
+}
+function brewLoop(t){if(paused){br.lt=t;br.raf=requestAnimationFrame(brewLoop);return}const dt=br.lt?Math.min(.05,(t-br.lt)/1000):0;br.lt=t;
+  if(br.pour&&(br.step===3||br.step===5))br.ml+=(br.step===3?18:br.fine?12:32)*dt;
+  if(br.step===4){br.wait-=dt;if(br.wait<=0){br.step=5;say("ふっくら膨らんだ。200mlを目指してゆっくり注いで");ctlBrew()}}
+  if(br.ml>=260){br.ml=260;br.pour=false}
+  sceneBrew();br.raf=requestAnimationFrame(brewLoop)}
+function ctlBrew(){ctrl.innerHTML="";
+  if(br.step===0){[85,90,95].forEach(t=>btn(`${t}℃`,()=>{S.temp=t;br.step=1;tone(500,.08);say(`${t}℃のお湯。次は挽き目を選ぼう`);ctlBrew()}));return}
+  if(br.step===1){GRINDS.forEach(g=>btn(g,()=>{S.grind=g;br.step=2;tone(500,.08);say(`${g}でいこう。ミルを回して`);ctlBrew()}));return}
+  if(br.step===2){btn("ミルを回す",()=>{br.grind++;tone(180+Math.random()*60,.07,"sawtooth",.05);if(br.grind>=10){br.step=3;say("挽きたての粉。まずは少し（30mlくらい）注いで蒸らそう");ctlBrew()}},"go");return}
+  if(br.step===3){holdBtn("押して注ぐ","",()=>{br.pour=true},()=>{br.pour=false});btn("蒸らす",()=>{S.bloom=br.ml;br.step=4;br.wait=3;br.pour=false;say("蒸らし中…粉がふくらむのを待とう");ctlBrew()},"go");return}
+  if(br.step===4){btn("待っています…",()=>{}).disabled=true;return}
+  holdBtn("押して注ぐ","",()=>{br.pour=true;br.fine=false},()=>{br.pour=false});holdBtn("細く注ぐ","",()=>{br.pour=true;br.fine=true},()=>{br.pour=false;br.fine=false});
+  btn("できあがり",()=>{if(br.ml<120){say("まだ少ないよ");return}S.ml=br.ml;go("done")},"go");
+}
+
+/* ---------- 採点 ---------- */
+function judge(){
+  const v=V[S.variety],r=S.roast,[lo,hi]=v.roast,fb=[];
+  const c=care();if(c<.6)fb.push("お世話がもう少し丁寧なら、豆の力が増したかも");
+  let rq=r>=99?0:r<lo?Math.max(0,1-(lo-r)/20):r>hi?Math.max(0,1-(r-hi)/20):1;
+  if(r<lo)fb.push("焙煎が浅すぎたかも");else if(r>hi)fb.push("焙煎が深すぎたかも");
+  if(S.scorch>1.5){rq*=clamp(1-S.scorch/8,.4,1);fb.push("火が強すぎて表面が焦げた。弱めの火でじっくり")}
+  const td=S.temp-v.temp,tq=td===0?1:Math.abs(td)<=5?.5:0;if(td>0)fb.push("お湯が熱すぎたかも");if(td<0)fb.push("お湯がぬるかったかも");
+  const gd=GRINDS.indexOf(S.grind)-GRINDS.indexOf(v.grind),gq=gd===0?1:Math.abs(gd)===1?.4:0;
+  if(gd>0)fb.push("もっと細かく挽くとよさそう");if(gd<0)fb.push("もっと粗く挽くとよさそう");
+  const bq=S.bloom>=15&&S.bloom<=50?1:.4;if(bq<1)fb.push(S.bloom<15?"蒸らしのお湯が少なすぎた":"蒸らしでお湯を入れすぎた");
+  const aq=clamp(1-Math.abs(S.ml-200)/70,0,1);if(S.ml>225)fb.push("注ぎすぎて薄くなった");if(S.ml<175)fb.push("量が少なくて濃すぎた");
+  const q=.2*c+.1*S.proc+.3*rq+.15*tq+.1*gq+.15*(.3*bq+.7*aq);
+  let gi=q<.5?0:q<.68?1:q<.85?2:3;if(gi===3&&S.variety==="ゲイシャ"&&q>=.92)gi=4;if(S.variety==="ロブスタ")gi=Math.min(gi,2);
+  if(!fb.length)fb.push("完璧！ この豆の良さを全部引き出せた");
+  /* 採点への影響が一番大きかった点を、次の一杯へのひとことに */
+  const loss=[[.2*(1-c),"次はメーターの明るい帯をキープして、丁寧にお世話しよう"],[.1*(1-S.proc),"乾燥のムラは早めにならそう"],
+    [.3*(1-rq),S.scorch>1.5?"次は火を弱めて、じっくり煎ろう":r<lo?"次はもう少し深く煎ろう":"次はもう少し手前で取り出そう"],
+    [.15*(1-tq),td>0?"次はお湯を少しぬるく":"次はお湯を少し熱く"],[.1*(1-gq),gd>0?"次はもっと細かく挽こう":"次はもっと粗く挽こう"],
+    [.15*(1-(.3*bq+.7*aq)),bq<1?"次は30mlくらいで蒸らそう":S.ml>200?"次は200mlの線で止めよう":"次は200mlまでしっかり注ごう"]].sort((a,b)=>b[0]-a[0]);
+  const tip=loss[0][0]>.01?loss[0][1]:"完璧！ この豆の良さを全部引き出せた";
+  return{q,gi,grade:GRADES[gi],fb,tip}}
+
+/* ---------- 完成 ---------- */
+function sceneDone(j,badges=[]){const col=rcol(S.roast);
+  const steam=[0,1,2].map(i=>`<path d="M${160+i*20} 120 q-10 -20 0 -40 q10 -20 0 -40" stroke="#c9b49a" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`).join("");
+  const cup=j.gi===0?`<g transform="translate(180 200)"><rect x="-48" y="-90" width="96" height="170" rx="12" fill="#6b3f22"/><rect x="-48" y="-90" width="96" height="16" rx="8" fill="#c9c9c9"/><ellipse cx="0" cy="-90" rx="48" ry="8" fill="#e0e0e0"/><ellipse cx="12" cy="-90" rx="12" ry="3" fill="#9a9a9a"/>
+     <rect x="-48" y="-30" width="96" height="56" fill="#f3e6d4"/><text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="700" fill="#6b3f22">COFFEE</text><text x="0" y="18" text-anchor="middle" font-size="14" font-weight="700" fill="#c8323a">微糖</text></g>`
+   :`${steam}<ellipse cx="180" cy="285" rx="110" ry="22" fill="#e8d6bb"/><path d="M110 170 h140 l-12 100 q-58 22 -116 0 z" fill="#fff" stroke="#d8c4a6" stroke-width="3"/>
+     <path d="M250 190 q36 4 30 36 q-6 26 -36 22" stroke="#fff" stroke-width="12" fill="none"/><path d="M250 190 q36 4 30 36 q-6 26 -36 22" stroke="#d8c4a6" stroke-width="3" fill="none"/>
+     <ellipse cx="180" cy="172" rx="68" ry="12" fill="${col}"/><ellipse cx="170" cy="170" rx="20" ry="3" fill="rgba(255,255,255,.25)"/>`;
+  const sparkle=j.gi>=3?Array.from({length:10},(_,i)=>`<path transform="translate(${60+(i*71)%240} ${50+(i*43)%230})" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2Z" fill="#e8b923"/>`).join(""):"";
+  const pot=`<g transform="translate(214 80) scale(.56)"><path d="M180 300 Q176 250 180 210" stroke="#5a7a32" stroke-width="6" fill="none"/><ellipse cx="166" cy="232" rx="16" ry="8" fill="#2f6b3a" transform="rotate(-25 180 232)"/><ellipse cx="194" cy="226" rx="16" ry="8" fill="#2f6b3a" transform="rotate(25 180 226)"/>
+     <path d="M128 300 H232 L222 382 Q180 392 138 382 Z" fill="#d8784a"/><rect x="122" y="292" width="116" height="16" rx="5" fill="#c86b3f"/>${faceSVG(j.gi===0?"ok":"happy")}</g>`;
+  const bd=badges.map((b,i)=>`<g transform="translate(${180+(i-(badges.length-1)/2)*112} 388)"><rect x="-52" y="-14" width="104" height="24" rx="12" fill="#c8323a"/><text y="3" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${esc(b)}</text></g>`).join("");
+  sv.innerHTML=`<rect width="360" height="400" fill="${j.gi>=4?"#fff1c4":"#f6e7c9"}"/><circle cx="180" cy="196" r="150" fill="#fff3d8"/>${sparkle}
+  <text x="180" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="#6b3f22">${esc(S.name)}の${esc(S.variety)}</text>
+  <g transform="translate(-52 0)"><g class="a1">${cup}</g></g><g class="a1">${pot}</g>
+  <g class="a2"><text x="180" y="326" text-anchor="middle" font-size="24" font-weight="700" fill="#3b2418">${esc(j.grade)}</text>
+  <text x="180" y="356" text-anchor="middle" font-size="22" fill="#d99a1e">${"★".repeat(j.gi+1)}${"☆".repeat(4-j.gi)}</text></g>
+  <g class="a3">${bd}</g>`;
+}
+function ctlDone(rename){ctrl.innerHTML="";const cur=S.name||"マメ";let nm=null;
+  if(rename){nm=document.createElement("input");nm.value=cur;nm.maxLength=10;nm.setAttribute("aria-label","鉢の名前");ctrl.appendChild(nm);setTimeout(()=>nm.select(),0)}
+  const start=()=>{const n=(nm&&nm.value.trim())||cur;S=fresh();S.name=n;pr={peel:0,dry:0,uneven:0,miss:0,t:null};ro={T:120,r:0,heat:false,raf:0,c1:false,c2:false,warn:false,sc:0,lt:0};br={step:0,grind:0,ml:0,pour:false,fine:false,bloom:0,wait:0,raf:0,lt:0};go("grow")};
+  btn(rename?"この名前で育てる":`${cur}と次の苗を育てる`,start,"go");
+  if(!rename)btn("名前を変える",()=>ctlDone(true)).style.flex="0 1 auto"}
+
+/* ---------- 画面の横 ---------- */
+let lastJ=null;
+function status(){
+  const m=(l,v,c)=>`<div class="meter"><span>${l}</span><span class="t"><b></b><i style="width:${v}%;background:${c}"></i></span><span>${Math.round(v)}</span></div>`;
+  let h=`<h2>${esc(S.name)}のようす${S.variety?`<span class="tag">${esc(S.variety)}</span>`:""}</h2>`;
+  if(S.phase==="grow"){const n=Math.max(1,S.careN);
+    h+=m("水",S.water,"#4aa3d8")+m("日光",S.sun,"#e8b923")+m("栄養",S.food,"#6aa84f")+
+    `<div class="kv"><span>成長段階</span><b>${STAGE[S.stage]}（${S.stage>=5?"収穫OK":Math.round(S.prog/PER*100)+"%"}）</b></div>
+     <div class="kv"><span>育ち方のくせ</span><b>${S.careN<5?"まだ分からない":`${S.as/n<52?"日陰気味":"日なた好き"}・${S.aw/n<52?"乾き気味":"水たっぷり"}`}</b></div>
+     <div class="kv"><span>お世話の上手さ</span><b>${Math.round(care()*100)}%</b></div>
+     <div class="kv"><span>イベント</span><b>しのいだ ${S.evOK}・ミス ${S.evMiss}</b></div>
+`}
+  else{h+=`<div class="kv"><span>品種</span><b>${esc(S.variety)}</b></div><div class="kv"><span>味の特徴</span><b>${esc(V[S.variety].taste)}</b></div><div class="kv"><span>収穫</span><b>${S.picked}粒</b></div>`+
+    (S.roastName?`<div class="kv"><span>焙煎</span><b>${S.roastName}</b></div>`:"")+
+    (S.phase==="done"&&lastJ?`<div class="kv"><span>評価</span><b>${esc(lastJ.grade)}</b></div><ul class="fb">${lastJ.fb.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"")}
+  $("status").innerHTML=h;mini();
+}
+/* 舞台の下の小さな「ようす」：育成中は水・日光・栄養・成長、ほかの工程は品種など */
+function mini(){
+  if(S.phase==="grow"){
+    const c=(l,v,col)=>`<span>${l} ${Math.round(v)}${v<35?" 少なめ":v>90?" 多め":""}<i class="rg"><b style="width:${v}%;background:${col}"></b></i></span>`;
+    $("mini").innerHTML=c("水",S.water,"#4aa3d8")+c("日光",S.sun,"#e8b923")+c("栄養",S.food,"#6aa84f")+
+      `<span>成長 ${S.stage>=5?"OK":Math.round(S.prog/PER*100)+"%"}<i><b style="width:${S.stage>=5?100:S.prog/PER*100}%;background:#f19a8a"></b></i></span>`;
+  }else{
+    const bits=[S.variety&&`${S.variety}`,S.picked&&`${S.picked}粒`,S.roastName&&S.roastName,S.temp&&`${S.temp}℃`,S.grind].filter(Boolean);
+    $("mini").innerHTML=bits.length?`<span class="chip">${esc(S.name)}の豆：${esc(bits.join("・"))}</span>`:"";
+  }
+}
+/* 記録（スマホは引き出し、PCは右パネル）。引き出しを開いているあいだはゲームを止める */
+const side=$("side"),wide=matchMedia("(min-width:880px) and (min-height:540px)");
+function openSide(on){side.classList.toggle("open",on);$("recBtn").setAttribute("aria-expanded",on);paused=on&&!wide.matches;if(on)side.querySelector('[aria-selected=true]').focus();else $("recBtn").focus()}
+$("recBtn").onclick=()=>openSide(true);$("closeSide").onclick=()=>openSide(false);$("backdrop").onclick=()=>openSide(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&side.classList.contains("open"))openSide(false)});
+wide.addEventListener("change",()=>{if(wide.matches){side.classList.remove("open");paused=false}});
+side.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+  side.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $("status").hidden=b.dataset.tab!=="status";$("zk").hidden=b.dataset.tab!=="zk";$("histBox").hidden=b.dataset.tab!=="hist"});
+function zukan(){$("zk").innerHTML=Object.keys(V).map(k=>{const v=V[k],z=Z[k];
+  if(z===undefined)return`<div class="no"><b>？？？</b><br>ヒント：${esc(v.how)}</div>`;
+  const best=z>=0?GRADES[z]:"まだ淹れていない",open=z>=2;
+  return`<div><b>${esc(k)}</b><span class="tag">最高：${esc(best)}</span><br>${esc(v.taste)}<br>${open?`正解：${RN.find(x=>x[0]>v.roast[0])[1]}〜${RN.find(x=>x[0]>v.roast[1]-1)[1]}・${v.temp}℃・${v.grind}`:"「自家焙煎店の一杯」以上で正解のレシピが分かる"}</div>`}).join("")}
+function hist(){$("hist").innerHTML=H.length?H.slice(-8).reverse().map(c=>`<li><span>${esc(c.d)} ${esc(c.n)}・${esc(c.v||c.r||"")}</span><span>${esc(c.g||"")} <span class="stars">${"★".repeat(c.s)}</span>${c.b&&c.b.length?`<br><small style="color:var(--red)">${esc(c.b.join("・"))}</small>`:""}</span></li>`).join(""):`<li><span>まだありません。最初の一杯を目指そう</span></li>`}
+
+function go(ph,resumed){S.phase=ph;cancelAnimationFrame(ro.raf);cancelAnimationFrame(br.raf);
+  if(ph!=="grow"&&!S.variety)S.variety=decideVariety();
+  save();road();status();
+  if(ph==="grow"){sceneGrow();ctlGrow();say(careLine());loopGrow()}
+  if(ph==="harvest"){clearInterval(timer);S.ev=null;S.bug=false;const isNew=Z[S.variety]===undefined;if(isNew)Z[S.variety]=-1;save();zukan();status();sceneGrow();ctrl.innerHTML="";
+    btn("ぜんぶ摘む",()=>{S.cherries.forEach(c=>{if(!c.p){c.p=1;S.picked++}});tone(800,.2);refreshPlant();save();setTimeout(()=>go("process"),500)});
+    tone(660,.15);tone(990,.3);say(`この木の豆は…「${S.variety}」！${isNew?"（新しい品種を発見）":""} ${V[S.variety].taste}。赤い実をタップして摘もう`)}
+  if(ph==="process"){clearInterval(timer);sceneProcess();ctlProcess();say("果肉の中に生豆が2粒ずつ。「むく」を押して取り出そう")}
+  if(ph==="roast"){ro.lt=0;sceneRoast();ctlRoast();say("ボタンを押している間だけ火が強くなる。品種に合った色で取り出そう");ro.raf=requestAnimationFrame(roastLoop)}
+  if(ph==="brew"){br.lt=0;sceneBrew();ctlBrew();say(`${S.variety}に合うお湯の温度は…？`);br.raf=requestAnimationFrame(brewLoop)}
+  if(ph==="done"){const j=judge(),d=new Date(),prev=Z[S.variety];lastJ=j;
+    const badges=resumed?(S.badges||(Math.abs(S.ml-200)<=5?["ぴったり抽出"]:[])):[(prev===undefined||prev===-1)&&"はじめての品種",prev>=0&&j.gi>prev&&"自己ベスト更新",Math.abs(S.ml-200)<=5&&"ぴったり抽出"].filter(Boolean);
+    if(!resumed){S.badges=badges;H.push({d:`${d.getMonth()+1}/${d.getDate()}`,n:S.name,v:S.variety,g:j.grade,s:j.gi+1,b:badges})}if(!resumed)Z[S.variety]=Math.max(Z[S.variety]??-1,j.gi);save();hist();zukan();sceneDone(j,badges);ctlDone();status();
+    const mlD=Math.round(S.ml)-200,mlTxt=`${Math.round(S.ml)}ml・${mlD===0?"目標ぴったり":mlD>0?`目標より${mlD}ml多め`:`目標まで${-mlD}ml`}`;
+    say((j.gi===0?`……あれ？ どう飲んでも缶コーヒーの味がする。${S.name}、ごめん。`:j.gi===4?`${S.name}のゲイシャが、伝説の一杯になった。${V[S.variety].taste}が部屋いっぱいに広がる。`:`${S.name}の${S.variety}で「${j.grade}」ができました。`)+`\n${j.tip}（${mlTxt}）`)}
+}
+/* 再開時：留守中の減り（最大15分ぶん）。途中の工程（精製・焙煎・抽出）は頭から */
+const awayS=(Date.now()-S.last)/1000;
+if(S.phase==="grow"&&awayS>30){growTick(Math.min(900,awayS),true);S.ev=null}
+if(S.phase==="done"&&S.variety&&S.temp)lastJ=judge();
+if(S.phase==="done"&&!lastJ)S.phase="brew";
+hist();zukan();go(S.phase,true);
+if(S.phase==="grow"&&awayS>30)say(`おかえり！ ${S.name}が待ってたよ。${careLine()}`);
+}
+</script>
+</body>
+</html>

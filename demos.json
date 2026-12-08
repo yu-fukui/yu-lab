@@ -90,6 +90,29 @@
     "note": ""
   },
   {
+    "id": "game-coffee",
+    "name": "わたしのコーヒーの木",
+    "summary": "コーヒーの木を育てて、焙煎・抽出まで進めるゲーム。",
+    "industries": [
+      "遊べるもの"
+    ],
+    "image": "images/game-coffee.webp",
+    "url": "games/coffee/",
+    "status": "open",
+    "features": [
+      "水・日光・肥料のお世話で、育つ品種が変わる",
+      "収穫・精製・焙煎・抽出まで、ひと通り手を動かす",
+      "品種図鑑とこれまでの記録が残る（記録はこのブラウザの中だけ）"
+    ],
+    "howto": [
+      "「水をやる」「日なたへ」「肥料」で木を育てる",
+      "実が赤くなったら収穫して、焙煎・抽出へ",
+      "できあがった一杯の評価を見る"
+    ],
+    "note": "",
+    "cta": "遊ぶ"
+  },
+  {
     "id": "mitekara",
     "name": "ミテカラ｜オンライン会社説明会",
     "summary": "会社説明会の動画をオンラインに置き、視聴からアンケート・エントリーまでを自動でつなげるサービスの紹介ページ。",
@@ -139,6 +162,116 @@
     "cta": "紹介ページを開く"
   },
   {
+    "id": "linebot",
+    "name": "LINEボット（案件チャットのタスク記録）",
+    "summary": "案件のLINEグループの会話から、AI が「誰が・何を・いつまでに」を読み取ってタスクとして記録し、毎朝6時にまとめて知らせるボット。会話の例で動きを紹介します。",
+    "industries": [
+      "制作会社",
+      "業種を問わず"
+    ],
+    "image": "images/linebot.webp",
+    "url": "samples/linebot/",
+    "status": "open",
+    "features": [
+      "案件チャットではコマンド不要。ボットは発言しない",
+      "1つの案件に複数のチャットをまとめられる",
+      "「送付しました」などの報告から完了を自動で見つける",
+      "はっきりしないものは「候補」としてボタンで確認",
+      "朝6時の通知に、期限切れ・今日まで・7日以内のタスクの一覧"
+    ],
+    "howto": [
+      "案件ごとのLINEグループにボットを招待する",
+      "いつもどおり会話する",
+      "毎朝6時に管理用チャットへ届く通知を見る"
+    ],
+    "note": "",
+    "cta": "紹介ページを開く",
+    "kind": "画面の紹介"
+  },
+  {
+    "id": "odekake",
+    "name": "ふくいおでかけ",
+    "summary": "福井のイベント、開催中の展示やフェア、新しくできたお店を毎朝まとめているサイト。市町・日付で探せます。",
+    "industries": [
+      "観光・地域",
+      "自治体・団体の事務局"
+    ],
+    "image": "images/odekake.webp",
+    "url": "https://odekake.fukui-fukui.com",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "cta": "サイトを開く",
+    "kind": "運用中のサイト"
+  },
+  {
+    "id": "threads-kit",
+    "name": "Threads 自動投稿キット",
+    "summary": "Threads の投稿を予約して自動で出し、翌日の3本を AI に書かせる仕組みの作り方をまとめた記事。サーバーなし・コードを書かずに作る手順です。",
+    "industries": [
+      "業種を問わず"
+    ],
+    "image": "images/threads-kit.webp",
+    "url": "samples/threads-kit/",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "cta": "記事を読む",
+    "kind": "作り方の記事"
+  },
+  {
+    "id": "koenavi",
+    "name": "コエナビ",
+    "summary": "QR を読んでタップで答えるアンケートと、その答えを Google の口コミの下書きにつなげるサービスの紹介ページ（見本）。",
+    "industries": [
+      "小売店",
+      "飲食店"
+    ],
+    "image": "images/koenavi.webp",
+    "url": "samples/koenavi/",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "cta": "紹介ページを開く",
+    "kind": "サービス紹介"
+  },
+  {
+    "id": "mirai-seiki",
+    "name": "ミライ精機 RECRUIT 2027",
+    "summary": "架空の製造業「ミライ精機」の採用サイトの見本。仕事・人・数字・募集要項・エントリーまでを1ページに。会社・人物・数字はすべて架空です。",
+    "industries": [
+      "採用担当"
+    ],
+    "image": "images/mirai-seiki.webp",
+    "url": "samples/mirai-seiki/",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "cta": "見本を開く",
+    "kind": "サイトの見本"
+  },
+  {
+    "id": "hikari-to-kami",
+    "name": "工房 ひかりと紙",
+    "summary": "架空の和紙工房「ひかりと紙」のサイトの見本。体験メニュー・体験ごとのページ・予約・特商法の表記までそろえた形です。",
+    "industries": [
+      "小売店",
+      "観光・地域"
+    ],
+    "image": "images/hikari-to-kami.webp",
+    "url": "samples/hikari-to-kami/",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "cta": "見本を開く",
+    "kind": "サイトの見本"
+  },
+  {
     "id": "chatbot",
     "name": "事務局チャットボット",
     "summary": "制度についての質問に答えるチャット。架空の制度のデータで試せます。",
@@ -178,148 +311,6 @@
       "入金があったら「入金を記録する」"
     ],
     "note": "https://note.com/yuchannel/n/n996491e337f6"
-  },
-  {
-    "id": "linebot",
-    "name": "LINEボット",
-    "summary": "LINEで質問すると答えが返ってくるボット。会話の例をこのページで見られます。（見せ方は確認中）",
-    "industries": [
-      "店舗・団体の窓口"
-    ],
-    "image": "images/linebot.webp",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "game-fukui",
-    "name": "福井、一位へ。",
-    "summary": "福井の名物を落として、合体させていくゲーム。",
-    "industries": [
-      "遊べるもの"
-    ],
-    "image": "images/game-fukui.webp",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "game-coffee",
-    "name": "わたしのコーヒーの木",
-    "summary": "コーヒーの木を育てて、焙煎・抽出まで進めるゲーム。",
-    "industries": [
-      "遊べるもの"
-    ],
-    "image": "images/game-coffee.webp",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "odekake",
-    "name": "ふくいおでかけ",
-    "summary": "福井のおでかけ情報のサイト。",
-    "industries": [
-      "観光・地域"
-    ],
-    "image": "images/odekake.webp",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "auto-setsumeikai",
-    "name": "オンライン自動会社説明会",
-    "summary": "会社説明会を自動で進める見本。",
-    "industries": [
-      "採用担当"
-    ],
-    "image": "images/auto-setsumeikai.webp",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "threads-kit",
-    "name": "Threads 自動投稿キット",
-    "summary": "Threads への投稿を自動で行うキット。",
-    "industries": [
-      "業種を問わず"
-    ],
-    "image": "images/threads-kit.webp",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "koenavi",
-    "name": "コエナビ",
-    "summary": "お店のアンケートを、Google の口コミにつなげる仕組み。",
-    "industries": [
-      "小売店",
-      "飲食店"
-    ],
-    "image": "images/koenavi.webp",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "ekimae",
-    "name": "エキマエ 店ページ×Google",
-    "summary": "お店のページと Google をつなぐ見本。",
-    "industries": [
-      "小売店",
-      "飲食店"
-    ],
-    "image": "images/ekimae.webp",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "mirai-seiki",
-    "name": "ミライ精機 RECRUIT 2027",
-    "summary": "採用サイトの見本（架空の会社）。",
-    "industries": [
-      "採用担当"
-    ],
-    "image": "images/mirai-seiki.webp",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
-  },
-  {
-    "id": "hikari-to-kami",
-    "name": "工房 ひかりと紙",
-    "summary": "お店・工房のサイトの見本（架空）。",
-    "industries": [
-      "店舗・団体の窓口"
-    ],
-    "image": "images/hikari-to-kami.webp",
-    "url": "",
-    "status": "soon",
-    "features": [],
-    "howto": [],
-    "note": ""
   },
   {
     "id": "vtuber",

@@ -95,7 +95,7 @@ fetch("demos.json").then(r=>r.json()).then(demos=>{
     ${d.note ? `<p><a class="notelink" href="${esc(d.note)}" target="_blank" rel="noopener">note の記事を読む →</a></p>` : ""}
     <h2>できること</h2>${list(d.features,"ul")}
     <h2>使い方</h2>${list(d.howto,"ol")}
-    ${d.kind ? "" : `<p class="note">デモです。実在のデータではありません。個人情報や大切なデータは入れないでください。</p>`}
+    ${d.kind === "サイトの見本" ? `<p class="note">架空の会社・お店のサイトの見本です。実在の会社・お店とは関係ありません。</p>` : d.kind ? "" : `<p class="note">デモです。実在のデータではありません。個人情報や大切なデータは入れないでください。</p>`}
     <div class="actions"><a class="btn primary" href="${open?esc(d.url):"#"}" ${open?'target="_blank" rel="noopener"':'aria-disabled="true"'}>${open?esc(d.cta||"デモを開く"):"準備中"}</a></div>`;
 });
 </script>

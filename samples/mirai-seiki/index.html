@@ -1,0 +1,1078 @@
+<!doctype html><html lang="ja"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<div id="yulab-bar" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#fff6e0;color:#5a3d00;font:13px/1.6 -apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;padding:8px 16px;text-align:center;border-bottom:1px solid #e9d9a8">YU Lab のデモ：架空の会社「ミライ精機」の採用サイトの見本です。会社・人物・数字はすべて架空です。 <a href="../../" style="color:#1f6f5c;font-weight:700;margin-left:.5em">デモ一覧へ戻る</a></div>
+
+<title>ミライ精機 RECRUIT 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+@charset "UTF-8";
+/* ==========================================================================
+   MIRAI SEIKI — Recruit LP
+   Design tokens → base → layout → components → sections → responsive
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root{
+  --ink:#0b1a2b;
+  --ink-2:#122942;
+  --steel:#5b6b7d;
+  --line:#dfe4ea;
+  --bg:#f4f6f8;
+  --bg-tint:#eceff3;
+  --white:#fff;
+  --accent:#ff5a1f;
+  --accent-d:#e0430c;
+  --accent-soft:rgba(255,90,31,.12);
+
+  --wrap:1160px;
+  --gut:clamp(20px,5vw,48px);
+  --radius:4px;
+  --shadow:0 18px 40px -24px rgba(11,26,43,.45);
+  --shadow-lg:0 30px 70px -30px rgba(11,26,43,.55);
+
+  --font-ja:"Noto Sans JP",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  --font-en:"Barlow Condensed","Noto Sans JP",sans-serif;
+
+  --head-h:76px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+/* ---------- 2. Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--head-h)}
+body{
+  margin:0;
+  font-family:var(--font-ja);
+  font-weight:400;
+  font-size:16px;
+  line-height:1.9;
+  letter-spacing:.02em;
+  color:var(--ink);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none;transition:color .25s var(--ease),opacity .25s var(--ease)}
+ul,ol{list-style:none;margin:0;padding:0}
+h1,h2,h3,h4,p{margin:0}
+table{border-collapse:collapse;width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.skip-link{position:absolute;left:-9999px;top:0;z-index:999;background:var(--accent);color:#fff;padding:12px 20px}
+.skip-link:focus{left:0}
+
+.container{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gut)}
+.container--narrow{max-width:880px}
+.section{padding-block:clamp(72px,10vw,132px);position:relative}
+.section--tint{background:var(--bg-tint)}
+.section--dark{background:var(--ink);color:#e9eef4}
+.section--dark .sec-head__lead{color:#9fb0c2}
+.sp-only{display:none}
+
+/* ---------- 3. Reveal animation ---------- */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.is-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .marquee__track{animation:none!important}
+}
+
+/* ---------- 4. Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.7em;
+  padding:14px 28px;border:1px solid transparent;border-radius:999px;
+  font-weight:700;letter-spacing:.08em;cursor:pointer;
+  transition:transform .25s var(--ease),background-color .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease);
+}
+.btn span{font-family:var(--font-en);font-size:1.05em;letter-spacing:.14em}
+.btn em{font-style:normal;font-size:.78em;letter-spacing:.06em}
+.btn--primary{background:var(--accent);color:#fff;box-shadow:0 14px 30px -14px rgba(255,90,31,.9)}
+.btn--primary:hover{background:var(--accent-d);transform:translateY(-2px)}
+.btn--outline{border-color:currentColor;color:#fff}
+.btn--outline:hover{background:#fff;color:var(--ink);transform:translateY(-2px)}
+.btn--ghost{border-color:rgba(255,255,255,.35);color:#fff;flex-direction:column;gap:0;font-family:var(--font-en);font-size:20px;letter-spacing:.1em}
+.btn--ghost small{font-family:var(--font-ja);font-size:11px;letter-spacing:.08em;opacity:.75}
+.btn--lg{padding:18px 40px}
+.btn--block{width:100%}
+
+/* ---------- 5. Photo placeholders ---------- */
+.ph{
+  position:relative;overflow:hidden;background:
+    repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 12px,transparent 12px 24px),
+    linear-gradient(150deg,#2b3f55 0%,#16283b 55%,#0d1b2a 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.ph::after{
+  content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.18);
+}
+.ph > span{
+  position:relative;z-index:1;font-family:var(--font-en);font-size:13px;letter-spacing:.28em;
+  color:rgba(255,255,255,.62);text-transform:uppercase;text-align:center;padding:0 12px;
+}
+
+/* ---------- 6. Header ---------- */
+.header{
+  position:fixed;inset:0 0 auto;z-index:100;
+  height:var(--head-h);
+  background:transparent;
+  transition:background-color .35s var(--ease),box-shadow .35s var(--ease),height .35s var(--ease);
+}
+.header.is-stuck{background:rgba(11,26,43,.94);backdrop-filter:blur(10px);box-shadow:0 10px 30px -20px #000;height:66px}
+.header__inner{
+  height:100%;max-width:1400px;margin-inline:auto;padding-inline:clamp(16px,3vw,32px);
+  display:flex;align-items:center;gap:24px;color:#fff;
+}
+.logo{display:flex;align-items:center;gap:12px;margin-right:auto;position:relative;z-index:110}
+.logo__mark{color:var(--accent);display:block;line-height:0}
+.logo__mark svg{width:34px;height:34px}
+.logo__text strong{display:block;font-family:var(--font-en);font-size:22px;letter-spacing:.16em;line-height:1.1}
+.logo__text small{display:block;font-size:10px;letter-spacing:.12em;opacity:.7}
+
+.gnav__list{display:flex;align-items:center;gap:clamp(12px,1.8vw,26px)}
+.gnav__list a{display:block;text-align:center;padding:6px 2px;position:relative}
+.gnav__list .en{display:block;font-family:var(--font-en);font-size:15px;letter-spacing:.12em;line-height:1.2}
+.gnav__list .ja{display:block;font-size:10px;letter-spacing:.06em;opacity:.72}
+.gnav__list a::after{content:"";position:absolute;left:50%;bottom:0;width:0;height:2px;background:var(--accent);transition:width .3s var(--ease),left .3s var(--ease)}
+.gnav__list a:hover::after{left:0;width:100%}
+.gnav__foot{display:none}
+.header__cta{padding:11px 22px;flex-direction:column;gap:0}
+.header__cta span{font-size:16px}
+.header__cta em{font-size:10px}
+.hamburger{display:none}
+
+/* ---------- 7. Hero ---------- */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;color:#fff;overflow:hidden;background:var(--ink)}
+.hero__bg{position:absolute;inset:0;z-index:0}
+.hero__photo{position:absolute;inset:0}
+.hero__photo::after{inset:28px}
+.hero__photo > span{
+  position:absolute;right:44px;bottom:44px;font-size:12px;color:rgba(255,255,255,.4);
+}
+.hero__grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:76px 76px;
+  mask-image:radial-gradient(120% 90% at 20% 40%,#000 25%,transparent 78%);
+}
+.hero__glow{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(70% 90% at 12% 78%,rgba(255,90,31,.42),transparent 60%),
+    linear-gradient(90deg,rgba(9,20,33,.94) 0%,rgba(9,20,33,.78) 42%,rgba(9,20,33,.35) 100%);
+}
+.hero__inner{position:relative;z-index:2;width:100%;max-width:var(--wrap);margin-inline:auto;padding:calc(var(--head-h) + 40px) var(--gut) 140px}
+.hero__eyebrow{display:flex;align-items:center;gap:14px;font-family:var(--font-en);letter-spacing:.34em;font-size:14px;margin-bottom:26px}
+.hero__eyebrow span{position:relative;padding-left:52px}
+.hero__eyebrow span::before{content:"";position:absolute;left:0;top:50%;width:38px;height:1px;background:var(--accent)}
+.hero__eyebrow b{color:var(--accent);font-size:20px;letter-spacing:.14em}
+.hero__copy{
+  font-size:clamp(38px,7.4vw,88px);font-weight:900;line-height:1.16;letter-spacing:.01em;margin-bottom:30px;
+}
+.hero__copy .line{display:block;overflow:hidden}
+.hero__copy .line > span{display:block;transform:translateY(105%);animation:heroUp 1s var(--ease) forwards}
+.hero__copy .line:nth-child(1) > span{animation-delay:.15s}
+.hero__copy .line:nth-child(2) > span{animation-delay:.3s}
+.hero__copy .line:nth-child(3) > span{animation-delay:.45s}
+.hero__copy .line--accent > span{color:var(--accent)}
+@keyframes heroUp{to{transform:none}}
+@media (prefers-reduced-motion:reduce){.hero__copy .line > span{transform:none;animation:none}}
+.hero__lead{font-size:clamp(14px,1.6vw,17px);line-height:2.1;color:#cdd8e4;margin-bottom:40px;max-width:34em}
+.hero__actions{display:flex;flex-wrap:wrap;gap:16px}
+.hero__scroll{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--font-en);font-size:11px;letter-spacing:.3em;color:rgba(255,255,255,.7)}
+.hero__scroll i{width:1px;height:60px;background:linear-gradient(var(--accent),transparent);animation:scrollLine 2.2s var(--ease) infinite}
+@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+.marquee{position:absolute;left:0;right:0;bottom:0;z-index:2;background:var(--accent);overflow:hidden;padding:9px 0}
+.marquee__track{display:flex;gap:26px;width:max-content;animation:marquee 26s linear infinite;font-family:var(--font-en);letter-spacing:.24em;font-size:14px;color:#fff}
+.marquee__track i{font-style:normal;opacity:.6}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ---------- 8. Section head ---------- */
+.sec-head{margin-bottom:clamp(38px,5vw,64px)}
+.sec-head--center{text-align:center}
+.sec-head__en{
+  font-family:var(--font-en);font-size:14px;letter-spacing:.34em;color:var(--accent);
+  display:flex;align-items:center;gap:14px;margin-bottom:14px;
+}
+.sec-head--center .sec-head__en{justify-content:center}
+.sec-head__en::before,.sec-head--center .sec-head__en::after{content:"";width:34px;height:1px;background:var(--accent)}
+.sec-head--center .sec-head__en::before{content:""}
+.sec-head__ja{font-size:clamp(26px,4vw,44px);font-weight:900;line-height:1.4;letter-spacing:.02em}
+.sec-head__lead{margin-top:18px;color:var(--steel);font-size:15px;line-height:2}
+
+/* ---------- 9. Reasons ---------- */
+.reasons__list{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.4vw,28px)}
+.reason-card{
+  position:relative;background:var(--white);padding:34px 32px 38px;border-radius:var(--radius);
+  border-top:3px solid var(--accent);box-shadow:var(--shadow);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease);
+}
+.reason-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.reason-card__num{
+  display:block;font-family:var(--font-en);font-size:56px;font-weight:700;line-height:.85;
+  color:var(--accent);opacity:.28;letter-spacing:.03em;margin-bottom:14px;
+}
+.reason-card h3{font-size:20px;font-weight:900;margin-bottom:14px;line-height:1.6}
+.reason-card p{font-size:14.5px;color:var(--steel);line-height:2}
+
+/* ---------- 10. Message ---------- */
+.message{overflow:hidden}
+.message__inner{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:start}
+.message__media{position:relative}
+.ph--portrait{aspect-ratio:3/4;border-radius:var(--radius)}
+.message__name{margin-top:18px;display:flex;flex-direction:column}
+.message__name span{font-size:12px;letter-spacing:.14em;color:var(--accent)}
+.message__name strong{font-size:22px;font-weight:700;letter-spacing:.06em}
+.message__text{display:grid;gap:1.6em}
+.message__text p{font-size:15.5px;line-height:2.3;color:#c9d5e2}
+.message__text p:first-child{font-size:17px;color:#fff}
+
+/* ---------- 11. Numbers ---------- */
+.numbers__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.num-card{background:var(--white);padding:38px 24px 32px;text-align:center}
+.num-card__label{font-size:13px;letter-spacing:.12em;color:var(--steel);margin-bottom:8px}
+.num-card__value{font-family:var(--font-en);font-size:clamp(48px,7vw,74px);font-weight:700;line-height:1;color:var(--ink);letter-spacing:.02em}
+.num-card__value em{font-style:normal;font-size:.36em;font-family:var(--font-ja);font-weight:700;margin-left:.35em;color:var(--accent)}
+.num-card__note{margin-top:12px;font-size:12.5px;color:var(--steel)}
+.numbers__note{margin-top:20px;font-size:12px;color:var(--steel);text-align:right}
+
+/* ---------- 12. Work ---------- */
+.work__list{display:grid;gap:clamp(20px,3vw,36px)}
+.work-card{
+  display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(24px,4vw,56px);
+  align-items:center;background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
+}
+.work-card:nth-child(even){direction:rtl}
+.work-card:nth-child(even) > *{direction:ltr}
+.work-card__media{aspect-ratio:4/3;position:relative}
+.work-card__no{
+  position:absolute;left:0;top:0;z-index:2;background:var(--accent);color:#fff;
+  font-family:var(--font-en);font-size:22px;letter-spacing:.1em;padding:6px 18px;
+}
+.work-card__body{padding:clamp(24px,3vw,40px) clamp(24px,3vw,44px) clamp(24px,3vw,40px) 0}
+.work-card:nth-child(even) .work-card__body{padding:clamp(24px,3vw,40px) 0 clamp(24px,3vw,40px) clamp(24px,3vw,44px)}
+.work-card h3{font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.4;margin-bottom:16px}
+.work-card h3 small{display:block;font-size:12px;letter-spacing:.2em;color:var(--accent);margin-top:6px;font-weight:700}
+.work-card p{font-size:15px;color:var(--steel);line-height:2.1;margin-bottom:20px}
+.tag-list{display:flex;flex-wrap:wrap;gap:8px}
+.tag-list li{font-size:12px;letter-spacing:.06em;padding:5px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);background:var(--bg)}
+
+.flow{margin-top:clamp(48px,7vw,88px);background:var(--ink);color:#fff;padding:clamp(32px,4vw,56px);border-radius:var(--radius)}
+.flow__title{font-size:22px;font-weight:900;margin-bottom:32px;display:flex;flex-direction:column;gap:6px}
+.flow__title .en{font-family:var(--font-en);font-size:13px;letter-spacing:.3em;color:var(--accent);font-weight:600}
+.flow__list{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.flow__list li{position:relative;padding-top:26px;border-top:2px solid rgba(255,255,255,.16)}
+.flow__list li::before{content:"";position:absolute;top:-2px;left:0;width:26px;height:2px;background:var(--accent)}
+.flow__step{display:block;font-family:var(--font-en);font-size:12px;letter-spacing:.24em;color:var(--accent);margin-bottom:8px}
+.flow__list strong{display:block;font-size:17px;margin-bottom:8px}
+.flow__list p{font-size:13.5px;color:#a9b8c8;line-height:1.9}
+
+/* ---------- 13. People ---------- */
+.people__list{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,2.6vw,32px)}
+.person{background:var(--ink-2);border-radius:var(--radius);overflow:hidden;transition:transform .35s var(--ease)}
+.person:hover{transform:translateY(-6px)}
+.person__media{aspect-ratio:4/3}
+.person__body{padding:28px 26px 32px}
+.person__quote{font-size:clamp(19px,2.2vw,24px);font-weight:900;line-height:1.6;color:#fff;margin-bottom:18px;position:relative;padding-top:18px}
+.person__quote::before{content:"";position:absolute;top:0;left:0;width:30px;height:3px;background:var(--accent)}
+.person__meta{margin-bottom:14px;display:flex;flex-direction:column}
+.person__meta strong{font-size:16px;letter-spacing:.06em}
+.person__meta span{font-size:12px;color:#93a5b8}
+.person__text{font-size:14px;line-height:2;color:#bcc9d7}
+
+.oneday{margin-top:clamp(48px,7vw,88px);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);padding:clamp(28px,4vw,52px);border-radius:var(--radius)}
+.oneday__title{font-size:22px;font-weight:900;margin-bottom:34px;display:flex;flex-direction:column;gap:6px}
+.oneday__title .en{font-family:var(--font-en);font-size:13px;letter-spacing:.3em;color:var(--accent);font-weight:600}
+.oneday__title small{font-size:12px;font-weight:400;color:#9fb0c2;letter-spacing:.1em}
+.oneday__list{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+.oneday__list li{position:relative;padding:34px 14px 0 0}
+.oneday__list li::before{content:"";position:absolute;left:0;top:14px;right:0;height:1px;background:rgba(255,255,255,.2)}
+.oneday__list li::after{content:"";position:absolute;left:0;top:9px;width:11px;height:11px;border-radius:50%;background:var(--accent)}
+.oneday__list time{display:block;font-family:var(--font-en);font-size:22px;letter-spacing:.06em;color:var(--accent);margin-bottom:4px}
+.oneday__list strong{display:block;font-size:15px;margin-bottom:6px}
+.oneday__list p{font-size:12.5px;color:#a9b8c8;line-height:1.9}
+
+/* ---------- 14. Environment ---------- */
+.env__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2vw,24px)}
+.env-card{background:var(--white);padding:30px 24px 28px;border-radius:var(--radius);border:1px solid var(--line);transition:border-color .3s var(--ease),transform .3s var(--ease)}
+.env-card:hover{border-color:var(--accent);transform:translateY(-4px)}
+.env-card__ico{font-size:26px;line-height:1;display:block;margin-bottom:14px}
+.env-card h3{font-size:16px;font-weight:900;margin-bottom:10px;line-height:1.6}
+.env-card p{font-size:13.5px;color:var(--steel);line-height:1.95}
+
+/* ---------- 15. Requirements ---------- */
+.tabs__nav{display:flex;gap:6px;margin-bottom:0}
+.tabs__btn{
+  flex:1;max-width:240px;background:transparent;border:1px solid var(--line);border-bottom:none;
+  padding:16px 20px;font-weight:700;letter-spacing:.08em;color:var(--steel);cursor:pointer;
+  border-radius:var(--radius) var(--radius) 0 0;transition:background-color .25s var(--ease),color .25s var(--ease)
+}
+.tabs__btn.is-active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs__panel{background:var(--white);border:1px solid var(--line);padding:clamp(20px,3vw,40px)}
+.tabs__panel[hidden]{display:none}
+.req-table th,.req-table td{text-align:left;vertical-align:top;padding:18px 8px;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.9}
+.req-table tr:last-child th,.req-table tr:last-child td{border-bottom:none}
+.req-table th{width:180px;font-weight:700;letter-spacing:.06em;color:var(--ink);white-space:nowrap}
+.req-table td{color:var(--steel)}
+
+.steps{margin-top:clamp(48px,7vw,88px)}
+.steps__title{font-size:22px;font-weight:900;margin-bottom:30px;display:flex;flex-direction:column;gap:6px}
+.steps__title .en{font-family:var(--font-en);font-size:13px;letter-spacing:.3em;color:var(--accent);font-weight:600}
+.steps__list{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.steps__list li{background:var(--white);border:1px solid var(--line);padding:26px 22px;position:relative}
+.steps__list li:not(:last-child)::after{
+  content:"";position:absolute;right:-11px;top:50%;transform:translateY(-50%) rotate(45deg);
+  width:12px;height:12px;border-top:2px solid var(--accent);border-right:2px solid var(--accent);z-index:2;
+}
+.steps__list span{font-family:var(--font-en);font-size:34px;font-weight:700;color:var(--accent);line-height:1;display:block;margin-bottom:8px}
+.steps__list strong{display:block;font-size:16px;margin-bottom:8px}
+.steps__list p{font-size:13px;color:var(--steel);line-height:1.9}
+.steps__note{margin-top:18px;font-size:13px;color:var(--steel)}
+
+/* ---------- 16. FAQ ---------- */
+.faq__list{display:grid;gap:12px}
+.faq-item{background:var(--white);border:1px solid var(--line);border-radius:var(--radius)}
+.faq-item summary{
+  display:flex;align-items:flex-start;gap:16px;padding:22px 56px 22px 24px;cursor:pointer;
+  font-weight:700;font-size:15.5px;line-height:1.8;position:relative;list-style:none;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item__q{font-family:var(--font-en);font-size:22px;color:var(--accent);line-height:1.3;flex:none}
+.faq-item summary::after{
+  content:"";position:absolute;right:26px;top:32px;width:12px;height:12px;
+  border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);
+  transform:rotate(45deg);transition:transform .3s var(--ease);
+}
+.faq-item[open] summary::after{transform:rotate(-135deg);top:36px}
+.faq-item__a{display:flex;gap:16px;padding:0 30px 26px 24px;border-top:1px solid var(--line);padding-top:22px;margin:0 0 0 0}
+.faq-item__a span{font-family:var(--font-en);font-size:22px;color:var(--steel);line-height:1.3;flex:none}
+.faq-item__a p{font-size:14.5px;color:var(--steel);line-height:2.05}
+
+/* ---------- 17. Entry ---------- */
+.entry{background:var(--ink);color:#fff;overflow:hidden}
+.entry__bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 70% at 85% 15%,rgba(255,90,31,.30),transparent 62%),
+    repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 16px);
+}
+.entry__inner{position:relative;z-index:1}
+.entry .sec-head__lead{color:#b7c5d4}
+.entry__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(24px,4vw,48px);align-items:start}
+.entry-form{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);padding:clamp(24px,3vw,40px);display:grid;grid-template-columns:1fr 1fr;gap:20px;border-radius:var(--radius)}
+.field{display:flex;flex-direction:column;gap:8px}
+.field--full{grid-column:1/-1}
+.field label{font-size:13px;letter-spacing:.08em;font-weight:700;display:flex;align-items:center;gap:8px}
+.field label b{font-size:10px;background:var(--accent);color:#fff;padding:2px 7px;border-radius:2px;letter-spacing:.1em}
+.field input,.field select,.field textarea{
+  background:rgba(255,255,255,.95);border:1px solid transparent;border-radius:2px;padding:13px 14px;
+  font-size:15px;color:var(--ink);width:100%;transition:border-color .25s var(--ease)
+}
+.field input::placeholder,.field textarea::placeholder{color:#9aa7b4}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field--check{margin-top:4px}
+.check{display:inline-flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;font-weight:400}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.entry-form .btn{grid-column:1/-1}
+.entry-form__note{grid-column:1/-1;font-size:12px;color:#9fb0c2;text-align:center}
+
+.entry-side{display:grid;gap:18px}
+.entry-side__card{background:var(--white);color:var(--ink);padding:28px 24px;text-align:center;border-radius:var(--radius)}
+.entry-side__label{font-size:12.5px;letter-spacing:.08em;color:var(--steel)}
+.entry-side__tel{display:block;font-family:var(--font-en);font-size:38px;font-weight:700;letter-spacing:.04em;color:var(--ink);margin:6px 0 4px}
+.entry-side__tel:hover{color:var(--accent)}
+.entry-side__hours{font-size:12px;color:var(--steel)}
+.entry-side__points{display:grid;gap:10px}
+.entry-side__points li{position:relative;padding-left:28px;font-size:14px;color:#d6e0ea}
+.entry-side__points li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:6px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+
+/* ---------- 18. Footer ---------- */
+.footer{background:#07131f;color:#8fa1b3;padding:clamp(48px,6vw,72px) 0 100px}
+.footer__inner{display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between}
+.footer__logo{font-family:var(--font-en);font-size:28px;letter-spacing:.18em;color:#fff;margin-bottom:14px}
+.footer__company{font-size:13px;line-height:2}
+.footer__nav{display:flex;gap:56px}
+.footer__nav ul{display:grid;gap:12px}
+.footer__nav a{font-size:13.5px}
+.footer__nav a:hover{color:var(--accent)}
+.footer__copy{margin-top:48px;text-align:center;font-size:11.5px;letter-spacing:.06em;color:#5d7186}
+
+/* ---------- 19. Fixed CTA (SP) ---------- */
+.fixed-cta{display:none;position:fixed;left:0;right:0;bottom:0;z-index:90}
+.fixed-cta a{flex:1;display:flex;align-items:center;justify-content:center;padding:16px 8px;font-weight:700;font-size:14px;letter-spacing:.08em}
+.fixed-cta__tel{background:var(--ink);color:#fff}
+.fixed-cta__entry{background:var(--accent);color:#fff}
+
+/* ---------- 20. Responsive ---------- */
+@media (max-width:1080px){
+  .gnav__list{gap:14px}
+  .gnav__list .ja{display:none}
+  .env__grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:920px){
+  :root{--head-h:64px}
+  .sp-only{display:inline}
+  .header__cta{display:none}
+  .hamburger{
+    display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;
+    color:#fff;cursor:pointer;padding:4px;z-index:110
+  }
+  .hamburger__bars{display:block;width:28px;height:16px;position:relative}
+  .hamburger__bars i{position:absolute;left:0;width:100%;height:2px;background:currentColor;transition:transform .3s var(--ease),opacity .3s var(--ease)}
+  .hamburger__bars i:nth-child(1){top:0}
+  .hamburger__bars i:nth-child(2){top:7px}
+  .hamburger__bars i:nth-child(3){top:14px}
+  .hamburger[aria-expanded="true"] .hamburger__bars i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .hamburger[aria-expanded="true"] .hamburger__bars i:nth-child(2){opacity:0}
+  .hamburger[aria-expanded="true"] .hamburger__bars i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .hamburger__label{font-family:var(--font-en);font-size:10px;letter-spacing:.2em}
+
+  .gnav{
+    position:fixed;inset:0;background:rgba(9,20,33,.98);backdrop-filter:blur(6px);
+    padding:calc(var(--head-h) + 32px) var(--gut) 48px;overflow-y:auto;
+    display:flex;flex-direction:column;gap:28px;
+    opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .35s var(--ease),transform .35s var(--ease),visibility .35s;
+  }
+  .gnav.is-open{opacity:1;visibility:visible;transform:none}
+  .gnav__list{flex-direction:column;align-items:stretch;gap:0}
+  .gnav__list li{border-bottom:1px solid rgba(255,255,255,.14)}
+  .gnav__list a{text-align:left;padding:18px 4px;display:flex;align-items:baseline;gap:14px}
+  .gnav__list .ja{display:block;opacity:.75;font-size:12px}
+  .gnav__list .en{font-size:20px}
+  .gnav__list a::after{display:none}
+  .gnav__foot{display:block}
+  .gnav__foot .btn{width:100%;padding:16px}
+
+  .reasons__list,.numbers__grid,.people__list,.flow__list,.steps__list{grid-template-columns:repeat(2,1fr)}
+  .message__inner{grid-template-columns:1fr}
+  .message__media{max-width:320px}
+  .work-card,.work-card:nth-child(even){direction:ltr;grid-template-columns:1fr}
+  .work-card__body,.work-card:nth-child(even) .work-card__body{padding:28px 24px 32px}
+  .oneday__list{grid-template-columns:repeat(2,1fr);gap:22px 16px}
+  .entry__grid{grid-template-columns:1fr}
+  .steps__list li:not(:last-child)::after{display:none}
+  .footer{padding-bottom:120px}
+  .hero__photo > span{right:20px;bottom:96px}
+  .fixed-cta{display:flex}
+}
+@media (max-width:600px){
+  body{font-size:15px}
+  .hero__inner{padding-bottom:120px}
+  .hero__lead{font-size:14px}
+  .hero__actions .btn{flex:1;padding:15px 12px;flex-direction:column;gap:3px}
+  .hero__actions .btn em,.hero__actions .btn span{white-space:nowrap}
+  .hero__scroll{display:none}
+  .reasons__list,.numbers__grid,.people__list,.flow__list,.steps__list,.env__grid,.oneday__list{grid-template-columns:1fr}
+  .num-card{padding:26px 18px}
+  .entry-form{grid-template-columns:1fr}
+  .req-table th{width:auto;display:block;border-bottom:none;padding-bottom:0;white-space:normal}
+  .req-table td{display:block;padding-top:6px}
+  .tabs__btn{font-size:14px;padding:14px 10px}
+  .footer__nav{gap:32px}
+}
+
+</style>
+
+<a class="skip-link" href="#main">本文へスキップ</a>
+
+<!-- ============ HEADER ============ -->
+<header class="header" id="header">
+  <div class="header__inner">
+    <a class="logo" href="#top" aria-label="株式会社ミライ精機 採用サイト トップへ">
+      <span class="logo__mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40" role="presentation">
+          <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M20 4v10M36 20H26M20 36V26M4 20h10" stroke="currentColor" stroke-width="2"/>
+          <circle cx="20" cy="20" r="5.5" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="logo__text">
+        <strong>MIRAI SEIKI</strong>
+        <small>株式会社ミライ精機 採用サイト</small>
+      </span>
+    </a>
+
+    <nav class="gnav" id="gnav" aria-label="グローバルナビゲーション">
+      <ul class="gnav__list">
+        <li><a href="#message"><span class="en">MESSAGE</span><span class="ja">私たちについて</span></a></li>
+        <li><a href="#numbers"><span class="en">NUMBERS</span><span class="ja">数字で知る</span></a></li>
+        <li><a href="#work"><span class="en">WORK</span><span class="ja">仕事を知る</span></a></li>
+        <li><a href="#people"><span class="en">PEOPLE</span><span class="ja">人を知る</span></a></li>
+        <li><a href="#environment"><span class="en">ENVIRONMENT</span><span class="ja">環境を知る</span></a></li>
+        <li><a href="#requirements"><span class="en">REQUIREMENTS</span><span class="ja">募集要項</span></a></li>
+        <li><a href="#faq"><span class="en">FAQ</span><span class="ja">よくある質問</span></a></li>
+      </ul>
+      <div class="gnav__foot">
+        <a class="btn btn--ghost" href="tel:0000000000">0000-00-0000<small>平日 9:00-17:00</small></a>
+      </div>
+    </nav>
+
+    <a class="btn btn--primary header__cta" href="#entry">
+      <span>ENTRY</span>
+      <em>エントリー</em>
+    </a>
+
+    <button class="hamburger" id="hamburger" type="button" aria-expanded="false" aria-controls="gnav">
+      <span class="hamburger__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="hamburger__label">MENU</span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__photo ph ph--hero"><span>MAIN PHOTO</span></div>
+    <div class="hero__grid"></div>
+    <div class="hero__glow"></div>
+  </div>
+
+  <div class="hero__inner">
+    <p class="hero__eyebrow"><span>RECRUITING SITE</span><b>2027</b></p>
+    <h1 class="hero__copy">
+      <span class="line"><span>削り出すのは、</span></span>
+      <span class="line"><span>部品じゃない。</span></span>
+      <span class="line line--accent"><span>自分の未来だ。</span></span>
+    </h1>
+    <p class="hero__lead">
+      0.01mmの精度が、日本のものづくりを支えている。<br>
+      人の技術と機械の力をミックスして、私たちは走り続ける。
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary btn--lg" href="#entry"><span>ENTRY</span><em>エントリーする</em></a>
+      <a class="btn btn--outline btn--lg" href="#work"><span>WORK</span><em>仕事を見る</em></a>
+    </div>
+  </div>
+
+  <div class="hero__scroll" aria-hidden="true"><span>SCROLL</span><i></i></div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>NC MACHINING</span><i>◆</i><span>PRECISION 0.01mm</span><i>◆</i><span>SINCE 1976</span><i>◆</i><span>MADE IN FUKUI</span><i>◆</i>
+      <span>NC MACHINING</span><i>◆</i><span>PRECISION 0.01mm</span><i>◆</i><span>SINCE 1976</span><i>◆</i><span>MADE IN FUKUI</span><i>◆</i>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REASONS ============ -->
+<section class="reasons section" aria-labelledby="reasons-h">
+  <div class="container">
+    <header class="sec-head sec-head--center reveal">
+      <p class="sec-head__en">THREE REASONS</p>
+      <h2 class="sec-head__ja" id="reasons-h">私たちが選ばれる、<br class="sp-only">3つの理由</h2>
+    </header>
+    <ul class="reasons__list">
+      <li class="reason-card reveal">
+        <span class="reason-card__num">01</span>
+        <h3>9割が未経験スタート</h3>
+        <p>入社時に必要なのは資格でも経験でもなく、「やってみたい」の一言だけ。3ヶ月の研修と先輩のマンツーマン指導で、一人前のオペレーターに育てます。</p>
+      </li>
+      <li class="reason-card reveal">
+        <span class="reason-card__num">02</span>
+        <h3>資格取得は会社が全額負担</h3>
+        <p>機械加工技能士、クレーン、フォークリフト、CAD利用技術者。受験料もテキスト代も会社が負担し、合格すれば資格手当が毎月の給与に上乗せされます。</p>
+      </li>
+      <li class="reason-card reveal">
+        <span class="reason-card__num">03</span>
+        <h3>年間休日121日・定着率94%</h3>
+        <p>完全週休2日制、月平均残業7.2時間。長く働ける環境こそが技術を育てるという考えのもと、休みと働きやすさを守り続けています。</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ MESSAGE ============ -->
+<section class="message section section--dark" id="message" aria-labelledby="message-h">
+  <div class="container message__inner">
+    <div class="message__media reveal">
+      <div class="ph ph--portrait"><span>PHOTO / 代表取締役</span></div>
+      <p class="message__name"><span>代表取締役社長</span><strong>山口 隆之</strong></p>
+    </div>
+    <div class="message__body">
+      <header class="sec-head reveal">
+        <p class="sec-head__en">MESSAGE</p>
+        <h2 class="sec-head__ja" id="message-h">人の技術と機械の力を、<br>ミックスする。</h2>
+      </header>
+      <div class="message__text reveal">
+        <p>私たちが扱うのは、髪の毛の太さの10分の1を争う世界です。どれだけ高性能なNC機械を導入しても、最後に品質を決めるのは、刃物の音を聞き分け、切粉の色を見て異常に気づく「人」の感覚でした。</p>
+        <p>だからミライ精機は、機械にも人にも投資します。5軸マシニングセンタを毎年更新するのと同じ熱量で、社員一人ひとりの成長に時間とお金をかける。それが創業から50年、私たちが選んできたやり方です。</p>
+        <p>ものづくりの経験は問いません。必要なのは、昨日より少しうまくなりたいと思える気持ちだけ。あなたが削り出す未来を、この工場で一緒に見せてください。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NUMBERS ============ -->
+<section class="numbers section" id="numbers" aria-labelledby="numbers-h">
+  <div class="container">
+    <header class="sec-head sec-head--center reveal">
+      <p class="sec-head__en">NUMBERS</p>
+      <h2 class="sec-head__ja" id="numbers-h">数字で知る、ミライ精機</h2>
+      <p class="sec-head__lead">言葉よりも正確に、私たちの働く環境を伝えてくれるものがあります。</p>
+    </header>
+    <ul class="numbers__grid">
+      <li class="num-card reveal"><p class="num-card__label">平均年齢</p><p class="num-card__value"><span class="counter" data-to="34.8" data-dec="1">0</span><em>歳</em></p><p class="num-card__note">20代が全体の38%</p></li>
+      <li class="num-card reveal"><p class="num-card__label">年間休日</p><p class="num-card__value"><span class="counter" data-to="121">0</span><em>日</em></p><p class="num-card__note">完全週休2日制／長期休暇あり</p></li>
+      <li class="num-card reveal"><p class="num-card__label">月平均残業</p><p class="num-card__value"><span class="counter" data-to="7.2" data-dec="1">0</span><em>時間</em></p><p class="num-card__note">ノー残業デー 週1回</p></li>
+      <li class="num-card reveal"><p class="num-card__label">有給取得率</p><p class="num-card__value"><span class="counter" data-to="82">0</span><em>%</em></p><p class="num-card__note">半日単位の取得もOK</p></li>
+      <li class="num-card reveal"><p class="num-card__label">未経験入社比率</p><p class="num-card__value"><span class="counter" data-to="90">0</span><em>%</em></p><p class="num-card__note">前職は接客・物流・農業など</p></li>
+      <li class="num-card reveal"><p class="num-card__label">3年定着率</p><p class="num-card__value"><span class="counter" data-to="94">0</span><em>%</em></p><p class="num-card__note">直近5年の新卒・中途合算</p></li>
+    </ul>
+    <p class="numbers__note">※ 2026年3月時点の実績値（サンプルデータ）</p>
+  </div>
+</section>
+
+<!-- ============ WORK ============ -->
+<section class="work section section--tint" id="work" aria-labelledby="work-h">
+  <div class="container">
+    <header class="sec-head reveal">
+      <p class="sec-head__en">WORK</p>
+      <h2 class="sec-head__ja" id="work-h">仕事を知る</h2>
+      <p class="sec-head__lead">図面が製品になるまで。4つの職種が、バトンをつなぎます。</p>
+    </header>
+
+    <ul class="work__list">
+      <li class="work-card reveal">
+        <div class="work-card__media ph"><span>PHOTO / NC加工</span><b class="work-card__no">01</b></div>
+        <div class="work-card__body">
+          <h3>NCオペレーター<small>機械加工</small></h3>
+          <p>マシニングセンタや旋盤に材料をセットし、プログラムを呼び出して削り出す仕事。刃物の交換、寸法の測定、微調整までを一人で担当します。慣れてくると、削っている音だけで機械の調子が分かるように。</p>
+          <ul class="tag-list"><li>未経験可</li><li>2交替制あり</li><li>技能士取得支援</li></ul>
+        </div>
+      </li>
+      <li class="work-card reveal">
+        <div class="work-card__media ph"><span>PHOTO / CAD・CAM</span><b class="work-card__no">02</b></div>
+        <div class="work-card__body">
+          <h3>CAD／CAMプログラマ<small>生産技術</small></h3>
+          <p>お客様の3Dデータをもとに、どの刃物でどの順番に削るかを設計する仕事。同じ形でも、段取りひとつで加工時間は半分になります。現場と話しながら、いちばん速くて確実な道筋を組み立てます。</p>
+          <ul class="tag-list"><li>PCスキル歓迎</li><li>日勤のみ</li><li>資格手当あり</li></ul>
+        </div>
+      </li>
+      <li class="work-card reveal">
+        <div class="work-card__media ph"><span>PHOTO / 品質保証</span><b class="work-card__no">03</b></div>
+        <div class="work-card__body">
+          <h3>品質保証<small>検査・測定</small></h3>
+          <p>三次元測定機やマイクロメータで、図面通りに仕上がっているかを確かめる最後の砦。数値の裏にある「なぜズレたか」を現場と一緒に追いかけ、次の不良を未然に防ぎます。</p>
+          <ul class="tag-list"><li>女性活躍中</li><li>日勤のみ</li><li>座り作業中心</li></ul>
+        </div>
+      </li>
+      <li class="work-card reveal">
+        <div class="work-card__media ph"><span>PHOTO / 生産管理</span><b class="work-card__no">04</b></div>
+        <div class="work-card__body">
+          <h3>生産管理<small>調達・納期</small></h3>
+          <p>受注から出荷までのスケジュールを組み、材料の手配と進捗をコントロール。工場全体を俯瞰して、人と機械がいちばん気持ちよく動く並べ方を考えるポジションです。</p>
+          <ul class="tag-list"><li>他業界からの転職多数</li><li>日勤のみ</li><li>PC業務</li></ul>
+        </div>
+      </li>
+    </ul>
+
+    <!-- FLOW -->
+    <div class="flow reveal">
+      <h3 class="flow__title"><span class="en">PRODUCTION FLOW</span>ひとつの部品が生まれるまで</h3>
+      <ol class="flow__list">
+        <li><span class="flow__step">STEP 01</span><strong>受注・図面確認</strong><p>お客様の図面を読み解き、材料と工程を決める。</p></li>
+        <li><span class="flow__step">STEP 02</span><strong>プログラム作成</strong><p>CAMで加工パスを設計し、治具を準備する。</p></li>
+        <li><span class="flow__step">STEP 03</span><strong>NC加工</strong><p>マシニング・旋盤で削り出し、寸法を追い込む。</p></li>
+        <li><span class="flow__step">STEP 04</span><strong>検査・出荷</strong><p>全数測定と記録を経て、日本中の工場へ。</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PEOPLE ============ -->
+<section class="people section section--dark" id="people" aria-labelledby="people-h">
+  <div class="container">
+    <header class="sec-head reveal">
+      <p class="sec-head__en">PEOPLE</p>
+      <h2 class="sec-head__ja" id="people-h">人を知る</h2>
+      <p class="sec-head__lead">3人の先輩に、入社前の不安とその後を聞きました。</p>
+    </header>
+
+    <ul class="people__list">
+      <li class="person reveal">
+        <div class="person__media ph"><span>PHOTO / 社員01</span></div>
+        <div class="person__body">
+          <p class="person__quote">「音でわかる」が<br>本当になった日。</p>
+          <p class="person__meta"><strong>田中 陽介</strong><span>NCオペレーター／2021年入社（前職：飲食）</span></p>
+          <p class="person__text">最初はボタンの意味も分からなくて、正直3日で辞めようと思いました。でも先輩が「分からんのが普通や」と隣についてくれて。今は主軸の音が少し変わっただけで刃物の摩耗に気づけます。あの日の自分に見せたい。</p>
+        </div>
+      </li>
+      <li class="person reveal">
+        <div class="person__media ph"><span>PHOTO / 社員02</span></div>
+        <div class="person__body">
+          <p class="person__quote">0.005mmを<br>笑って追いかける。</p>
+          <p class="person__meta"><strong>佐々木 美咲</strong><span>品質保証／2019年入社（前職：アパレル販売）</span></p>
+          <p class="person__text">数字が苦手だった私が、今は三次元測定機の担当です。不良の原因を現場と一緒に突き止めて、翌月ゼロになったときの達成感は他にありません。産休・育休から戻って、時短勤務で続けています。</p>
+        </div>
+      </li>
+      <li class="person reveal">
+        <div class="person__media ph"><span>PHOTO / 社員03</span></div>
+        <div class="person__body">
+          <p class="person__quote">段取りを変えたら、<br>4時間が90分に。</p>
+          <p class="person__meta"><strong>中村 拓海</strong><span>CAD／CAM・生産技術／2016年入社</span></p>
+          <p class="person__text">工程を組み替えて加工時間を1/3にできたときは、現場のみんなが自分のことのように喜んでくれました。改善提案は誰が出しても同じ土俵で検討される。年次に関係なく試させてもらえるのが、この会社の一番好きなところです。</p>
+        </div>
+      </li>
+    </ul>
+
+    <!-- ONE DAY -->
+    <div class="oneday reveal">
+      <h3 class="oneday__title"><span class="en">ONE DAY</span>ある1日のスケジュール<small>NCオペレーター／日勤</small></h3>
+      <ol class="oneday__list">
+        <li><time>8:00</time><strong>朝礼・段取り</strong><p>その日の加工予定と安全確認。材料と刃物を準備。</p></li>
+        <li><time>8:30</time><strong>加工スタート</strong><p>初品を測定し、狙い寸法に追い込んでから量産へ。</p></li>
+        <li><time>12:00</time><strong>昼休憩</strong><p>食堂で昼食。午後の段取りを先輩と相談することも。</p></li>
+        <li><time>13:00</time><strong>加工・測定</strong><p>複数台を掛け持ちしながら、抜き取り検査を実施。</p></li>
+        <li><time>16:30</time><strong>片付け・記録</strong><p>切粉の清掃と日報入力。翌日の材料を用意。</p></li>
+        <li><time>17:00</time><strong>退社</strong><p>平均残業は月7.2時間。定時退社が基本です。</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENVIRONMENT ============ -->
+<section class="env section" id="environment" aria-labelledby="env-h">
+  <div class="container">
+    <header class="sec-head reveal">
+      <p class="sec-head__en">ENVIRONMENT</p>
+      <h2 class="sec-head__ja" id="env-h">環境を知る</h2>
+      <p class="sec-head__lead">技術は、安心して続けられる場所でしか育たない。</p>
+    </header>
+    <ul class="env__grid">
+      <li class="env-card reveal"><span class="env-card__ico" aria-hidden="true">🎓</span><h3>3ヶ月の未経験研修</h3><p>安全教育から測定器の使い方まで、座学と実習をセットで。担当の先輩が必ず1人つきます。</p></li>
+      <li class="env-card reveal"><span class="env-card__ico" aria-hidden="true">🏅</span><h3>資格取得 全額支援</h3><p>受験料・講習費は会社負担。技能検定2級で月10,000円の資格手当。</p></li>
+      <li class="env-card reveal"><span class="env-card__ico" aria-hidden="true">❄️</span><h3>空調完備の工場</h3><p>夏は28℃以下をキープ。粉塵対策の集塵機と、明るいLED照明を導入済み。</p></li>
+      <li class="env-card reveal"><span class="env-card__ico" aria-hidden="true">🍚</span><h3>食堂・休憩スペース</h3><p>1食300円の日替わり定食。リクライニングチェア付きの休憩室も。</p></li>
+      <li class="env-card reveal"><span class="env-card__ico" aria-hidden="true">👶</span><h3>産休・育休 復帰率100%</h3><p>時短勤務、子の看護休暇を整備。男性社員の育休取得実績もあります。</p></li>
+      <li class="env-card reveal"><span class="env-card__ico" aria-hidden="true">🏠</span><h3>住宅・通勤サポート</h3><p>単身用社宅あり（自己負担15,000円〜）。マイカー通勤OK・駐車場無料。</p></li>
+      <li class="env-card reveal"><span class="env-card__ico" aria-hidden="true">💡</span><h3>改善提案制度</h3><p>採用されると報奨金。年間120件以上の提案が現場から生まれています。</p></li>
+      <li class="env-card reveal"><span class="env-card__ico" aria-hidden="true">🎣</span><h3>クラブ活動・懇親会</h3><p>釣り部、フットサル部が活動中。参加は自由、会社が費用を一部補助。</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ REQUIREMENTS ============ -->
+<section class="req section section--tint" id="requirements" aria-labelledby="req-h">
+  <div class="container">
+    <header class="sec-head sec-head--center reveal">
+      <p class="sec-head__en">REQUIREMENTS</p>
+      <h2 class="sec-head__ja" id="req-h">募集要項</h2>
+    </header>
+
+    <div class="tabs reveal" data-tabs>
+      <div class="tabs__nav" role="tablist" aria-label="募集区分">
+        <button role="tab" id="tab-new" aria-controls="panel-new" aria-selected="true" class="tabs__btn is-active">新卒採用</button>
+        <button role="tab" id="tab-mid" aria-controls="panel-mid" aria-selected="false" class="tabs__btn">中途採用</button>
+      </div>
+
+      <div class="tabs__panel is-active" id="panel-new" role="tabpanel" aria-labelledby="tab-new" tabindex="0">
+        <table class="req-table">
+          <tbody>
+            <tr><th scope="row">募集職種</th><td>NCオペレーター／CAD・CAMプログラマ／品質保証／生産管理</td></tr>
+            <tr><th scope="row">応募資格</th><td>2027年3月に高校・専門学校・高専・大学を卒業見込みの方<br>学部学科不問／ものづくりに興味のある方歓迎</td></tr>
+            <tr><th scope="row">初任給</th><td>高卒 188,000円／専門・高専卒 205,000円／大卒 218,000円<br>（固定残業代なし・別途割増支給）</td></tr>
+            <tr><th scope="row">諸手当</th><td>資格手当、交替勤務手当、通勤手当（上限30,000円）、住宅手当、家族手当</td></tr>
+            <tr><th scope="row">賞与・昇給</th><td>賞与 年2回（前年度実績 4.2ヶ月）／昇給 年1回（4月）</td></tr>
+            <tr><th scope="row">勤務時間</th><td>8:00〜17:00（実働8時間・休憩60分）※職種により2交替制あり</td></tr>
+            <tr><th scope="row">休日休暇</th><td>年間121日／完全週休2日制（土日）、GW・夏季・年末年始、有給、慶弔、産休・育休</td></tr>
+            <tr><th scope="row">勤務地</th><td>本社工場（福井県）※転勤なし</td></tr>
+            <tr><th scope="row">保険</th><td>健康保険・厚生年金・雇用保険・労災保険</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tabs__panel" id="panel-mid" role="tabpanel" aria-labelledby="tab-mid" tabindex="0" hidden>
+        <table class="req-table">
+          <tbody>
+            <tr><th scope="row">募集職種</th><td>NCオペレーター（未経験可）／CAD・CAMプログラマ／品質保証</td></tr>
+            <tr><th scope="row">応募資格</th><td>学歴・経験不問（18歳以上／深夜業務を含むため）<br>普通自動車免許（AT可）をお持ちの方</td></tr>
+            <tr><th scope="row">給与</th><td>月給 220,000円〜380,000円<br>経験・年齢・前職給与を考慮のうえ決定します</td></tr>
+            <tr><th scope="row">諸手当</th><td>資格手当（技能検定2級 月10,000円 ほか）、交替勤務手当、通勤手当、住宅手当</td></tr>
+            <tr><th scope="row">賞与・昇給</th><td>賞与 年2回（前年度実績 4.2ヶ月）／昇給 年1回（4月）</td></tr>
+            <tr><th scope="row">試用期間</th><td>3ヶ月（給与・待遇の変更なし）</td></tr>
+            <tr><th scope="row">勤務時間</th><td>8:00〜17:00／2交替制の場合 20:00〜翌5:00（手当あり）</td></tr>
+            <tr><th scope="row">休日休暇</th><td>年間121日／完全週休2日制（土日）、長期休暇、有給、慶弔、産休・育休</td></tr>
+            <tr><th scope="row">勤務地</th><td>本社工場（福井県）※転勤なし</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SELECTION FLOW -->
+    <div class="steps reveal">
+      <h3 class="steps__title"><span class="en">SELECTION FLOW</span>選考の流れ</h3>
+      <ol class="steps__list">
+        <li><span>01</span><strong>エントリー</strong><p>フォーム・お電話どちらでも。24時間受付。</p></li>
+        <li><span>02</span><strong>工場見学</strong><p>まずは職場の空気を見てから。私服・手ぶらでOK。</p></li>
+        <li><span>03</span><strong>面接（1回）</strong><p>志望動機より、これからやりたいことを聞かせてください。</p></li>
+        <li><span>04</span><strong>内定・入社</strong><p>面接から7日以内にご連絡。入社日は相談可能です。</p></li>
+      </ol>
+      <p class="steps__note">応募から内定まで最短2週間。在職中の方は日程を調整します。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq section" id="faq" aria-labelledby="faq-h">
+  <div class="container container--narrow">
+    <header class="sec-head sec-head--center reveal">
+      <p class="sec-head__en">FAQ</p>
+      <h2 class="sec-head__ja" id="faq-h">よくある質問</h2>
+    </header>
+    <div class="faq__list">
+      <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>ものづくりの経験がまったくありません。大丈夫でしょうか。</summary><div class="faq-item__a"><span>A</span><p>入社者の約9割が未経験スタートです。前職は飲食、物流、販売、農業などさまざま。3ヶ月の研修と先輩のマンツーマン指導があるので、機械に触れたことがない方でも問題ありません。</p></div></details>
+      <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>工場は暑い・汚いイメージがあります。</summary><div class="faq-item__a"><span>A</span><p>全工場に空調と集塵機を導入し、夏場も28℃以下を保っています。作業服とロッカー・シャワーも完備。見学に来ていただくのが一番早いので、ぜひ現場をご覧ください。</p></div></details>
+      <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>残業や休日出勤はどのくらいありますか。</summary><div class="faq-item__a"><span>A</span><p>月平均7.2時間、週1回のノー残業デーを設けています。繁忙期に休日出勤をお願いすることはありますが、その場合は必ず振替休日を取得していただきます。</p></div></details>
+      <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>女性の社員はいますか。</summary><div class="faq-item__a"><span>A</span><p>全社員の約24%が女性で、品質保証・生産管理・NC加工の各部門で活躍しています。産休・育休からの復帰率は100%、時短勤務の実績もあります。</p></div></details>
+      <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>どんな資格が取れますか。</summary><div class="faq-item__a"><span>A</span><p>機械加工技能士（1・2級）、CAD利用技術者、フォークリフト、玉掛け、クレーンなど。受験料・講習費は会社が全額負担し、合格後は資格手当を支給します。</p></div></details>
+      <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>まずは見学だけでも可能ですか。</summary><div class="faq-item__a"><span>A</span><p>もちろんです。応募の意思がなくても構いません。エントリーフォームの「工場見学を希望」を選ぶか、お電話でお気軽にご連絡ください。所要時間は約60分です。</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENTRY ============ -->
+<section class="entry section" id="entry" aria-labelledby="entry-h">
+  <div class="entry__bg" aria-hidden="true"></div>
+  <div class="container entry__inner">
+    <header class="sec-head sec-head--center reveal">
+      <p class="sec-head__en">ENTRY</p>
+      <h2 class="sec-head__ja" id="entry-h">まずは、工場の音を<br class="sp-only">聞きに来ませんか。</h2>
+      <p class="sec-head__lead">履歴書は不要。見学だけのご連絡も歓迎しています。</p>
+    </header>
+
+    <div class="entry__grid">
+      <form class="entry-form reveal" action="#" method="post" novalidate>
+        <div class="field"><label for="f-name">お名前 <b>必須</b></label><input id="f-name" name="name" type="text" required placeholder="福井 太郎" autocomplete="name"></div>
+        <div class="field"><label for="f-mail">メールアドレス <b>必須</b></label><input id="f-mail" name="email" type="email" required placeholder="taro@example.com" autocomplete="email"></div>
+        <div class="field"><label for="f-tel">電話番号</label><input id="f-tel" name="tel" type="tel" placeholder="090-0000-0000" autocomplete="tel"></div>
+        <div class="field"><label for="f-type">ご希望 <b>必須</b></label>
+          <select id="f-type" name="type" required>
+            <option value="">選択してください</option>
+            <option>工場見学を希望</option>
+            <option>新卒採用に応募</option>
+            <option>中途採用に応募</option>
+            <option>まずは話を聞いてみたい</option>
+          </select>
+        </div>
+        <div class="field field--full"><label for="f-msg">ご質問・ご要望</label><textarea id="f-msg" name="message" rows="4" placeholder="気になっていることを自由にご記入ください。"></textarea></div>
+        <div class="field field--full field--check">
+          <label class="check"><input type="checkbox" name="agree" required><span>個人情報の取り扱いに同意します</span></label>
+        </div>
+        <button class="btn btn--primary btn--lg btn--block" type="submit"><span>SEND</span><em>この内容で送信する</em></button>
+        <p class="entry-form__note">※ 本ページはデザインサンプルのため、送信は行われません。</p>
+      </form>
+
+      <aside class="entry-side reveal">
+        <div class="entry-side__card">
+          <p class="entry-side__label">お電話でのご応募・お問い合わせ</p>
+          <a class="entry-side__tel" href="tel:0000000000">0000-00-0000</a>
+          <p class="entry-side__hours">採用担当直通／平日 9:00〜17:00</p>
+        </div>
+        <ul class="entry-side__points">
+          <li>履歴書なしでOK</li>
+          <li>見学のみのご連絡も歓迎</li>
+          <li>在職中の方は土曜対応も可能</li>
+          <li>ご家族の同行見学もできます</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <p class="footer__logo">MIRAI SEIKI</p>
+      <p class="footer__company">株式会社ミライ精機<br>〒910-0000 福井県福井市サンプル町1-2-3<br>TEL 0000-00-0000（代表）</p>
+    </div>
+    <nav class="footer__nav" aria-label="フッターナビゲーション">
+      <ul>
+        <li><a href="#message">私たちについて</a></li>
+        <li><a href="#numbers">数字で知る</a></li>
+        <li><a href="#work">仕事を知る</a></li>
+        <li><a href="#people">人を知る</a></li>
+      </ul>
+      <ul>
+        <li><a href="#environment">環境を知る</a></li>
+        <li><a href="#requirements">募集要項</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+        <li><a href="#entry">エントリー</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="footer__copy">© MIRAI SEIKI Co., Ltd. — デザインサンプル（架空の企業・内容です）</p>
+</footer>
+
+<!-- fixed CTA (SP) -->
+<div class="fixed-cta" aria-hidden="false">
+  <a class="fixed-cta__tel" href="tel:0000000000"><span>電話する</span></a>
+  <a class="fixed-cta__entry" href="#entry"><span>エントリー</span></a>
+</div>
+
+
+
+<script>
+/* =========================================================
+   MIRAI SEIKI — Recruit LP / interactions
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- 1. Header: solid background after scroll ---- */
+  var header = document.getElementById('header');
+  var onScroll = function () {
+    if (!header) return;
+    header.classList.toggle('is-stuck', window.scrollY > 60);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---- 2. Mobile drawer ---- */
+  var burger = document.getElementById('hamburger');
+  var gnav = document.getElementById('gnav');
+
+  var closeNav = function () {
+    if (!gnav || !burger) return;
+    gnav.classList.remove('is-open');
+    burger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  };
+
+  if (burger && gnav) {
+    burger.addEventListener('click', function () {
+      var open = burger.getAttribute('aria-expanded') === 'true';
+      if (open) {
+        closeNav();
+      } else {
+        gnav.classList.add('is-open');
+        burger.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+      }
+    });
+    gnav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) closeNav();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeNav();
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 920) closeNav();
+    });
+  }
+
+  /* ---- 3. Scroll reveal ---- */
+  var revealItems = document.querySelectorAll('.reveal');
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    revealItems.forEach(function (el) { el.classList.add('is-in'); });
+  } else {
+    var revealIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry, i) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        var siblings = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+        el.style.transitionDelay = Math.min(siblings, 5) * 90 + 'ms';
+        el.classList.add('is-in');
+        revealIO.unobserve(el);
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    revealItems.forEach(function (el) { revealIO.observe(el); });
+  }
+
+  /* ---- 4. Number counters ---- */
+  var counters = document.querySelectorAll('.counter');
+  var runCounter = function (el) {
+    var to = parseFloat(el.dataset.to || '0');
+    var dec = parseInt(el.dataset.dec || '0', 10);
+    if (reduceMotion) { el.textContent = to.toFixed(dec); return; }
+    var duration = 1400;
+    var start = null;
+    var step = function (ts) {
+      if (start === null) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (to * eased).toFixed(dec);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  if (counters.length) {
+    if (!('IntersectionObserver' in window)) {
+      counters.forEach(runCounter);
+    } else {
+      var countIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          runCounter(entry.target);
+          countIO.unobserve(entry.target);
+        });
+      }, { threshold: 0.5 });
+      counters.forEach(function (el) { countIO.observe(el); });
+    }
+  }
+
+  /* ---- 5. Requirements tabs ---- */
+  document.querySelectorAll('[data-tabs]').forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+
+    var activate = function (tab) {
+      tabs.forEach(function (t) {
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        var selected = t === tab;
+        t.setAttribute('aria-selected', String(selected));
+        t.classList.toggle('is-active', selected);
+        if (panel) {
+          panel.hidden = !selected;
+          panel.classList.toggle('is-active', selected);
+        }
+      });
+    };
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { activate(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (!next) return;
+        e.preventDefault();
+        activate(next);
+        next.focus();
+      });
+    });
+  });
+
+  /* ---- 6. FAQ: one open at a time ---- */
+  var faqItems = document.querySelectorAll('.faq-item');
+  faqItems.forEach(function (item) {
+    item.addEventListener('toggle', function () {
+      if (!item.open) return;
+      faqItems.forEach(function (other) {
+        if (other !== item) other.open = false;
+      });
+    });
+  });
+
+  /* ---- 7. Form: sample only, no submission ---- */
+  var form = document.querySelector('.entry-form');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      window.alert('デザインサンプルのため送信は行われません。');
+    });
+  }
+})();
+
+</script>
+
+<script>(function(){var b=document.getElementById("yulab-bar"),h=document.getElementById("header");function f(){if(h)h.style.top=b.offsetHeight+"px";}f();addEventListener("resize",f);})();</script>
+</body></html>

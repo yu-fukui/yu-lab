@@ -1,0 +1,568 @@
+<!doctype html><html lang="ja"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<div style="position:relative;z-index:9999;background:#fff6e0;color:#5a3d00;font:13px/1.6 -apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;padding:8px 16px;text-align:center;border-bottom:1px solid #e9d9a8">YU Lab のデモ：Threads 自動投稿キットの作り方をまとめた記事です。 <a href="../../" style="color:#1f6f5c;font-weight:700;margin-left:.5em">デモ一覧へ戻る</a></div>
+
+<title>Threads 自動投稿キット</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;600;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* ── 明るいほうを基準に、色は全部ここで決める ───────────────── */
+  :root {
+    --paper:      #F2F4F3;
+    --surface:    #FBFCFB;
+    --sunk:       #E7EBE9;
+    --ink:        #141A18;
+    --ink-2:      #3E4A46;
+    --ink-3:      #6B7975;
+    --rule:       #D3DAD7;
+    --rule-soft:  #E2E7E5;
+    --accent:     #0E6B58;
+    --accent-2:   #0A5446;
+    --accent-wash:#DFEDE8;
+    --warn:       #9E4326;
+    --warn-wash:  #F4E7E1;
+    --shadow:     0 1px 2px rgba(20,26,24,.05), 0 8px 24px -16px rgba(20,26,24,.28);
+
+    --display: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Noto Sans JP", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0F1413;
+      --surface:    #161D1B;
+      --sunk:       #1D2624;
+      --ink:        #E6EBE9;
+      --ink-2:      #B3BFBB;
+      --ink-3:      #7E8D88;
+      --rule:       #2A3532;
+      --rule-soft:  #212B29;
+      --accent:     #4FC0A3;
+      --accent-2:   #7BD5BC;
+      --accent-wash:#15302A;
+      --warn:       #E08A66;
+      --warn-wash:  #2E1E17;
+      --shadow:     0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:      #0F1413;
+    --surface:    #161D1B;
+    --sunk:       #1D2624;
+    --ink:        #E6EBE9;
+    --ink-2:      #B3BFBB;
+    --ink-3:      #7E8D88;
+    --rule:       #2A3532;
+    --rule-soft:  #212B29;
+    --accent:     #4FC0A3;
+    --accent-2:   #7BD5BC;
+    --accent-wash:#15302A;
+    --warn:       #E08A66;
+    --warn-wash:  #2E1E17;
+    --shadow:     0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.95;
+    font-feature-settings: "palt" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 42rem; margin: 0 auto; padding: 0 1.35rem 6rem; }
+
+  /* ── 見出し ───────────────────────────────────────────── */
+  h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.5; }
+  h1 { font-size: clamp(1.75rem, 5.6vw, 2.6rem); font-weight: 900; margin: 0 0 .9rem; letter-spacing: .01em; }
+  h2 {
+    font-size: clamp(1.3rem, 3.6vw, 1.6rem); font-weight: 600;
+    margin: 4.5rem 0 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--rule);
+  }
+  h3 { font-size: 1.1rem; font-weight: 600; margin: 2.6rem 0 .8rem; color: var(--ink); }
+  h4 { font-family: var(--body); font-size: .98rem; font-weight: 700; margin: 2rem 0 .6rem; }
+  p { margin: 0 0 1.35rem; }
+  a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  strong { font-weight: 700; }
+  hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
+
+  /* ── 冒頭 ─────────────────────────────────────────────── */
+  header.masthead { padding: 3.6rem 0 0; }
+  .eyebrow {
+    font-family: var(--mono); font-size: .68rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 1.1rem;
+  }
+  .deck { font-size: 1.03rem; color: var(--ink-2); margin: 0 0 1.8rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 3.2rem; padding: 0; list-style: none; }
+  .facts li {
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .02em;
+    background: var(--sunk); color: var(--ink-2);
+    border: 1px solid var(--rule-soft); border-radius: 100px; padding: .3rem .7rem;
+  }
+  .facts li b { color: var(--ink); font-weight: 500; }
+
+  /* ── 段階カード ───────────────────────────────────────── */
+  .stages { display: grid; gap: .9rem; margin: 0 0 1.6rem; }
+  @media (min-width: 34rem) { .stages { grid-template-columns: 1fr 1fr; } }
+  .stage {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 3px; padding: 1.15rem 1.2rem 1.25rem; box-shadow: var(--shadow);
+  }
+  .stage .num {
+    font-family: var(--mono); font-size: .68rem; letter-spacing: .14em;
+    color: var(--accent); display: block; margin-bottom: .5rem;
+  }
+  .stage h3 { font-family: var(--body); font-size: .97rem; font-weight: 700; margin: 0 0 .5rem; line-height: 1.7; }
+  .stage p { font-size: .87rem; color: var(--ink-2); line-height: 1.8; margin: 0 0 .8rem; }
+  .stage .cost {
+    font-family: var(--mono); font-size: .78rem; color: var(--ink);
+    padding-top: .7rem; border-top: 1px dashed var(--rule);
+  }
+  .stage .cost.free { color: var(--accent); }
+
+  /* ── 図 ───────────────────────────────────────────────── */
+  figure { margin: 2.2rem 0; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-size: .78rem; color: var(--ink-3); margin-top: .8rem;
+    text-align: center; font-family: var(--mono);
+  }
+
+  /* ── 手順 ─────────────────────────────────────────────── */
+  .steps { list-style: none; counter-reset: s; padding: 0; margin: 1.6rem 0 2rem; display: grid; gap: 1.5rem; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 2.9rem; }
+  .steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: .1rem;
+    width: 1.9rem; height: 1.9rem; border-radius: 50%;
+    background: var(--accent); color: var(--paper);
+    font-family: var(--mono); font-size: .82rem; font-weight: 500;
+    display: grid; place-items: center;
+  }
+  .steps > li > h4 { margin: .05rem 0 .5rem; font-size: 1rem; }
+  .steps > li > :last-child { margin-bottom: 0; }
+
+  /* ── 表 ───────────────────────────────────────────────── */
+  .scroll { overflow-x: auto; margin: 1.6rem 0; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; font-size: .87rem; min-width: 22rem; }
+  th, td { text-align: left; padding: .62rem .8rem; border-bottom: 1px solid var(--rule-soft); vertical-align: top; line-height: 1.75; }
+  th {
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-3); font-weight: 500; border-bottom: 1px solid var(--rule);
+  }
+  td.num { font-variant-numeric: tabular-nums; font-family: var(--mono); white-space: nowrap; }
+
+  /* ── 注記 ─────────────────────────────────────────────── */
+  .note {
+    background: var(--accent-wash); border-left: 2px solid var(--accent);
+    padding: 1rem 1.15rem; margin: 1.8rem 0; font-size: .9rem; line-height: 1.85;
+  }
+  .note > :last-child { margin-bottom: 0; }
+  .note p { margin-bottom: .8rem; }
+
+  /* ── つまずき ─────────────────────────────────────────── */
+  .snag {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-left: 3px solid var(--warn); border-radius: 2px;
+    padding: 1.1rem 1.25rem 1.15rem; margin: 1.4rem 0;
+  }
+  .snag h4 {
+    margin: 0 0 .55rem; font-size: .95rem; color: var(--warn); line-height: 1.65;
+  }
+  .snag p { font-size: .89rem; color: var(--ink-2); margin-bottom: .8rem; line-height: 1.85; }
+  .snag p:last-child { margin-bottom: 0; }
+  .snag strong { color: var(--ink); }
+
+  /* ── コード ───────────────────────────────────────────── */
+  code {
+    font-family: var(--mono); font-size: .84em;
+    background: var(--sunk); padding: .1em .35em; border-radius: 2px;
+  }
+  pre {
+    font-family: var(--mono); font-size: .78rem; line-height: 1.75;
+    background: var(--sunk); border: 1px solid var(--rule-soft);
+    padding: .95rem 1.1rem; border-radius: 2px; overflow-x: auto; margin: 1.4rem 0;
+  }
+  pre code { background: none; padding: 0; font-size: 1em; }
+
+  ul.plain { padding-left: 1.15rem; margin: 0 0 1.35rem; }
+  ul.plain li { margin-bottom: .45rem; }
+
+  /* ── ダウンロード ─────────────────────────────────────── */
+  .dl {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 3px; padding: 1.5rem 1.4rem; margin: 2rem 0; box-shadow: var(--shadow);
+  }
+  .dl h3 { margin-top: 0; }
+  .dl .btn {
+    display: inline-block; background: var(--accent); color: var(--paper);
+    text-decoration: none; font-size: .88rem; font-weight: 500;
+    padding: .6rem 1.2rem; border-radius: 2px; margin-top: .3rem;
+  }
+  .dl .btn:hover { background: var(--accent-2); }
+
+  footer.end {
+    margin-top: 4.5rem; padding-top: 1.6rem; border-top: 1px solid var(--rule);
+    font-size: .85rem; color: var(--ink-3);
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow">再現手順 ／ 第 1 段階 → 第 2 段階</p>
+  <h1>Threadsの投稿を、書かずに毎日出す仕組みを作った</h1>
+  <p class="deck">サーバーなし、月額ツールなし、コードを1行も書かずに。ZIPを1つ上げて、指示書をAIに貼るだけの手順にまとめました。</p>
+  <ul class="facts">
+    <li>費用 <b>0円〜／第2段階で1日十数円</b></li>
+    <li>所要 <b>1〜2時間</b></li>
+    <li>プログラミング知識 <b>不要</b></li>
+  </ul>
+</header>
+
+<p>Threadsに毎日3本投稿しています。書いているのはAIで、私は朝に目を通すだけです。</p>
+
+<p>サーバーは借りていません。月額のツール代もかかっていません。かかっているのは、AIが原稿を書くぶんの1日十数円だけです。</p>
+
+<p>この記事は、その仕組みを<strong>同じ手順でもう一度作れるように</strong>まとめたものです。プログラミングの知識は要りません。コードを1行も書きません。ZIPファイルをアップロードして、指示書をAIに貼るだけです。</p>
+
+<h2>先に断っておくこと</h2>
+
+<p><strong>Threadsアプリ自体に予約投稿機能はあります。</strong> 1本ずつ日時を決めて予約するだけなら、この記事の仕組みは不要です。</p>
+
+<p>それでも作ったのは、こういうことがしたかったからです。</p>
+
+<ul class="plain">
+  <li><strong>文面を毎日考えたくない。</strong> ネタと方針だけ決めておけば、あとは勝手に出てほしい</li>
+  <li><strong>予約をスマホからまとめて直したい。</strong> 3本並べて見て、気に入らないものだけ書き換えたい</li>
+  <li><strong>記録を自分で持っておきたい。</strong> いつ何を出したかが手元のファイルに残る</li>
+</ul>
+
+<p>要するに「投稿を1本ずつ手で入れる」から「運用方針を書いておけば回る」に変えたかった、という話です。</p>
+
+<h2>できあがるもの</h2>
+
+<p>2段階に分かれています。<strong>第1段階だけでも完結します。</strong></p>
+
+<div class="stages">
+  <div class="stage">
+    <span class="num">STAGE 01</span>
+    <h3>ブラウザから予約 → 時間が来たら自動投稿</h3>
+    <p>スマホでも使える予約画面と、10分おきに時刻を見て投稿する仕組み。必要なのはThreadsとGitHubのアカウントだけ。</p>
+    <div class="cost free">0円</div>
+  </div>
+  <div class="stage">
+    <span class="num">STAGE 02</span>
+    <h3>翌日の3本をAIが書いて予約まで済ませる</h3>
+    <p>方針を書いたGoogleドキュメントを読ませておくと、毎晩そこから翌日ぶんを書き起こす。追加でAnthropicのAPIキーが要る。</p>
+    <div class="cost">1日 数円〜十数円</div>
+  </div>
+</div>
+
+<p>第2段階は、第1段階のファイルを<strong>1つも書き換えません</strong>。2ファイル増えるだけです。だから第1段階を試して、気に入ったら進む、という順で大丈夫です。</p>
+
+<figure>
+<svg viewBox="0 0 660 470" role="img" aria-labelledby="flowtitle">
+  <title id="flowtitle">予約画面から投稿キューを経てThreadsへ投稿されるまでの流れ</title>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--ink-3)"/>
+    </marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+  <g font-family="Noto Sans JP, sans-serif">
+
+    <!-- 第2段階の枠 -->
+    <rect x="372" y="16" width="272" height="150" rx="3" fill="var(--accent-wash)" stroke="var(--accent)" stroke-dasharray="4 3" stroke-width="1"/>
+    <text x="386" y="40" font-size="11" font-family="JetBrains Mono, monospace" fill="var(--accent)" letter-spacing="1.5">STAGE 02</text>
+    <text x="386" y="70" font-size="13" fill="var(--ink)">運用ボード（方針を書いた</text>
+    <text x="386" y="90" font-size="13" fill="var(--ink)">Googleドキュメント）を読む</text>
+    <text x="386" y="118" font-size="13" fill="var(--ink)">＋ 直近の投稿を読む</text>
+    <text x="386" y="146" font-size="13" fill="var(--accent)" font-weight="700">Claude が翌日の3本を書く</text>
+
+    <!-- 予約画面 -->
+    <rect x="16" y="40" width="216" height="66" rx="3" fill="var(--surface)" stroke="var(--rule)"/>
+    <text x="36" y="72" font-size="14" fill="var(--ink)" font-weight="700">予約画面</text>
+    <text x="36" y="92" font-size="12" fill="var(--ink-3)">スマホ・PC どちらでも</text>
+
+    <!-- キュー -->
+    <rect x="16" y="186" width="356" height="76" rx="3" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+    <text x="36" y="218" font-size="15" fill="var(--ink)" font-weight="700">投稿キュー</text>
+    <text x="36" y="240" font-size="12" fill="var(--ink-3)">GitHub 上のテキストファイル 1 枚</text>
+
+    <!-- 見張り -->
+    <rect x="16" y="304" width="356" height="66" rx="3" fill="var(--surface)" stroke="var(--rule)"/>
+    <text x="36" y="332" font-size="14" fill="var(--ink)" font-weight="700">10分おきに時刻を確認</text>
+    <text x="36" y="352" font-size="12" fill="var(--ink-3)">外部 cron → GitHub Actions</text>
+
+    <!-- Threads -->
+    <rect x="16" y="410" width="216" height="48" rx="3" fill="var(--accent)" stroke="var(--accent)"/>
+    <text x="36" y="440" font-size="14" fill="var(--paper)" font-weight="700">Threads へ投稿</text>
+
+    <!-- 矢印 -->
+    <path d="M124,106 L124,182" stroke="var(--ink-3)" fill="none" marker-end="url(#ah)"/>
+    <path d="M194,262 L194,300" stroke="var(--ink-3)" fill="none" marker-end="url(#ah)"/>
+    <path d="M124,370 L124,406" stroke="var(--ink-3)" fill="none" marker-end="url(#ah)"/>
+    <path d="M508,166 L508,224 L378,224" stroke="var(--accent)" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- 投稿済み記録の戻り -->
+    <path d="M232,434 L330,434 L330,272" stroke="var(--ink-3)" fill="none" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+    <text x="344" y="330" font-size="11" fill="var(--ink-3)" font-family="JetBrains Mono, monospace">投稿済みとして記録</text>
+    <text x="344" y="348" font-size="11" fill="var(--ink-3)" font-family="JetBrains Mono, monospace">（二重投稿の防止）</text>
+  </g>
+</svg>
+<figcaption>キューに積んで、時間が来たものから出ていく</figcaption>
+</figure>
+
+<p>「投稿の順番待ちリスト」がGitHub上のテキストファイルとして置いてあって、時間が来たものから自動で出ていく、というだけの仕組みです。</p>
+
+<h2>なぜGitHubなのか</h2>
+
+<p>サーバー代を払いたくなかったからです。</p>
+
+<p>GitHubには、<strong>公開リポジトリなら無料で使える定期実行の仕組み</strong>（GitHub Actions）と、<strong>無料の静的サイト配信</strong>（GitHub Pages）があります。この2つを使うと、予約画面と自動投稿の両方が0円で用意できます。</p>
+
+<div class="note">
+  <p><strong>その代わりの制約が1つあります。公開リポジトリなので、予約中の投稿は誰でも読めます。</strong></p>
+  <p>公開前に伏せておきたいことは、この仕組みには載せられません。私は「どうせ数時間後に公開するもの」しか入れていないので問題にしていませんが、ここは納得してから始めてください。</p>
+</div>
+
+<h2>用意するもの</h2>
+
+<p>第1段階に必要なのはこれだけです。</p>
+
+<ul class="plain">
+  <li><strong>Threadsのアカウント</strong></li>
+  <li><strong>GitHubのアカウント</strong>（無料。持っていなければ作る）</li>
+  <li><strong>Claude Code</strong>（AIに作業してもらうため。<a href="https://claude.ai/code">claude.ai/code</a> からブラウザで使えます）</li>
+  <li><strong>配布ZIP</strong>（この記事の最後に置いてあります）</li>
+</ul>
+
+<p>所要時間は<strong>1〜2時間</strong>。そのうち大半は、Threadsの開発者向け設定でトークンを取る作業です。ここだけは少し面倒ですが、一度きりです。</p>
+
+<h2>第1段階：予約して自動で投稿する</h2>
+
+<ol class="steps">
+  <li>
+    <h4>GitHubでリポジトリを作る</h4>
+    <p><a href="https://github.com/new">github.com/new</a> を開いて、名前を決めて作ります。</p>
+    <div class="scroll">
+      <table>
+        <tr><th>項目</th><th>選ぶもの</th></tr>
+        <tr><td>Repository name</td><td>好きな名前（例：<code>threads-bot</code>）</td></tr>
+        <tr><td>公開設定</td><td><strong>Public</strong> ← 必ずこちら</td></tr>
+        <tr><td>Add a README file</td><td>チェックを入れる</td></tr>
+      </table>
+    </div>
+    <p><strong>Publicでないと動きません。</strong> 予約画面と、添付画像の公開URLが、無料プランではPublicリポジトリでしか作れないためです。</p>
+  </li>
+  <li>
+    <h4>ZIPをアップロードする</h4>
+    <p>リポジトリの画面で <strong>Add file → Upload files</strong> を開き、配布ZIPを<strong>そのままドラッグ</strong>して <strong>Commit changes</strong>。</p>
+    <div class="note">
+      <p><strong>ZIPは展開しないでください。</strong> そのまま1ファイルだけ上げます。</p>
+      <p>ここ、実際に私が失敗したところです。展開して中身をアップロードしたら、<code>.github</code> のようなドット始まりのフォルダが丸ごと抜け落ちました。Macでは隠しファイル扱いで見えないので、抜けたことにも気づきません。結果、<strong>自動投稿の設定ファイル4つが入らないまま「入れたつもり」になりました。</strong></p>
+      <p>展開はAIにやらせます。そのほうが確実です。</p>
+    </div>
+  </li>
+  <li>
+    <h4>AIに指示書を貼る</h4>
+    <p>そのリポジトリを Claude Code で開きます。ブラウザなら <a href="https://claude.ai/code">claude.ai/code</a> でGitHubを接続してリポジトリを選ぶ、パソコンなら <code>git clone</code> したフォルダで <code>claude</code> を起動する。</p>
+    <p>開いたら、配布物に入っている <code>PROMPT.md</code> の「--- ここから ---」以降を<strong>全文コピーして貼り付け</strong>ます。あとはAIの質問に答えていくだけです。</p>
+  </li>
+</ol>
+
+<h3>AIがやること／自分がやること</h3>
+
+<div class="scroll">
+<table>
+  <tr><th>AIがやること</th><th>自分がやること</th></tr>
+  <tr><td>ZIPの展開と配置</td><td>Threadsのトークンを取る</td></tr>
+  <tr><td>テストを流して動作確認</td><td>GitHubに、そのトークンを登録する</td></tr>
+  <tr><td>どの画面で何を押すか1つずつ案内</td><td>予約画面を公開する設定</td></tr>
+  <tr><td>つまずいたときの原因の切り分け</td><td>10分おきの自動起動を登録する</td></tr>
+</table>
+</div>
+
+<p>ブラウザでの操作はAIが代われないので、そこは自分の手で進めます。指示書には「1手順ずつ案内して、私の『できました』を待つこと」と書いてあるので、5個まとめて指示されて混乱する、ということは起きません。</p>
+
+<h3>山場はトークン取得</h3>
+
+<p>正直に言うと、ここが一番だるいです。Meta（Threadsの運営元）の開発者向けサイトでアプリを作り、権限を追加し、短期トークンを発行して、それを60日有効の長期トークンに交換する、という手順を踏みます。</p>
+
+<p>とはいえ<strong>AIが1ステップずつ案内してくれます</strong>し、一度取ってしまえば、あとは自動で期限が延び続けます（そのための仕組みも入っています）。</p>
+
+<h3>できあがるもの</h3>
+
+<p>スマホからも使える予約画面が手に入ります。</p>
+
+<ul class="plain">
+  <li>予約投稿の作成・編集・複製・削除</li>
+  <li>連投（1件目への返信としてつながる）</li>
+  <li>画像の添付</li>
+  <li>投稿済みの履歴（Threadsへのリンク付き）</li>
+  <li><strong>書きかけの自動保存</strong>（画面を閉じても再読み込みしても消えない）</li>
+  <li>AIによる校正、ネタから複数本への分割（※APIキーを入れたときだけ表示。第1段階では不要）</li>
+</ul>
+
+<p>書いて、日時を選んで、「キューに入れる」を押す。それだけです。</p>
+
+<h2>第2段階：翌日の3本をAIに書かせる</h2>
+
+<p>ここからが本題です。第1段階が動いていることが前提になります。毎晩きまった時刻に、こういう処理が走ります。</p>
+
+<pre><code>運用ボード（Googleドキュメント）を読む
+        ＋
+直近の投稿を読む（同じ話の繰り返しを避けるため）
+        ↓
+Claudeが翌日の3本を書く（6:00 / 12:00 / 20:00）
+        ↓
+投稿キューに書き足してコミット
+        ↓
+翌日、時刻が来たものから第1段階の仕組みが投稿する</code></pre>
+
+<p>朝起きたら、その日の3本が予約済みになっています。目を通して、直したいものだけ予約画面で書き換えます。<strong>公開されるのは時刻が来てからなので、朝までに見れば間に合います。</strong></p>
+
+<h3>「運用ボード」がすべて</h3>
+
+<p>第2段階でいちばん大事なのは、コードでも設定でもなく、<strong>Googleドキュメント1枚</strong>です。Claudeに渡す材料はこれだけなので、ここに書いてあることがそのまま投稿の質になります。私は次のようなことを書いています。</p>
+
+<ul class="plain">
+  <li>誰に向けて書いているか（読者像）</li>
+  <li>自分の仕事、立場、書ける話題</li>
+  <li>使う言葉づかい（です・ます、絵文字は控えめ、など）</li>
+  <li>避けたい表現、書きたくないこと</li>
+  <li>時間帯ごとの役割（朝はノウハウ、昼は制作の裏側、夜は自己開示）</li>
+</ul>
+
+<p><strong>出てくる文章が気に入らないときに直すのは、コードではなくこのドキュメントです。</strong> ここを1行足すだけで翌日から変わります。</p>
+
+<div class="note">
+  <p>共有設定を「リンクを知っている全員が閲覧可」にしてください。認証なしの公開URLから読む作りなので、ここが閉じていると材料なしで書き始めてしまいます。</p>
+</div>
+
+<h3>手順はやはり3つ</h3>
+
+<ol class="steps">
+  <li>
+    <h4>運用ボードを作る</h4>
+    <p>Googleドキュメントを1つ作り、上に書いたようなことを書きます。共有設定を忘れずに。</p>
+  </li>
+  <li>
+    <h4>ZIPをアップロードする</h4>
+    <p>第1段階と同じリポジトリに、第2段階のZIPを<strong>展開せず</strong>1ファイルだけ上げます。</p>
+  </li>
+  <li>
+    <h4>AIに指示書を貼る</h4>
+    <p>第2段階の <code>PROMPT.md</code> を貼り付けます。30分ほどで終わります。増えるファイルは2つだけで、第1段階のものは何も書き換えません。</p>
+  </li>
+</ol>
+
+<h3>賢いところ：埋まっている枠は触らない</h3>
+
+<p>「明日の12:00はこれを出したい」と自分で入れておくと、<strong>その枠は避けて、6:00と20:00の2本だけを作ります。</strong> 3枠とも埋めてあれば何もしません。自分で書きたい日は自分で書いて、それ以外を任せる、という使い方ができます。</p>
+
+<h2>実際に踏んだつまずき</h2>
+
+<p>きれいに一発で動いた、という話にはしません。実際に詰まったところを書いておきます。<strong>配布物の指示書には、これらが対応表として全部入っています</strong>ので、同じところで止まっても自力で抜けられるはずです。</p>
+
+<div class="snag">
+  <h4>ZIPを展開してアップロードしたら、設定ファイルが全部消えた</h4>
+  <p>さっき書いたやつです。ドット始まりのフォルダが抜けました。<strong>ZIPのまま上げてください。</strong></p>
+</div>
+
+<div class="snag">
+  <h4>トークンの権限を1か所間違えて、更新が止まった</h4>
+  <p>GitHubのアクセストークンには細かい権限設定があります。トークン自動更新用のものだけ「Secrets（機密情報）への書き込み」が必要なのですが、ほかと同じ「Contents（ファイル）への書き込み」で作ってしまい、更新のたびにエラーで落ちていました。</p>
+  <p><strong>一覧が長いので、ブラウザの検索機能で目当ての項目を探すのが確実です。</strong></p>
+</div>
+
+<div class="snag">
+  <h4>GitHubの定期実行が、一度も動かなかった</h4>
+  <p>これが一番はまりました。GitHub Actionsには時刻を指定して定期実行する機能があるのですが、<strong>私の環境では一度も発火しませんでした。</strong> 設定に間違いはなく、手動実行は正常。GitHub自身も「遅延やスキップがあり得る」と公式に書いています。</p>
+  <p>そこで、<strong>外部の無料cronサービス（cron-job.org）から起動をかける</strong>方式に変えました。10分おきにGitHubを叩いて「時間が来た投稿はありますか」と聞く形です。こちらは安定して動いています。配布物もこの方式なので、同じところではまることはありません。</p>
+</div>
+
+<div class="snag">
+  <h4>APIキーの種類が合わず、AIが呼べなかった</h4>
+  <p>Anthropicの APIキーには種類があり、個人にひも付いたタイプだと追加の設定が要ります。エラーメッセージにその名前が出るのですぐ分かりますが、<strong>普通のAPIキーを作り直すほうが早い</strong>です。</p>
+</div>
+
+<div class="snag">
+  <h4>「成功」と出たのに、何も検証できていなかった</h4>
+  <p>これは教訓として書いておきます。第2段階のテスト実行が緑（成功）になったので「動いた」と判断しかけたのですが、よく見ると<strong>処理が0秒で終わっていました。</strong> 翌日の3枠がすでに埋まっていたので、何もせず正常終了していただけでした。<strong>AIを一度も呼んでいなかったのです。</strong></p>
+  <p>緑だから動いた、とは限りません。<strong>時間がかかっているか</strong>を見てください。AIが3本書くには、40秒〜1分ほどかかります。</p>
+</div>
+
+<h2>費用のはなし</h2>
+
+<div class="scroll">
+<table>
+  <tr><th>内訳</th><th>費用</th></tr>
+  <tr><td>GitHub（リポジトリ・定期実行・予約画面）</td><td class="num">0円</td></tr>
+  <tr><td>cron-job.org（起動をかける）</td><td class="num">0円</td></tr>
+  <tr><td>Threads API</td><td class="num">0円</td></tr>
+  <tr><td>Anthropic API（第2段階のみ）</td><td class="num">1日 数円〜十数円</td></tr>
+</table>
+</div>
+
+<p>第1段階までなら<strong>完全に0円</strong>です。第2段階を足しても、月に数百円といったところ。</p>
+
+<div class="note">
+  <p><strong>Anthropicの APIキーには利用上限を必ず設定してください。</strong> GitHubのトークンと違い、キー自体に使える範囲の制限がかけられないので、そのまま課金につながります。専用のキーを作って上限を決めておくのが安全です。</p>
+</div>
+
+<h2>なぜ「AIにコードを書かせない」のか</h2>
+
+<p>この配布物のいちばんの工夫はここです。</p>
+
+<p>「Threads自動投稿ツールを作って」とAIに頼めば、たしかに何かは出てきます。でも<strong>毎回ちがうものが出てきます。</strong> 記事のとおりに進めても同じ結果にならず、「私の画面では違うものが出た」となります。</p>
+
+<p>そこで<strong>完成品をZIPで渡し、AIの仕事を「展開する・動作を確かめる・画面操作を案内する」の3つだけに絞りました。</strong> AIが判断する余地をなくしたぶん、誰がやっても同じものが出来上がります。</p>
+
+<p>指示書には、こういうことを書き込んであります。</p>
+
+<ul class="plain">
+  <li><strong>してはいけないこと</strong>（ファイルを書き換える・機能を足す・トークンをファイルに書く）</li>
+  <li><strong>各手順の合格条件</strong>と、「満たすまで次に進まない」という決まり</li>
+  <li><strong>足りないファイルがあっても、自分で書いて補わないこと</strong>（ここを開けておくと、AIが親切心で作ってしまい、再現性が崩れます）</li>
+  <li>つまずきの症状 → 原因の対応表（上に書いた、実際に踏んだものだけ）</li>
+</ul>
+
+<h2>ダウンロード</h2>
+
+<div class="dl">
+  <h3>配布キット一式</h3>
+  <p>まず <code>step1/README.md</code> を読んでから始めてください。</p>
+  <div class="scroll">
+    <table>
+      <tr><th></th><th>ZIP</th><th>読むもの</th><th>AIに貼るもの</th></tr>
+      <tr><td>第1段階</td><td class="num">51KB</td><td><code>step1/README.md</code></td><td><code>step1/PROMPT.md</code></td></tr>
+      <tr><td>第2段階</td><td class="num">7KB</td><td><code>step2/README.md</code></td><td><code>step2/PROMPT.md</code></td></tr>
+    </table>
+  </div>
+  <p class="note" style="margin-top:1rem">このページでは、配布キットの置き場所へのリンクを外しています。</p>
+</div>
+
+<h2>3段階目もあります</h2>
+
+<p>「思いついたネタを、その場でスマホから書き留める」機能（ネタ帳）も作ってあります。書き留めたものが、翌日の投稿を書く材料になります。こちらはまだ配布物にしていないので、需要がありそうなら別記事にします。</p>
+
+<h2>おわりに</h2>
+
+<p>作ってみて意外だったのは、<strong>面倒なのは技術ではなく、自分の運用方針を言葉にすることだった</strong>という点です。</p>
+
+<p>「誰に向けて、どんな言葉で、何を書きたいのか」。運用ボードを書こうとして、そこが自分でもぼんやりしていたことに気づきました。結局いちばん時間をかけたのは、コードでもトークン取得でもなく、そのドキュメントです。</p>
+
+<p>逆に言えば、そこさえ書ければ、あとは全部自動で回ります。</p>
+
+<footer class="end">
+  質問があればコメントで。詰まったところは、たいてい私も詰まっています。
+</footer>
+
+</div>
+
+</body></html>
