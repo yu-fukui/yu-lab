@@ -24,7 +24,9 @@
 | 11 | コエナビの「福井県内でβ版を募集」「回答は90日で削除」「解約後7営業日」などは本当の条件か | 「掲載の例」と書いている | samples/koenavi/index.html |
 | 12 | ミテカラ本体のデモ（online-briefing.vercel.app）に出る「株式会社LRパートナーズ（デモ）」は載せてよい名前か | カードにつないでいない | demos.json の mitekara の url |
 | 13 | 小売店発注管理：「ログインせずにデモを見る」を押してもログイン画面のまま（見本のアカウントがまだ無い） | カードは公開中。紹介ページに入り方を書いている | machiyori 側（別のリポジトリ）。直ったらサムネを発注一覧の画面に（images/machiyori.webp） |
-| 14 | 売上管理・VTuber・事務局チャットボット（架空データ版）の公開 | 「準備中」のカード | demos.json。ファイルは demos/sales・demos/vtuber・demos/chatbot に届く予定 |
+| 14 | VTuber アバターを載せるか | 一覧から外した（ファイルが別のセッションの中にしかなく、取り出せない。ふくふくのキャラクターを使い、カメラも使う） | 載せるなら、fukufuku-avatar.html を demos/vtuber/ に置いてカードを足す |
+| 14b | 売上管理は、Artifact「広告書類デモ」を demos/sales/ に置いて公開した。note の記事にある AI 読み取り・現金出納帳・CSV は入っていない版。本体（ログインが要る版）につなぎ替えるか | 紹介ページに「このデモには入っていません」と書いた | demos.json の sales |
+| 14c | 事務局チャットボットは yu-fukui.github.io/chatbot-demo/（架空の補助金）につないだ。AI の利用料がかかるデモなので、公開のままでよいか（1日の回数に上限あり） | 公開中 | demos.json の chatbot |
 | 15 | エキマエ 店ページ×Google（Artifact）の扱い | 載せていない（実在の5店のデータのため） | 載せるなら架空のデータに作り直して samples/ に |
 | 16 | Threads 自動投稿キットの配布先（GitHub）を載せるか | リンクを外し「このページからはダウンロードできません」 | samples/threads-kit/index.html |
 | 17 | 正式公開（検索に出す）の時期 | 全ページ noindex | 全 HTML の meta robots |

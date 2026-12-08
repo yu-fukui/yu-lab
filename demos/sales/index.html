@@ -1,0 +1,1092 @@
+<!doctype html><html lang="ja"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<div style="position:relative;z-index:9999;background:#fff6e0;color:#5a3d00;font:13px/1.6 -apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;padding:8px 16px;text-align:center;border-bottom:1px solid #e9d9a8">YU Lab のデモ：会社・取引先・金額はすべて架空です。入力した内容は、このブラウザの中だけに保存されます。 <a href="../../demos.html" style="color:#1f6f5c;font-weight:700;margin-left:.5em;display:inline-block;white-space:nowrap">デモ一覧へ戻る</a></div>
+
+<title>売上管理（見積書・請求書）のデモ｜YU Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+/* 業務ツール：上に帯（業種・画面切替）、一覧は表、書類づくりは「話す｜直す｜見る」の3列 */
+:root{
+  --bg:#F3F5F4; --surface:#FFFFFF; --ink:#1C2328; --muted:#5B6770; --line:#D7DDDA;
+  --accent:#1E5A78; --accent-ink:#FFFFFF; --accent-soft:#E2EDF2;
+  --stamp:#B5412C; --ok:#2E7650; --warn:#9A6410; --chip:#ECEFEE;
+  --paper:#FFFFFF; --paper-ink:#1A1A1A; --paper-line:#BFC5C2; --paper-soft:#F1F4F3;
+  --f-head:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-doc:"BIZ UDPGothic","Yu Gothic","Hiragino Sans",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13181B; --surface:#1B2125; --ink:#E5EAEC; --muted:#9AA6AE; --line:#2D363B;
+  --accent:#6EB2D1; --accent-ink:#0E1A20; --accent-soft:#1D3340;
+  --stamp:#E27C64; --ok:#6CC08F; --warn:#E0A84A; --chip:#252C31; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13181B; --surface:#1B2125; --ink:#E5EAEC; --muted:#9AA6AE; --line:#2D363B;
+  --accent:#6EB2D1; --accent-ink:#0E1A20; --accent-soft:#1D3340;
+  --stamp:#E27C64; --ok:#6CC08F; --warn:#E0A84A; --chip:#252C31; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* 帯 */
+.bar{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:10px;max-width:1600px;margin:0 auto}
+.brand{font-family:var(--f-head);font-weight:700;font-size:17px;letter-spacing:.02em;display:flex;align-items:baseline;gap:8px}
+.brand small{font-family:var(--f-body);font-weight:500;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:5px 12px;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:6px 10px;border-radius:5px;cursor:pointer;color:var(--muted)}
+.tabs button[aria-current="page"]{color:var(--ink);background:var(--chip);font-weight:700}
+.tabs button:disabled{opacity:.45;cursor:not-allowed}
+.fake{background:var(--accent-soft);color:var(--ink);font-size:12px;padding-block:5px}
+.fake .wrap-in{max-width:1600px;margin:0 auto}
+
+main{max-width:1600px;margin:0 auto;padding-block:20px 48px}
+h1,h2,h3{font-family:var(--f-head);font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:22px}
+h2{font-size:15px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:3px 8px;font-size:12px}
+
+/* 一覧 */
+.head-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.head-row .actions{display:flex;flex-wrap:wrap;gap:8px}
+.sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:18px}
+.sum{background:var(--surface);padding:12px 16px}
+.sum .k{font-size:12px;color:var(--muted)}
+.sum .v{font-family:var(--f-head);font-size:22px;font-weight:700}
+.sum .v small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.sum.alert .v{color:var(--stamp)}
+@media (max-width:720px){.sums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.filters input{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 10px;min-width:0;width:220px;max-width:100%}
+.chipf{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;cursor:pointer;font-size:12px;color:var(--muted)}
+.chipf[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table.list{border-collapse:collapse;width:100%;min-width:880px}
+.list th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.list td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.list tr:last-child td{border-bottom:0}
+.list tbody tr{cursor:pointer}
+.list tbody tr:hover td{background:var(--accent-soft)}
+.num{text-align:right;white-space:nowrap}
+.code{font-size:12px;color:var(--muted);white-space:nowrap}
+.ind{font-size:11px;border-radius:3px;padding:1px 6px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.pipe{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dots{display:inline-flex;gap:3px}
+.dots i{display:block;width:16px;height:6px;border-radius:2px;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.dots i.done{background:var(--ok)}
+.st{font-size:12px;font-weight:700}
+.st.s4{color:var(--ok)}
+.due{font-size:12px;white-space:nowrap}
+.due.late{color:var(--stamp);font-weight:700}
+.empty{padding:32px;text-align:center;color:var(--muted)}
+
+/* 書類づくり */
+.ed-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.steps{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.steps span{padding:4px 12px;font-size:12px;color:var(--muted);border-right:1px solid var(--line)}
+.steps span:last-child{border-right:0}
+.steps span.cur{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.steps span.done{color:var(--ok);font-weight:700}
+.ed-head .sp{flex:1}
+.ptabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.ptabs button{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:10px 20px;margin-bottom:-2px;border-bottom:2px solid transparent;cursor:pointer;color:var(--muted);font-size:15px;font-family:var(--f-head);font-weight:700;white-space:nowrap}
+.ptabs button .no{background:var(--line);color:var(--muted)}
+.ptabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.ptabs button[aria-selected="true"] .no{background:var(--accent);color:var(--accent-ink)}
+.ptabs .hint{margin-left:auto;align-self:center;font-size:12px;color:var(--muted);padding-left:12px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
+.pv-col{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px)}
+.mode-talk .form,.mode-form .talk,.mode-pv .talk,.mode-pv .form{display:none}
+.cols.mode-pv{grid-template-columns:minmax(0,820px);justify-content:center}
+.mode-pv .pv-col{position:static}
+.mode-talk .talk .pane-b{max-width:760px}
+@media (max-width:1199px){.cols{grid-template-columns:minmax(0,1fr)}.mode-talk .pv-col,.mode-form .pv-col{display:none}}
+@media (max-width:860px){.ptabs .hint{display:none}.ptabs button{padding:10px 12px;font-size:14px}}
+.pane{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0}
+.pane-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.pane-h .tag{font-size:11px;color:var(--muted)}
+.pane-b{padding:14px}
+.talk textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--bg)}
+.ex{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.ex button{text-align:left;border:1px dashed var(--line);background:transparent;border-radius:6px;padding:6px 8px;font-size:12px;color:var(--muted);cursor:pointer}
+.ex button:hover{border-color:var(--accent);color:var(--ink)}
+.log{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto}
+.log .m{font-size:12px;border-radius:6px;padding:7px 9px;background:var(--chip);white-space:pre-wrap}
+.log .m.me{background:var(--accent-soft)}
+.notice{font-size:11px;color:var(--muted);margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.fgrid .full{grid-column:1/-1}
+@media (max-width:560px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+label.f input,label.f select,label.f textarea{border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:var(--surface);color:var(--ink);font-size:14px;min-width:0;width:100%}
+label.f textarea{min-height:76px;resize:vertical}
+.sec{margin-top:18px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.items-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table.items{border-collapse:collapse;width:100%;min-width:540px;table-layout:fixed;font-size:13px}
+.items th{font-size:11px;font-weight:500;color:var(--muted);text-align:left;padding:6px 6px;background:var(--chip)}
+.items td{padding:3px 4px;border-top:1px solid var(--line)}
+.items input,.items select{width:100%;border:1px solid transparent;background:transparent;border-radius:4px;padding:4px 5px;min-width:0}
+.items select{padding:4px 2px}
+.items input:hover,.items select:hover{border-color:var(--line)}
+.items input:focus,.items select:focus{border-color:var(--accent);background:var(--surface)}
+.items .n input{text-align:right}
+.items td.amt{text-align:right;padding-right:8px;white-space:nowrap}
+.items td.amt.neg{color:var(--stamp)}
+.items .x{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:4px}
+.items .x:hover{color:var(--stamp);background:var(--chip)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.presets button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer;color:var(--muted)}
+.presets button:hover{border-color:var(--accent);color:var(--ink)}
+.totline{display:flex;justify-content:flex-end;gap:18px;margin-top:8px;font-size:13px;flex-wrap:wrap}
+.totline b{font-family:var(--f-head);font-size:16px}
+
+/* プレビュー（紙） */
+.pv-col .pane-b{background:var(--chip);border-radius:0 0 8px 8px;overflow:auto}
+.paper{background:var(--paper);color:var(--paper-ink);font-family:var(--f-doc);width:100%;max-width:520px;margin:0 auto;aspect-ratio:210/297;padding:6% 6.5%;box-shadow:0 1px 3px rgba(0,0,0,.18);font-size:9.2px;line-height:1.55;display:flex;flex-direction:column;container-type:inline-size}
+.paper .t{text-align:center;font-size:17px;letter-spacing:.6em;font-weight:700;border-bottom:2px solid var(--paper-ink);padding-bottom:4px;margin-bottom:10px;text-indent:.6em}
+.paper .meta{display:flex;justify-content:flex-end;gap:10px;font-size:8.5px}
+.paper .top{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-top:6px}
+.paper .to{font-size:12px;font-weight:700;border-bottom:1px solid var(--paper-ink);padding-bottom:2px}
+.paper .to span{font-size:9px;font-weight:400;margin-left:6px}
+.paper .lead{margin-top:6px}
+.paper .kv{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin-top:6px}
+.paper .kv dt{color:#555}
+.paper .kv dd{margin:0}
+.paper .grand{margin-top:8px;display:flex;justify-content:space-between;align-items:baseline;border:1.5px solid var(--paper-ink);padding:4px 8px}
+.paper .grand b{font-size:15px}
+.paper .me{font-size:8.5px;position:relative}
+.paper .me .nm{font-size:10.5px;font-weight:700}
+.paper .me .reg{margin-top:3px;display:inline-block;border:1px solid var(--paper-line);padding:0 4px}
+.paper .hanko{position:absolute;right:0;top:0;width:34px;height:34px;border:1.5px solid #B5412C;color:#B5412C;border-radius:50%;display:grid;place-items:center;font-size:8px;font-weight:700;transform:rotate(-8deg);opacity:.85;line-height:1.1;text-align:center}
+.paper table{border-collapse:collapse;width:100%;margin-top:10px}
+.paper th{background:var(--paper-soft);border:1px solid var(--paper-line);font-weight:700;padding:2px 4px;font-size:8.3px}
+.paper td{border:1px solid var(--paper-line);padding:2px 4px;font-size:8.6px}
+.paper td.r{text-align:right;white-space:nowrap}
+.paper tr.blank td{height:13px}
+.paper .tots{display:grid;grid-template-columns:1fr auto;margin-left:auto;width:58%;margin-top:6px;border:1px solid var(--paper-line)}
+.paper .tots div{padding:1px 6px;border-bottom:1px solid var(--paper-line)}
+.paper .tots div:nth-child(odd){background:var(--paper-soft)}
+.paper .tots div:nth-child(even){text-align:right}
+.paper .tots div:nth-last-child(-n+2){border-bottom:0;font-weight:700}
+.paper .note{margin-top:8px;border:1px solid var(--paper-line);padding:4px 6px;white-space:pre-wrap;flex:1;min-height:30px}
+.paper .foot{font-size:7.5px;color:#666;margin-top:6px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;z-index:50;max-width:calc(100% - 32px)}
+.confirm{display:inline-flex;gap:6px;align-items:center;font-size:12px}
+
+@media print{
+  body *{visibility:hidden}
+  #print-area,#print-area *{visibility:visible}
+  #print-area{position:fixed;inset:0;display:block!important}
+  #print-area .paper{max-width:none;width:210mm;height:297mm;aspect-ratio:auto;box-shadow:none;font-size:10.5pt;padding:14mm 15mm}
+  @page{size:A4;margin:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- 追加：グラフ・集計・設定 ---- */
+:root{--s1:#257de0;--s2:#f47230}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--s1:#338ced;--s2:#e76624}}
+:root[data-theme="dark"]{--s1:#338ced;--s2:#e76624}
+.doc-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.doc-tabs button{border:1px solid var(--line);background:var(--surface);padding:5px 12px;border-radius:6px;cursor:pointer;color:var(--muted)}
+.doc-tabs button[aria-current="page"]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.doc-tabs button.add{border-style:dashed}
+.info{font-size:12px;color:var(--muted);background:var(--chip);border-radius:6px;padding:6px 10px;margin-bottom:12px}
+.pay{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.pay table{border-collapse:collapse;width:100%;font-size:13px}
+.pay td,.pay th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.pay th{font-size:11px;font-weight:500;color:var(--muted)}
+.pay .row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}
+.pay .row label.f{flex:1 1 120px}
+.remain{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.remain b{font-family:var(--f-head);font-size:16px}
+.remain .zero{color:var(--ok)}
+.remain .due{color:var(--stamp)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media (max-width:980px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.card h2{margin-bottom:2px}
+.card .sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.chart .grid line{stroke:var(--line)}
+.chart .hit{fill:transparent;cursor:default}
+.chart .bars{pointer-events:none}
+.chart .hit:hover{fill:var(--accent-soft);fill-opacity:.5}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.12);border-radius:6px;padding:6px 9px;font-size:12px;white-space:nowrap;z-index:5}
+.tip b{font-family:var(--f-head)}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.hbars{display:flex;flex-direction:column;gap:8px}
+.hbar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px}
+.hbar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .track{height:14px}
+.hbar .fill{height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.hbar .v{text-align:right;white-space:nowrap}
+.state{font-size:12px;font-weight:700;white-space:nowrap}
+.state.late{color:var(--stamp)}
+.state.soon{color:var(--warn)}
+.state.ok{color:var(--muted);font-weight:500}
+.csvbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.set-grid{grid-template-columns:minmax(0,1fr)}}
+.paper .bank{margin-top:6px;border:1px solid var(--paper-line);padding:3px 6px;font-size:8.3px}
+/* ---- 使い勝手の調整 ---- */
+.navsep{width:1px;height:18px;background:var(--line);align-self:center;margin:0 4px}
+.pane-h h2{display:flex;align-items:center;gap:8px}
+.no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-family:var(--f-body)}
+.talk .log{max-height:min(46vh,420px);margin-top:0}
+.m.hello{background:var(--accent-soft)}
+.talk .ex{margin-top:10px}
+.sendbox{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.sendbox textarea{flex:1;min-height:0}
+.blk{padding-block:14px;border-top:1px solid var(--line)}
+.blk:first-child,.info+.blk{border-top:0;padding-top:0}
+.blk h3{font-size:14px;margin-bottom:10px}
+.blk .sec-h h3{margin-bottom:0}
+label.f em{font-style:normal;font-size:10px;color:var(--stamp);margin-left:6px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:10px;color:var(--muted)}
+.items input.spec{font-size:11px;color:var(--muted);padding-top:0}
+.issuer{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;font-size:13px;background:var(--chip);border-radius:6px;padding:10px 12px}
+.issuer .warn{color:var(--stamp)}
+.designs{display:flex;gap:8px;flex-wrap:wrap}
+.designs button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 12px;cursor:pointer}
+.designs button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);font-weight:700}
+.designs small{font-size:10px;color:var(--muted);font-weight:400}
+.sw{width:16px;height:16px;border-radius:3px;border:1px solid var(--line)}
+.sw-mono{background:#222}.sw-navy{background:#22406b}.sw-green{background:#2c5e48}
+.pv-col .pane-h{padding-block:7px}
+.pv-foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.pv-foot:empty{display:none}
+.empty-doc{max-width:560px;margin:24px auto;text-align:center;padding:32px}
+.empty-doc p{margin:8px 0 18px}
+/* 書類のデザイン（紙の上の色） */
+.paper{--doc:#1A1A1A;--doc-soft:#F1F4F3}
+.paper.d-navy{--doc:#22406B;--doc-soft:#E8EEF6}
+.paper.d-green{--doc:#2C5E48;--doc-soft:#E7F1EC}
+.paper .t{color:var(--doc);border-bottom-color:var(--doc)}
+.paper th{background:var(--doc-soft)}
+.paper.d-navy th,.paper.d-green th{background:var(--doc);color:#fff;border-color:var(--doc)}
+.paper .grand{border-color:var(--doc)}
+.paper .grand b{color:var(--doc)}
+.paper .tots div:nth-child(odd){background:var(--doc-soft)}
+.paper .toaddr{font-size:8px;margin-bottom:2px}
+.paper .spec{font-size:7.5px;color:#666}
+/* ---- 次にすること ---- */
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:12px;margin-bottom:16px;align-items:stretch}
+@media (max-width:1100px){.flow{grid-template-columns:minmax(0,1fr)}}
+.fsteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fs{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 4px;border:0;background:transparent;cursor:pointer;color:var(--muted);min-width:0}
+.fs+.fs{border-left:1px solid var(--line)}
+.fs:disabled{cursor:default}
+.fs:not(:disabled):hover{background:var(--chip)}
+.fs-mark{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);font-weight:700;font-size:13px;background:var(--surface)}
+.fs-t{font-family:var(--f-head);font-weight:700;font-size:14px}
+.fs-s{font-size:11px;white-space:nowrap}
+.fs.done{color:var(--ok)}
+.fs.done .fs-mark{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.fs.cur{background:var(--accent-soft);color:var(--ink)}
+.fs.cur .fs-mark{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.fs.cur::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent)}
+.next{background:var(--surface);border:2px solid var(--accent);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.next.late{border-color:var(--stamp)}
+.next.done{border-color:var(--ok)}
+.next-k{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+.next.late .next-k{color:var(--stamp)}
+.next.done .next-k{color:var(--ok)}
+.next-m{font-size:13px}
+.next-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.btn.big{padding:9px 18px;font-size:15px}
+.pay.flash{background:var(--accent-soft);transition:background .3s}
+@media (max-width:560px){.fs-t{font-size:12px}.fs-s{display:none}}
+.next-k{display:flex;align-items:center;gap:6px;font-size:13px;letter-spacing:.02em}
+.fs-mark.sm{width:20px;height:20px;font-size:11px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.next.late .fs-mark.sm{background:var(--stamp);border-color:var(--stamp)}
+.fs.skip{color:var(--muted)}
+.fs.skip .fs-mark{background:var(--chip);border-color:var(--line);color:var(--muted)}
+/* ---- PC：3つの欄を横に並べる（それぞれ中だけ動く） ---- */
+.hello{padding:8px 4px}
+.hello h3{font-size:17px;margin-bottom:8px}
+.hello p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.hello .warn{color:var(--stamp)}
+.hello .ex button{border-style:solid;border-color:var(--accent);color:var(--accent);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:500}
+.ex.mini{margin:0 0 8px;flex-direction:row;flex-wrap:nowrap;overflow-x:auto}
+.ex.mini button{white-space:nowrap;flex:0 0 auto}
+@media (min-width:1100px){
+  main.is-editor{max-width:none;padding:0;height:calc(100vh - var(--top,110px));display:flex;flex-direction:column}
+  main.is-editor .ed-head{padding:8px 16px;margin:0;border-bottom:1px solid var(--line);background:var(--surface)}
+  main.is-editor .ed-head h1{font-size:18px}
+  main.is-editor .flow{margin:0;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--line);grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:16px}
+  main.is-editor .fs{flex-direction:row;gap:6px;padding:8px 6px}
+  main.is-editor .fs-s{display:none}
+  main.is-editor .fs-mark{width:22px;height:22px;font-size:12px}
+  main.is-editor .next{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 12px}
+  main.is-editor .next-m{flex:1 1 260px;font-size:12px}
+  main.is-editor .btn.big{padding:7px 16px;font-size:14px}
+  main.is-editor .ptabs{display:none}
+  main.is-editor .cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,320px) minmax(0,600px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;justify-content:stretch;align-items:stretch}
+  main.is-editor .cols>.pane{display:flex!important;flex-direction:column;min-height:0;border:0;border-radius:0;border-right:1px solid var(--line);position:static}
+  main.is-editor .cols>.pane:last-child{border-right:0}
+  main.is-editor .pane-h{flex:0 0 auto;border-bottom:1px solid var(--line)}
+  main.is-editor .pane-b{flex:1;min-height:0;overflow:auto}
+  main.is-editor .talk .pane-b{display:flex;flex-direction:column;padding:0;max-width:none}
+  main.is-editor .talk .log{flex:1;max-height:none;overflow:auto;padding:14px}
+  main.is-editor .talk .log .hello{margin:auto 0}
+  main.is-editor .talk .log:has(.hello){display:flex;flex-direction:column;justify-content:center}
+  main.is-editor .talk-foot{border-top:1px solid var(--line);padding:10px 14px}
+  main.is-editor .form .pane-b{background:var(--bg);padding:12px}
+  main.is-editor .form .blk{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+  main.is-editor .form .blk h3{border-left:3px solid var(--accent);padding-left:8px;line-height:1.2}
+  main.is-editor .form .info{margin-bottom:12px}
+  main.is-editor .pv-col .pane-b{background:var(--chip);padding:24px;border-radius:0}
+  main.is-editor .pv-col .paper{max-width:520px}
+}
+/* ---- 進み具合をコンパクトに（1行） ---- */
+#app .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 12px;padding:6px 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+#app.is-editor .flow{margin:0;border-radius:0;border-width:0 0 1px;padding:6px 16px}
+#app .fsteps{display:flex;align-items:center;gap:0;background:none;border:0;border-radius:0;overflow:visible;flex:0 0 auto}
+#app .fs{flex-direction:row;gap:5px;padding:4px 9px;border-radius:999px;font-size:13px}
+#app .fs+.fs{border-left:0;margin-left:14px}
+#app .fs+.fs::before{content:"›";position:absolute;left:-12px;color:var(--muted);font-size:14px}
+#app .fs.cur::after{display:none}
+#app .fs.cur{background:var(--accent-soft)}
+#app .fs-mark{width:18px;height:18px;font-size:10px;border-width:1.5px}
+#app .fs-t{font-size:13px}
+#app .fs-s{display:none}
+#app .next{flex:1 1 300px;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;border:0;padding:0;background:none;min-width:0}
+#app .next-k{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--accent-ink);background:var(--accent);border-radius:4px;padding:2px 7px}
+#app .next.late .next-k{background:var(--stamp)}
+#app .next.done .next-k{background:var(--ok)}
+#app .next-m{flex:0 1 auto;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .next-b{flex:0 0 auto;margin:0;gap:6px;flex-wrap:nowrap}
+#app .next-b .btn{padding:5px 12px;font-size:13px}
+@media (max-width:760px){#app .fs-t{display:none}#app .fs.cur .fs-t{display:inline}#app .next{justify-content:flex-start;flex-wrap:wrap}#app .next-m{white-space:normal}#app .next-b{flex-wrap:wrap}}
+.mic{display:inline-grid;place-items:center;flex:0 0 auto;width:40px;height:40px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;cursor:pointer}
+.mic:hover{border-color:var(--accent);color:var(--accent)}
+.mic.sm{display:inline-flex;width:auto;height:auto;gap:4px;padding:3px 10px;font-size:12px}
+.mic.rec{background:var(--stamp);border-color:var(--stamp);color:#fff;animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--stamp) 25%,transparent)}}
+@media (prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.withmic{display:flex;gap:8px}
+.withmic input{flex:1;min-width:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sendbox .mic{align-self:flex-end}
+/* ---- 書類一覧 ---- */
+.doclist{max-width:860px;margin:0 auto}
+.doclist .head-row h1{border-left:4px solid var(--accent);padding-left:10px}
+.cards{display:flex;flex-direction:column;gap:12px}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.dc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dc-top .sp{flex:1}
+.badge{font-size:11px;font-weight:700;border-radius:4px;padding:1px 8px;border:1px solid}
+.b-est{color:var(--accent);border-color:var(--accent)}
+.b-inv{color:var(--ok);border-color:var(--ok)}
+.chip{font-size:11px;border-radius:999px;padding:1px 8px;background:var(--chip);color:var(--muted)}
+.c-ok{color:var(--accent)}.c-done{color:var(--ok)}.c-late{color:var(--stamp);font-weight:700}.c-wait{color:var(--warn)}
+.dc-mid{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.dc-title{font-family:var(--f-head);font-weight:700;font-size:16px}
+.dc-amt{font-family:var(--f-head);font-weight:700;font-size:17px;white-space:nowrap}
+.dc-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dc-btns .btn{border-radius:999px;padding:6px 16px}
+.btn.strong{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btn.danger-t{color:var(--stamp)}
+.btn.danger{background:var(--stamp);border-color:var(--stamp);color:#fff}
+#app .fsteps .fs{min-width:0}
+</style>
+
+<header class="bar">
+  <div class="bar-in wrap">
+    <div class="brand">広告の書類づくり<small>デモ版</small></div>
+
+    <nav class="tabs" aria-label="画面">
+      <button type="button" data-doc="est">見積書</button>
+      <button type="button" data-doc="inv">請求書</button>
+      <span class="navsep" aria-hidden="true"></span>
+      <button type="button" data-view="list">書類一覧</button>
+      <button type="button" data-view="sales">売上・入金</button>
+      <button type="button" data-view="settings">設定</button>
+    </nav>
+  </div>
+</header>
+<div class="fake"><div class="wrap"><div class="wrap-in">表示している会社・取引先・金額・登録番号は、すべてデモ用の架空のものです。入力した内容はこのブラウザの中だけに保存されます。</div></div></div>
+
+<main class="wrap" id="app"></main>
+<div id="print-area" hidden></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+
+<script>
+(function(){
+"use strict";
+const KEY='kokoku-shorui-v1';
+const STEPS=['見積書','請求書','入金'];
+const STEP_LABEL=['見積中','受注','納品済','請求済','入金済'];
+const DOCS={
+  est:{label:'見積書',title:'御見積書',lead:'下記のとおりお見積り申し上げます。',grand:'御見積金額（税込）',prefix:'見'},
+  dlv:{label:'納品書',title:'納品書',lead:'下記のとおり納品いたしました。',grand:'合計金額（税込）',prefix:'納'},
+  inv:{label:'請求書',title:'請求書',lead:'下記のとおりご請求申し上げます。',grand:'ご請求金額（税込）',prefix:'請'}
+};
+const IND={
+  construction:{
+    label:'建設業', titleLabel:'工事名', siteLabel:'工事場所', periodLabel:'工期',
+    units:['㎡','m','式','台','日','人工','箇所','t','本','枚'],
+    presets:[['足場架設','㎡',900],['高圧洗浄','㎡',250],['外壁塗装（シリコン）','㎡',2800],['屋根塗装','㎡',3200],['養生','式',35000],['産業廃棄物処分','t',28000],['解体工事（木造）','㎡',4500],['諸経費','式',45000]],
+    note:{est:'・本見積の有効期限は発行日より30日です。\n・足場・養生費を含みます。\n・追加工事が生じた場合は、別途お見積りいたします。',dlv:'・工事完了をご確認ください。',inv:'・お振込手数料は貴社にてご負担をお願いいたします。'},
+    examples:['山手ハウジングに外壁塗装 250㎡ 単価2,800円、足場架設 300㎡ 単価900円、諸経費 1式 45,000円','北原不動産管理に解体工事 120㎡ 54万円、産業廃棄物処分 6t 単価28,000円','値引き 3万円']
+  },
+  ad:{
+    label:'広告業', titleLabel:'件名', siteLabel:'掲載媒体', periodLabel:'掲載期間・納期',
+    units:['本','枠','式','ヶ月','回','点','日','部','件','枚','秒'],
+    presets:[['企画・ディレクション費','式',50000],['動画制作（30秒）','本',150000],['撮影','日',80000],['Web広告運用','ヶ月',50000],['広告媒体費（立替）','式',100000],['SNS運用代行','ヶ月',120000],['バナー制作','点',15000],['チラシデザイン','点',45000],['チラシ印刷','部',8],['新聞広告枠（5段）','枠',220000],['駅ポスター掲出','枠',90000]],
+    note:{est:'・素材のご支給は、着手の5営業日前までにお願いいたします。\n・修正は2回まで本見積に含みます。\n・掲載枠は、お申し込み順に確保いたします。',dlv:'・納品物をご確認ください。',inv:'・お振込手数料は貴社にてご負担をお願いいたします。'},
+    examples:['さくら食品に動画制作 1本 15万円、撮影 1日 8万円','青葉デンタルにWeb広告運用 3ヶ月 月5万円、バナー制作 4点 単価15,000円','ひばり不動産にSNS運用代行 1ヶ月 12万円、ディレクション費 1式 3万円','値引き 2万円']
+  }
+};
+function defaultCompany(){return{
+  construction:{name:'（架空）みなと建装株式会社',zip:'〒000-0000',addr:'架空県みなと市港町1-2-3',tel:'TEL 000-000-0000',reg:'T0000000000001',person:'担当：工藤',hanko:'みなと建装',bank:'架空銀行 みなと支店 普通 0000000 ミナトケンソウ（カ'},
+  ad:{name:'（架空）株式会社スタジオ灯',zip:'〒000-0000',addr:'架空県あかり市中央4-5-6',tel:'TEL 000-000-0000',reg:'T0000000000002',person:'担当：宮下',hanko:'スタジオ灯',bank:'架空銀行 あかり支店 普通 0000000 カ）スタジオアカリ'}
+}}
+
+/* ---------- デモデータ ---------- */
+function seed(){const s=seed0();const info={
+  '山手ハウジング株式会社':['〒000-0011','架空県みなと市港町2-8-1'],'北原不動産管理株式会社':['〒000-0012','架空県みなと市北原1-3'],
+  '有限会社 東雲リフォーム':['〒000-0013','架空県みなと市東雲4-6-2'],'みどり台マンション管理組合':['〒000-0014','架空県みなと市みどり台1-1 管理事務所'],
+  'さくら食品株式会社':['〒000-0021','架空県あかり市桜町3-2'],'医療法人 青葉デンタル':['〒000-0022','架空県あかり市青葉1-9 2F'],
+  '株式会社 ひばり不動産':['〒000-0023','架空県あかり市駅前2-1'],'こもれび珈琲':['〒000-0024','架空県あかり市森の台5-5']};
+  for(const c of s.clients){const x=info[c.name];c.honor='御中';c.zip=x[0];c.addr=x[1]}
+  return migrate(s)}
+function seed0(){
+  const mk=(items)=>items.map(a=>({name:a[0],qty:a[1],unit:a[2],price:a[3],tax:a[4]||10}));
+  const P=(id,industry,client,title,site,period,estDate,items,o={})=>{
+    const n=id.slice(1);
+    const p={id,industry,client,title,site,period,ordered:!!(o.ordered||o.dlv||o.inv),
+      est:{no:'見'+n,date:estDate,valid:addDays(estDate,30),items:mk(items),note:IND[industry].note.est},dlv:null,inv:null,pays:[]};
+    if(o.dlv)p.dlv={no:'納'+n,date:o.dlv,items:mk(items),note:IND[industry].note.dlv};
+    if(o.inv||o.dlv||o.ordered||o.saved)p.est.saved=estDate;
+    if(o.inv)p.inv={no:'請'+n,date:o.inv,due:o.due||monthEnd(o.inv,1),items:mk(items),note:IND[industry].note.inv,saved:o.inv};
+    if(o.paid==='full')p.pays=[{date:o.paidDate,amount:calc(p.inv.items).total,memo:'振込'}];
+    else if(o.paid)p.pays=[{date:o.paidDate,amount:o.paid,memo:'振込（一部）'}];
+    return p};
+  return {
+    v:3,design:'mono',industry:'ad',view:'list',current:null,doc:'est',company:defaultCompany(),dueRule:'nextMonthEnd',
+    clients:[
+      
+      
+      {name:'さくら食品株式会社',ind:'ad'},{name:'医療法人 青葉デンタル',ind:'ad'},
+      {name:'株式会社 ひばり不動産',ind:'ad'},{name:'こもれび珈琲',ind:'ad'}],
+    projects:[
+      P('P2026-011','ad','こもれび珈琲','ロゴ・看板デザイン','店舗看板・名刺','2026年6月20日納品','2026-05-15',[['ロゴデザイン',1,'式',120000],['看板デザイン',1,'点',60000],['名刺デザイン',1,'点',20000]],{dlv:'2026-06-20',inv:'2026-06-20',paid:'full',paidDate:'2026-07-20'}),
+      P('P2026-013','ad','さくら食品株式会社','夏季キャンペーン広告','新聞（地方紙）','2026年7月掲載','2026-06-01',[['新聞広告枠（5段）',2,'枠',220000],['原稿制作',1,'式',80000]],{dlv:'2026-07-25',inv:'2026-07-31',paid:'full',paidDate:'2026-08-31'}),
+      P('P2026-016','ad','株式会社 ひばり不動産','物件紹介動画（3本）','Web・SNS','2026年8月20日納品','2026-07-05',[['動画制作（60秒）',3,'本',120000],['撮影',2,'日',80000]],{dlv:'2026-08-20',inv:'2026-08-20',paid:'full',paidDate:'2026-09-20'}),
+      P('P2026-018','ad','医療法人 青葉デンタル','ホームページ更新','自院サイト','2026年9月30日公開','2026-08-10',[['ページ制作',6,'点',35000],['写真撮影',1,'日',80000]],{dlv:'2026-09-30',inv:'2026-09-30',paid:'full',paidDate:'2026-10-31'}),
+      P('P2026-020','ad','さくら食品株式会社','秋の店頭POP','店頭','2026年10月納品','2026-09-05',[['POP制作',5,'点',30000],['POP印刷',2000,'枚',60]],{dlv:'2026-10-15',inv:'2026-10-20',due:'2026-11-30',paid:150000,paidDate:'2026-11-20'}),
+      P('P2026-024','ad','こもれび珈琲','開店チラシ・試食会','新聞折込・店頭','2026年10月配布','2026-09-10',[['チラシデザイン',1,'点',45000],['チラシ印刷',8000,'部',8],['新聞折込',8000,'部',4],['試食会用 焼菓子',1,'式',5400,8]],{dlv:'2026-10-10',inv:'2026-10-15',paid:'full',paidDate:'2026-11-16'}),
+      P('P2026-026','ad','株式会社 ひばり不動産','駅ポスター掲出（11月）','架空線 みなと駅・あかり駅','2026年11月1日〜11月30日','2026-10-02',[['駅ポスター掲出',2,'枠',90000],['ポスター制作',1,'点',60000],['印刷（B1）',4,'枚',3500]],{dlv:'2026-11-01',inv:'2026-11-05',due:'2026-12-10'}),
+      P('P2026-027','ad','医療法人 青葉デンタル','院内サイネージ動画','待合室モニター','2026年11月25日納品','2026-10-12',[['動画制作（30秒）',2,'本',90000],['ナレーション収録',1,'式',30000]],{dlv:'2026-11-25'}),
+      P('P2026-021','ad','株式会社 ひばり不動産','SNS運用代行（10月分）','Instagram・X','2026年10月','2026-09-25',[['SNS運用代行',1,'ヶ月',120000],['投稿用写真撮影',1,'日',60000]],{inv:'2026-10-31',paid:'full',paidDate:'2026-11-25'}),
+      P('P2026-031','ad','さくら食品株式会社','年末セール Web広告','検索広告・SNS広告','2026年12月1日〜12月31日','2026-11-10',[['企画・ディレクション費',1,'式',50000],['Web広告運用',1,'ヶ月',80000],['広告媒体費（立替）',1,'式',300000],['バナー制作',6,'点',15000]],{saved:true}),
+      P('P2026-029','ad','医療法人 青葉デンタル','Web広告運用（12月〜2月）','検索広告・地図広告','2026年12月1日〜2027年2月28日','2026-11-24',[['Web広告運用',3,'ヶ月',50000],['バナー制作',4,'点',15000],['初期設定',1,'式',30000]]),
+      P('P2026-030','ad','さくら食品株式会社','新商品 告知動画','Web・SNS','2027年1月15日納品','2026-11-18',[['企画・進行管理',1,'式',40000],['撮影',1,'日',80000],['動画制作（30秒）',1,'本',150000],['縦型版への編集',2,'本',30000]],{ordered:true})
+    ]
+  };
+}
+
+/* ---------- 保存 ---------- */
+let S;
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&(d.v===2||d.v===3)){S=migrate(d);return}}}catch(e){}S=seed()}
+function migrate(d){d.v=3;d.design=d.design||'mono';for(const p of d.projects){p.honor=p.honor||'御中';
+  const k=d.clients.find(c=>c.name===p.client)||{};if(p.zip==null)p.zip=k.zip||'';if(p.addr==null)p.addr=k.addr||''}return d}
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},200)}
+
+/* ---------- 小道具 ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>(n<0?'-':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP');
+const num=n=>Math.round(n).toLocaleString('ja-JP');
+const man=n=>{const v=n/10000;return (Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10).toLocaleString('ja-JP')+'万'};
+function iso(t){const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function addDays(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return iso(t)}
+function monthEnd(d,add){const t=new Date(d+'T00:00:00');return iso(new Date(t.getFullYear(),t.getMonth()+1+add,0))}
+function jdate(d){if(!d)return'';const [y,m,dd]=d.split('-').map(Number);return `${y}年${m}月${dd}日`}
+function today(){return iso(new Date())}
+function daysBetween(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)}
+function calc(items){let s10=0,s8=0;for(const it of items){const a=(+it.qty||0)*(+it.price||0);if(+it.tax===8)s8+=a;else s10+=a}
+  const t10=Math.floor(s10*0.1),t8=Math.floor(s8*0.08);return {s10,s8,t10,t8,sub:s10+s8,tax:t10+t8,total:s10+s8+t10+t8}}
+function toast(msg){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function proj(){return S.projects.find(p=>p.id===S.current)}
+function paid(p){return p.pays.reduce((a,x)=>a+(+x.amount||0),0)}
+function invTotal(p){return p.inv?calc(p.inv.items).total:0}
+function remain(p){return p.inv?invTotal(p)-paid(p):0}
+function status(p){if(p.inv&&p.inv.saved)return remain(p)<=0?4:3;if(p.inv)return 2;return p.est.saved?1:0}
+function amount(p){return calc((p.inv||p.dlv||p.est).items).total}
+function inInd(p){return S.industry==='all'||p.industry===S.industry}
+function download(name,text,type){
+  if(framed){toast('この画面ではファイルを保存できません。HTMLファイル版で操作してください');return false}
+  const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);return true}
+
+/* ---------- 帯 ---------- */
+function syncBar(){
+  document.querySelectorAll('[data-ind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ind===S.industry)));
+  document.querySelectorAll('[data-view]').forEach(b=>{if(b.dataset.view===S.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.querySelectorAll('.tabs [data-doc]').forEach(b=>{if(S.view==='editor'&&b.dataset.doc===S.doc)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+}
+document.querySelectorAll('.tabs [data-doc]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.doc,p=proj();
+  if(S.view==='editor'&&p&&!(k==='est'&&p.est.hidden)){if(S.doc===k)return;S.doc=k;chat=[];save();render();return}
+  newProject(k)}));
+document.querySelectorAll('[data-ind]').forEach(b=>b.addEventListener('click',()=>{S.industry=b.dataset.ind;
+  if(S.view==='editor'&&proj()&&S.industry!=='all'&&proj().industry!==S.industry)S.view='list';
+  save();render()}));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+  S.view=b.dataset.view;save();render()}));
+function openDoc(id,doc){S.current=id;S.view='editor';S.pane='form';const p=proj();S.doc=(doc&&p[doc])?doc:(p.inv?'inv':'est');chat=[];save();render()}
+
+/* ---------- 一覧 ---------- */
+let filterKind='all',query='',delKey=null;
+function docRows(){
+  const out=[];
+  for(const p of S.projects){
+    if(!p.est.hidden)out.push({k:'est',p,d:p.est});
+    if(p.inv)out.push({k:'inv',p,d:p.inv});
+  }
+  const key=r=>r.d.upd||new Date(r.d.date+'T09:00:00').getTime();
+  return out.sort((a,b)=>key(b)-key(a));
+}
+function fmtTs(r){const t=r.d.upd?new Date(r.d.upd):null;if(!t)return jdate(r.d.date);
+  return `${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`}
+function chipOf(r){const t=today();
+  if(r.k==='est'){if(!r.d.saved)return['draft','下書き'];return r.p.inv?['done','請求書作成済']:['ok','保存済']}
+  if(!r.d.saved)return['draft','下書き'];const rm=remain(r.p);
+  if(rm<=0)return['done','入金済'];if(r.d.due<t)return['late',`期限超過・残 ${yen(rm)}`];return['wait',`未入金・残 ${yen(rm)}`]}
+function renderList(){
+  const all=docRows();const t=today();
+  let rows=all.filter(r=>filterKind==='all'||(filterKind==='unpaid'?(r.k==='inv'&&r.d.saved&&remain(r.p)>0):r.k===filterKind));
+  if(query){const q=query.toLowerCase();rows=rows.filter(r=>(r.p.client+r.p.title+r.d.no).toLowerCase().includes(q))}
+  const nEst=all.filter(r=>r.k==='est').length,nInv=all.filter(r=>r.k==='inv').length;
+  const unpaid=S.projects.filter(p=>p.inv&&p.inv.saved&&remain(p)>0),unpaidSum=unpaid.reduce((a,p)=>a+remain(p),0);
+  $('#app').innerHTML=`
+  <div class="doclist">
+  <div class="head-row">
+    <div><h1>書類一覧</h1><div class="muted">見積書 ${nEst}件・請求書 ${nInv}件・未入金 ${yen(unpaidSum)}（${unpaid.length}件）</div></div>
+    <div class="actions"><button class="btn primary" type="button" data-new="est">＋ 見積書を作る</button><button class="btn" type="button" data-new="inv">＋ 請求書だけ作る</button></div>
+  </div>
+  <div class="filters">
+    <input id="q" type="search" placeholder="宛先・件名・書類番号で探す" value="${esc(query)}" aria-label="検索">
+    ${[['all','すべて'],['est','見積書'],['inv','請求書'],['unpaid','未入金']].map(([v,l])=>`<button class="chipf" type="button" data-fk="${v}" aria-pressed="${filterKind===v}">${l}</button>`).join('')}
+  </div>
+  <div class="cards">${rows.length?rows.map(r=>{const [cc,cl]=chipOf(r);const key=r.k+':'+r.p.id;const tot=calc(r.d.items).total;
+    let btns=`<button class="btn" type="button" data-open="${key}">開く</button><button class="btn" type="button" data-dup="${key}">複製</button>`;
+    if(r.k==='est')btns+=r.p.inv?`<button class="btn" type="button" data-open="inv:${r.p.id}">請求書を開く</button>`:`<button class="btn strong" type="button" data-mkinv="${r.p.id}">請求書を作成</button>`;
+    if(r.k==='inv'&&r.d.saved&&remain(r.p)>0)btns+=`<button class="btn strong" type="button" data-pay="${r.p.id}">入金を記録</button>`;
+    btns+=delKey===key?`<span class="confirm">削除しますか？<button class="btn danger" type="button" data-delok="${key}">削除する</button><button class="btn ghost" type="button" data-delno>やめる</button></span>`:`<button class="btn danger-t" type="button" data-del="${key}">削除</button>`;
+    return `<article class="dcard">
+      <div class="dc-top"><span class="badge b-${r.k}">${DOCS[r.k].label}</span><span class="code">${esc(r.d.no)}</span><span class="chip c-${cc}">${cl}</span><span class="sp"></span><span class="code">${fmtTs(r)}</span></div>
+      <div class="dc-mid"><div><div class="dc-title">${esc(r.p.title||'（件名未入力）')}</div><div class="muted" style="font-size:13px">宛先：${esc(r.p.client||'未入力')} ${r.p.client?esc(r.p.honor||'御中'):''}</div></div><div class="dc-amt">${yen(tot)}</div></div>
+      <div class="dc-btns">${btns}</div></article>`}).join(''):`<div class="card empty">${all.length?'条件に合う書類はありません':'まだ書類はありません。「＋ 見積書を作る」から始めてください。'}</div>`}</div>
+  </div>`;
+  $('#q').addEventListener('input',e=>{query=e.target.value;const pos=e.target.selectionStart;renderList();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)});
+  document.querySelectorAll('[data-fk]').forEach(b=>b.addEventListener('click',()=>{filterKind=b.dataset.fk;renderList()}));
+  document.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',()=>newProject(b.dataset.new)));
+  const split=v=>{const [k,id]=v.split(':');return[k,S.projects.find(p=>p.id===id)]};
+  document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const [k,p]=split(b.dataset.open);openDoc(p.id,k)}));
+  document.querySelectorAll('[data-mkinv]').forEach(b=>b.addEventListener('click',()=>{const p=S.projects.find(x=>x.id===b.dataset.mkinv);S.current=p.id;S.view='editor';makeDoc(p,'inv')}));
+  document.querySelectorAll('[data-pay]').forEach(b=>b.addEventListener('click',()=>{openDoc(b.dataset.pay,'inv');setTimeout(scrollPay,50)}));
+  document.querySelectorAll('[data-dup]').forEach(b=>b.addEventListener('click',()=>{const [k,p]=split(b.dataset.dup);dupDoc(p,k)}));
+  document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{delKey=b.dataset.del;renderList()}));
+  document.querySelectorAll('[data-delno]').forEach(b=>b.addEventListener('click',()=>{delKey=null;renderList()}));
+  document.querySelectorAll('[data-delok]').forEach(b=>b.addEventListener('click',()=>{const [k,p]=split(b.dataset.delok);delKey=null;delDoc(p,k)}));
+}
+function nextId(){const n=S.projects.reduce((m,p)=>Math.max(m,+p.id.split('-')[1]),0)+1;return 'P'+today().slice(0,4)+'-'+String(n).padStart(3,'0')}
+function newProject(kind){
+  kind=kind==='inv'?'inv':'est';const ind='ad';const id=nextId();const d=today();const n=id.slice(1);
+  const p={id,industry:ind,client:'',honor:'御中',zip:'',addr:'',title:'',site:'',period:'',ordered:false,
+    est:{no:'見'+n,date:d,valid:addDays(d,30),items:[],note:IND[ind].note.est,upd:Date.now()},dlv:null,inv:null,pays:[]};
+  if(kind==='inv'){p.est.hidden=true;p.inv={no:'請'+n,date:d,due:S.dueRule==='days30'?addDays(d,30):monthEnd(d,1),items:[],note:IND[ind].note.inv,upd:Date.now()}}
+  S.projects.push(p);S.current=id;S.view='editor';S.doc=kind;S.pane='talk';chat=[];save();render();
+}
+function dupDoc(p,k){
+  const c=JSON.parse(JSON.stringify(p));const id=nextId(),n=id.slice(1),d=today();
+  c.id=id;c.pays=[];c.dlv=null;c.ordered=false;
+  c.est.no='見'+n;c.est.date=d;c.est.valid=addDays(d,30);c.est.saved=null;c.est.upd=Date.now();
+  if(k==='est'){c.inv=null}
+  else{c.est.hidden=true;c.inv.no='請'+n;c.inv.date=d;c.inv.due=S.dueRule==='days30'?addDays(d,30):monthEnd(d,1);c.inv.saved=null;c.inv.upd=Date.now()}
+  S.projects.push(c);S.current=id;S.view='editor';S.doc=k;S.pane='form';chat=[];save();render();toast(`${DOCS[k].label}を複製しました（${c[k].no}）`);
+}
+function delDoc(p,k){
+  if(k==='inv'){p.inv=null;p.pays=[];if(p.est.hidden)S.projects=S.projects.filter(x=>x!==p)}
+  else{if(p.inv)p.est.hidden=true;else S.projects=S.projects.filter(x=>x!==p)}
+  if(S.current===p.id&&!S.projects.includes(p))S.current=null;
+  save();renderList();toast(`${DOCS[k].label}を削除しました`);
+}
+
+/* ---------- 読み取り（AIにつなぐ前の仮） ---------- */
+function z2h(s){return s.replace(/[０-９．，]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' ')}
+const UNIT_RE='㎡|m2|平米|ヶ月|か月|カ月|ケ月|人工|箇所|ヶ所|か所|式|本|枠|月|回|点|日|台|件|部|枚|秒|t|m';
+function normUnit(u){return ({m2:'㎡','平米':'㎡','月':'ヶ月','か月':'ヶ月','カ月':'ヶ月','ケ月':'ヶ月','ヶ所':'箇所','か所':'箇所'})[u]||u}
+function money(s,m,k){let v=parseFloat(s.replace(/,/g,''));if(m)v*=10000;if(k)v*=1000;return Math.round(v)}
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function parseText(raw){
+  let text=z2h(raw).trim();const out={client:null,items:[],notes:[],clear:false,title:null};
+  if(/^(全部|すべて)(消|削除)|^やり直/.test(text)){out.clear=true;return out}
+  const del=text.match(/(\d+)\s*行目.*(消|削除)/);if(del){out.del=+del[1];return out}
+  const tm=text.match(/(?:件名|工事名)\s*[はを:：]?\s*「?([^」、]+)」?/);if(tm){out.title=tm[1].trim();text=text.replace(tm[0],'')}
+  const known=S.clients.map(c=>c.name).sort((a,b)=>b.length-a.length);
+  for(const k of known){const short=k.replace(/株式会社|有限会社|医療法人|\s/g,'');if(text.includes(k)||text.includes(short)){out.client=k;break}}
+  const cm=text.match(/^(.{2,24}?)(?:様|さん|御中)?(?:に|へ|向けに?)\s*/);
+  if(cm&&!/\d/.test(cm[1])){if(!out.client)out.client=cm[1].trim();text=text.slice(cm[0].length)}
+  else if(out.client){const short=out.client.replace(/株式会社|有限会社|医療法人|\s/g,'');text=text.replace(new RegExp('^.*?'+reEsc(short)+'(様|さん|御中)?(に|へ)?'),'')}
+  for(let seg of text.split(/[、\n]|。/)){
+    seg=seg.trim();if(!seg)continue;
+    let tax=10;if(/8\s*%|軽減/.test(seg)){tax=8;seg=seg.replace(/8\s*%|軽減税率?/g,'')}
+    seg=seg.replace(/10\s*%/g,'');
+    let price=null,isUnit=false,m;
+    if((m=seg.match(/(?:単価|@|各|1(?:本|点|枠|月|日|台)あたり)\s*([\d,.]+)\s*(万)?\s*(千)?\s*円?/))){price=money(m[1],m[2],m[3]);isUnit=true;seg=seg.replace(m[0],' ')}
+    else if((m=seg.match(/月(?:額)?\s*([\d,.]+)\s*(万)?\s*(千)?\s*円/))){price=money(m[1],m[2],m[3]);isUnit=true;seg=seg.replace(m[0],' ')}
+    else if((m=seg.match(/(合計|総額|計|全部で|で)?\s*([\d,.]+)\s*(万)?\s*(千)?\s*円/))){price=money(m[2],m[3],m[4]);seg=seg.replace(m[0],' ')}
+    let qty=1,unit='式';
+    const qm=seg.match(new RegExp('([\\d.,]+)\\s*('+UNIT_RE+')'));
+    if(qm){qty=parseFloat(qm[1].replace(/,/g,''));unit=normUnit(qm[2]);seg=seg.replace(qm[0],' ')}
+    const neg=/値引|割引|値下/.test(seg);
+    let name=seg.replace(/[をのでとはも]\s*$/,'').replace(/\s+/g,' ').trim().replace(/^[をのでとはも]\s*/,'');
+    if(neg){name='お値引き';unit='式';qty=1}
+    if(!name&&price==null)continue;
+    if(!name)name='（品名未入力）';
+    if(price==null){price=0;out.notes.push(`「${name}」の金額が読み取れませんでした。手入力欄で入れてください。`)}
+    else if(!isUnit&&qty!==1){const u=Math.round(price/qty);out.notes.push(`「${name}」は ${num(qty)}${unit} で ${yen(price)} とみなし、単価 ${yen(u)} にしました。`);price=u}
+    if(neg)price=-Math.abs(price);
+    out.items.push({name,qty,unit,price,tax});
+  }
+  return out;
+}
+let chat=[];
+function runTalk(text){
+  const p=proj();if(!p||!text.trim())return;const d=p[S.doc];
+  chat.push({me:true,t:text});
+  const r=parseText(text);const said=[];
+  if(r.clear){d.items=[];said.push('明細をすべて消しました。')}
+  else if(r.del){const it=d.items[r.del-1];if(it){d.items.splice(r.del-1,1);said.push(`${r.del}行目「${it.name}」を消しました。`)}else said.push(`${r.del}行目はありません。`)}
+  else{
+    if(r.client){if(!S.clients.some(c=>c.name===r.client)){S.clients.push({name:r.client,ind:p.industry});said.push(`取引先「${r.client}」を取引先帳に加えました。`)}
+      if(p.client!==r.client){p.client=r.client;const k=S.clients.find(x=>x.name===r.client);if(k){p.zip=k.zip||'';p.addr=k.addr||'';p.honor=k.honor||'御中'}said.push(`宛先：${r.client}${k&&k.addr?'（取引先帳の住所を入れました）':''}`)}}
+    if(r.title){p.title=r.title;said.push(`${IND[p.industry].titleLabel}：${r.title}`)}
+    if(r.items.length){d.items.push(...r.items);
+      said.push('明細に加えました：\n'+r.items.map(i=>`・${i.name}　${num(i.qty)}${i.unit} × ${yen(i.price)}${i.tax===8?'（8%）':''} ＝ ${yen(i.qty*i.price)}`).join('\n'))}
+    if(!p.title&&r.items.length){p.title=r.items[0].name+(r.items.length>1?' ほか':'');said.push(`${IND[p.industry].titleLabel}は仮に「${p.title}」にしました。`)}
+    said.push(...r.notes);
+    if(!said.length)said.push('明細が読み取れませんでした。「品名 数量単位 単価○円」の形で書いてみてください。');
+  }
+  said.push(`合計（税込）${yen(calc(d.items).total)}\n→「2 手で直す」で細かく直せます。「3 できあがり」で書類の形を確かめられます。`);
+  chat.push({me:false,t:said.join('\n')});
+  save();renderEditor();
+}
+
+/* ---------- 書類づくり ---------- */
+function makeDoc(p,kind){
+  const src=p.est;const d=today();const n=p.id.slice(1);
+  const base={no:DOCS[kind].prefix+n,date:d,items:src.items.map(x=>({...x})),note:IND[p.industry].note[kind],upd:Date.now()};
+  if(kind==='inv'){base.due=S.dueRule==='days30'?addDays(d,30):monthEnd(d,1);base.items=src.items.map(x=>({...x}))}
+  p[kind]=base;p.ordered=true;S.doc=kind;S.pane='form';chat=[];save();render();
+  toast(`見積書から${DOCS[kind].label}を作りました。日付と明細を確かめてください`);
+}
+function renderEditor(){
+  const p=proj();if(!p){S.view='list';return render()}
+  syncBar();if(!['talk','form','pv'].includes(S.pane))S.pane='talk';
+  const I=IND[p.industry],D=DOCS[S.doc],d=p[S.doc],st=status(p);
+  const head=`
+  <div class="ed-head">
+    <button class="btn ghost sm" id="back" type="button">← 書類一覧</button>
+    <h1>${D.label}</h1>
+    <span class="code">${d?esc(d.no):''}</span>
+    <span class="muted" style="font-size:13px">${esc(p.client||'宛先未入力')}${p.title?'／'+esc(p.title):''}</span>
+  </div>${flowHtml(p)}`;
+  if(!d){
+    const src=S.doc==='inv'&&p.dlv?'dlv':'est';
+    $('#app').innerHTML=head+`<div class="card empty-doc"><h2>この案件の${D.label}はまだありません</h2>
+      <p class="muted">${DOCS[src].label}の宛先・明細を写して、${D.label}をすぐ作れます。写したあとも手で直せます。</p>
+      <button class="btn primary" type="button" id="mk">${DOCS[src].label}から${D.label}を作る</button></div>`;
+    $('#back').addEventListener('click',()=>{S.view='list';save();render()});
+    $('#mk').addEventListener('click',()=>makeDoc(p,S.doc));bindFlow(p);return;
+  }
+  const c=calc(d.items),co=S.company[p.industry];
+  const clientOpts=S.clients.filter(x=>x.ind===p.industry).map(x=>`<option value="${esc(x.name)}"></option>`).join('');
+  let dates='';
+  if(S.doc==='est')dates=`<label class="f">発行日<input id="f-date" type="date" value="${d.date}"></label><label class="f">有効期限<input id="f-valid" type="date" value="${d.valid}"></label>`;
+  else if(S.doc==='dlv')dates=`<label class="f">納品日<input id="f-date" type="date" value="${d.date}"></label>`;
+  else dates=`<label class="f">請求日<input id="f-date" type="date" value="${d.date}"></label><label class="f">お支払期限<input id="f-due" type="date" value="${d.due}"></label>`;
+  const copyNote=S.doc!=='est'&&!p.est.hidden?`<div class="info">${S.doc==='inv'&&p.dlv?'納品書':'見積書'}の内容を写して作った${D.label}です。ここで直しても元の書類は変わりません。</div>`:'';
+  const inClients=S.clients.some(x=>x.name===p.client);
+  const ask={est:'どんな見積を作りますか？',dlv:'納品した内容を直すときはここに書いてください',inv:'請求の内容を直すときはここに書いてください'}[S.doc];
+  $('#app').innerHTML=head+`
+  <div class="ptabs" role="tablist" aria-label="作り方">${[['talk','1','話して作る'],['form','2','手で直す'],['pv','3','できあがり']].map(([k,n,l])=>`<button type="button" role="tab" data-pane="${k}" aria-selected="${S.pane===k}"><span class="no">${n}</span>${l}</button>`).join('')}</div>
+  <div class="cols mode-${S.pane}">
+    <section class="pane talk" aria-label="話して作る">
+      <div class="pane-h"><h2><span class="no">1</span>話して作る・直す</h2><span class="tag">仮の読み取り</span></div>
+      <div class="pane-b">
+        <div class="log" id="log">${chat.length?chat.map(m=>`<div class="m ${m.me?'me':''}">${esc(m.t)}</div>`).join(''):`<div class="hello"><h3>${ask}</h3><p>取引先・品目・数量・単価をふつうの文で書くと、明細にします。できた内容は「2 手で直す」でも、文でも直せます。</p>${co.reg?'':'<p class="warn">自社の登録番号が未設定です。設定で入れてください。</p>'}<div class="ex">${I.examples.map(e=>`<button type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>`}</div>
+        <div class="talk-foot">${chat.length?`<div class="ex mini">${I.examples.slice(0,2).map(e=>`<button type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div>`:''}<div class="sendbox"><button type="button" class="mic" data-mic="talk" aria-pressed="false" title="声で入力"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg><span class="vh">声で入力</span></button><textarea id="talk" rows="3" placeholder="例）${esc(I.examples[0])}"></textarea><button class="btn primary" id="talkBtn" type="button">送る</button></div>
+        <div class="notice">Ctrl＋Enter でも送れます。いまは決まった書き方を読み取る仮の仕組みです。</div></div>
+      </div>
+    </section>
+    <section class="pane form" aria-label="手で直す">
+      <div class="pane-h"><h2><span class="no">2</span>手で直す</h2></div>
+      <div class="pane-b">
+        ${copyNote}
+        <div class="blk"><h3>基本情報</h3><div class="fgrid">
+          <label class="f full"><span>${I.titleLabel}<em>必須</em></span><span class="withmic"><input id="f-title" value="${esc(p.title)}"><button type="button" class="mic" data-mic="f-title" aria-pressed="false" title="声で入力"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg><span class="vh">声で入力</span></button></span></label>
+          <label class="f">書類番号<input id="f-no" value="${esc(d.no)}"></label>${dates}
+          <label class="f">${I.siteLabel}<input id="f-site" value="${esc(p.site)}"></label>
+          <label class="f">${I.periodLabel}<input id="f-period" value="${esc(p.period)}"></label>
+        </div></div>
+        <div class="blk"><h3>宛先</h3><div class="fgrid">
+          <label class="f full"><span>名称<em>必須</em></span><input id="f-client" list="clist" value="${esc(p.client)}" placeholder="取引先帳から選ぶか、入力"><datalist id="clist">${clientOpts}</datalist></label>
+          <label class="f">敬称<select id="f-honor">${['御中','様'].map(h=>`<option ${p.honor===h?'selected':''}>${h}</option>`).join('')}</select></label>
+          <label class="f">郵便番号<input id="f-zip" value="${esc(p.zip)}"></label>
+          <label class="f full">住所<input id="f-addr" value="${esc(p.addr)}"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="f-save" ${inClients?'checked disabled':''}> ${inClients?'取引先帳に登録済み':'この宛先を取引先帳に入れる'}</label></div>
+        <div class="blk"><div class="sec-h"><h3>明細</h3><span class="muted" style="font-size:12px">品名の下の欄は仕様・摘要（任意）</span></div>
+          <div class="items-wrap"><table class="items">
+            <thead><tr><th style="width:28px">No.</th><th>品名／仕様・摘要</th><th style="width:54px">数量</th><th style="width:60px">単位</th><th style="width:78px">単価</th><th style="width:58px">税率</th><th style="width:86px">金額</th><th style="width:26px"></th></tr></thead>
+            <tbody id="rows">${d.items.map((it,i)=>rowHtml(it,i,I)).join('')||`<tr><td colspan="8" class="empty">明細はまだありません。1の欄に書くか、下の「＋ 明細を足す」「よく使う品目」から入れてください。</td></tr>`}</tbody>
+          </table></div>
+          <div style="margin-top:8px"><button class="btn sm" id="addRow" type="button">＋ 明細を足す</button></div>
+          <div class="presets"><span class="muted" style="font-size:11px;align-self:center">よく使う品目：</span>${I.presets.map((x,i)=>`<button type="button" data-pr="${i}">${esc(x[0])}</button>`).join('')}</div>
+          <div class="totline" id="totline">${totHtml(c)}</div>
+        </div>
+        <div class="blk"><h3>発行者（自社）</h3>
+          <div class="issuer"><div><b>${esc(co.name)}</b><br><span class="muted">${esc(co.addr)}　${esc(co.tel)}</span><br>${co.reg?`<span class="muted">登録番号 ${esc(co.reg)}</span>`:'<span class="warn">登録番号が入っていません。インボイスとして使うには設定で入れてください。</span>'}</div>
+          <button class="btn sm" type="button" id="goSet">設定で直す</button></div></div>
+        <div class="blk"><div class="sec-h"><h3>備考</h3><button type="button" class="mic sm" data-mic="f-note" aria-pressed="false" title="声で入力"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg><span>声で足す</span></button></div><label class="f"><textarea id="f-note" aria-label="備考">${esc(d.note)}</textarea></label></div>
+        <div class="blk"><h3>書類のデザイン</h3>
+          <div class="designs">${[['mono','白黒','標準'],['navy','紺',''],['green','深緑','']].map(([v,l,t])=>`<button type="button" data-design="${v}" aria-pressed="${S.design===v}"><span class="sw sw-${v}"></span>${l}${t?`<small>${t}</small>`:''}</button>`).join('')}</div>
+          <div class="muted" style="font-size:12px;margin-top:6px">切りかえても入力した内容はそのままです。すべての書類に同じデザインを使います。</div></div>
+        ${S.doc==='inv'?payHtml(p):''}
+      </div>
+    </section>
+    <section class="pane pv-col" aria-label="できあがり">
+      <div class="pane-h"><h2><span class="no">3</span>${D.label}のできあがり</h2><button class="btn primary sm" id="pdfBtn" type="button">PDFで保存</button></div>
+      <div class="pane-b" id="pv">${paperHtml(p,S.doc)}</div>
+
+    </section>
+  </div>`;
+  bindEditor(p,I);fitPaper();
+  const lg=$('#log');if(lg)lg.scrollTop=lg.scrollHeight;
+}
+function curStep(p){if(p.inv){if(!p.inv.saved)return 1;return remain(p)<=0?3:2}return p.est.items.length&&p.est.saved?1:0}
+function nextAction(p){
+  const c=curStep(p),t=today();
+  if(c===0){if(!p.est.items.length)return{msg:'見積書を作ります。「話して作る」に書くか、「手で直す」で明細を入れてください。',main:['talk','明細を入れる'],sub:null};
+    return{msg:'明細が入りました。内容を確かめて見積書を保存します。保存すると、この見積書から請求書を作れます。',main:['pdf','見積書を保存（PDF）'],sub:null}}
+  if(c===1){if(!p.inv)return{msg:`見積書を保存しました（${jdate(p.est.saved)}）。お客さまのOKが出て納品が済んだら、見積書の内容を写して請求書を作ります。`,main:['mkinv','見積書から請求書を作る'],sub:['pdf','見積書をもう一度保存']};
+    if(!p.inv.items.length)return{msg:'請求書の明細を入れます。「話して作る」に書くか、「手で直す」で入力してください。',main:['talk','明細を入れる'],sub:null};
+    return{msg:'請求書ができました。請求日・お支払期限・明細を確かめて保存します。',main:['pdf','請求書を保存（PDF）'],sub:null}}
+  if(c===2){const r=remain(p),late=p.inv.due<t;
+    return{msg:`請求書を保存しました。入金があったら記録します。残高 ${yen(r)}、お支払期限 ${jdate(p.inv.due)}${late?'（期限を過ぎています）':''}。`,main:['pay','入金を記録する'],sub:['pdf','請求書をもう一度保存'],late}}
+  return{msg:'入金まで終わりました。',main:['list','書類一覧へ戻る'],sub:null,done:true};
+}
+function flowHtml(p){
+  const c=curStep(p),na=nextAction(p);
+  const dateOf=[p.est.saved,p.inv&&p.inv.saved,p.pays.length?p.pays[p.pays.length-1].date:null];
+  const can=[!p.est.hidden,!!p.inv,!!(p.inv&&p.inv.saved)];
+  const steps=STEPS.map((s,i)=>{const skipped=i===0&&p.est.hidden;
+    const cls=i<c?'done':i===c?'cur':'todo';
+    const sub=skipped?'なし':cls==='done'?(dateOf[i]?jdate(dateOf[i]).replace(/^\d+年/,''):'済'):cls==='cur'?(i===2&&p.pays.length?'一部入金':'いまここ'):'まだ';
+    return `<button type="button" class="fs ${cls} ${skipped?'skip':''}" data-step="${i}" ${can[i]?'':'disabled'}><span class="fs-mark">${cls==='done'&&!skipped?'✓':i+1}</span><span class="fs-t">${s}</span><span class="fs-s">${sub}</span></button>`}).join('');
+  const head=c<3?'次にすること':'すべて完了';
+  return `<div class="flow"><div class="fsteps" aria-label="進み具合">${steps}</div>
+    <div class="next ${na.late?'late':''} ${na.done?'done':''}"><div class="next-k">${head}</div><div class="next-m" title="${esc(na.msg)}">${na.msg}</div>
+    <div class="next-b"><button type="button" class="btn primary big" data-act="${na.main[0]}">${na.main[1]}</button>${na.sub?`<button type="button" class="btn" data-act="${na.sub[0]}">${na.sub[1]}</button>`:''}</div></div></div>`;
+}
+function bindFlow(p){
+  document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.step;
+    S.doc=i===0?'est':'inv';S.pane=i===2?'form':S.pane;save();render();if(i===2)scrollPay()}));
+  document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.act;
+    if(a==='talk'){S.pane='talk';save();renderEditor();$('#talk')?.focus()}
+    else if(a==='mkinv'){if(p.inv){S.doc='inv';save();render()}else makeDoc(p,'inv')}
+    else if(a==='pay'){S.doc='inv';S.pane='form';save();render();scrollPay()}
+    else if(a==='pdf'){const k=curStep(p)===0||!p.inv?'est':'inv';if(S.doc!==k){S.doc=k;save();render()}$('#pdfBtn')?.click()}
+    else if(a==='list'){S.view='list';save();render()}}));
+}
+function scrollPay(){const el=document.querySelector('.pay');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600);$('#p-amt')?.focus({preventScroll:true})}}
+function payHtml(p){
+  const total=invTotal(p),pd=paid(p),r=total-pd,t=today();
+  return `<div class="blk pay"><h3>入金</h3>
+    ${p.pays.length?`<table><thead><tr><th>入金日</th><th style="text-align:right">金額</th><th>メモ</th><th></th></tr></thead><tbody>${p.pays.map((x,i)=>`<tr><td>${jdate(x.date)}</td><td style="text-align:right">${yen(x.amount)}</td><td>${esc(x.memo)}</td><td style="text-align:right"><button class="btn ghost sm" type="button" data-pdel="${i}">取り消す</button></td></tr>`).join('')}</tbody></table>`:'<div class="muted" style="font-size:13px">まだ入金はありません。</div>'}
+    <div class="remain"><span>請求額 <b>${yen(total)}</b></span><span>入金済 <b>${yen(pd)}</b></span><span class="${r<=0?'zero':(p.inv.due<t?'due':'')}">残高 <b>${yen(r)}</b>${r>0&&p.inv.due<t?'（期限超過）':''}${r<=0?'（入金済）':''}</span></div>
+    ${r>0?`<div class="row">
+      <label class="f">入金日<input id="p-date" type="date" value="${t}"></label>
+      <label class="f">金額<input id="p-amt" inputmode="numeric" value="${r}"></label>
+      <label class="f">メモ<input id="p-memo" value="振込"></label>
+      <button class="btn primary" id="p-add" type="button">入金を記録</button></div>`:''}
+  </div>`;
+}
+function rowHtml(it,i,I){
+  const units=I.units.includes(it.unit)?I.units:[it.unit,...I.units];
+  const a=(+it.qty||0)*(+it.price||0);
+  return `<tr data-i="${i}">
+    <td class="muted" style="text-align:center">${i+1}</td>
+    <td><input data-k="name" value="${esc(it.name)}" aria-label="品名" placeholder="品名"><input data-k="spec" class="spec" value="${esc(it.spec||'')}" aria-label="仕様・摘要" placeholder="仕様・摘要"></td>
+    <td class="n"><input data-k="qty" inputmode="decimal" value="${it.qty}" aria-label="数量"></td>
+    <td><select data-k="unit" aria-label="単位">${units.map(u=>`<option ${u===it.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></td>
+    <td class="n"><input data-k="price" inputmode="numeric" value="${it.price}" aria-label="単価"></td>
+    <td><select data-k="tax" aria-label="税率"><option value="10" ${+it.tax!==8?'selected':''}>10%</option><option value="8" ${+it.tax===8?'selected':''}>8%</option></select></td>
+    <td class="amt ${a<0?'neg':''}">${yen(a)}</td>
+    <td><button class="x" type="button" data-del="${i}" aria-label="${i+1}行目を消す">×</button></td></tr>`;
+}
+function totHtml(c){return `<span>小計 ${yen(c.sub)}</span><span>消費税 ${yen(c.tax)}</span><span>合計 <b>${yen(c.total)}</b></span>`}
+function paperHtml(p,kind){
+  const I=IND[p.industry],co=S.company[p.industry],D=DOCS[kind],d=p[kind],c=calc(d.items);
+  const rows=d.items.map(it=>`<tr><td>${esc(it.name)}${+it.tax===8?' ※':''}${it.spec?`<div class="spec">${esc(it.spec)}</div>`:''}</td><td class="r">${num(it.qty)}</td><td>${esc(it.unit)}</td><td class="r">${num(it.price)}</td><td class="r">${num(it.qty*it.price)}</td></tr>`);
+  while(rows.length<10)rows.push('<tr class="blank"><td></td><td></td><td></td><td></td><td></td></tr>');
+  const has8=c.s8!==0;const hk=String(co.hanko||'');const hk2=hk.length>4?esc(hk.slice(0,Math.ceil(hk.length/2)))+'<br>'+esc(hk.slice(Math.ceil(hk.length/2))):esc(hk);
+  let kv=`<dt>${I.titleLabel}</dt><dd>${esc(p.title||'—')}</dd><dt>${I.siteLabel}</dt><dd>${esc(p.site||'—')}</dd>`;
+  if(kind==='est')kv+=`<dt>${I.periodLabel}</dt><dd>${esc(p.period||'—')}</dd><dt>有効期限</dt><dd>${jdate(d.valid)}</dd>`;
+  if(kind==='dlv')kv+=`<dt>納品日</dt><dd>${jdate(d.date)}</dd>`;
+  if(kind==='inv')kv+=`<dt>取引日</dt><dd>${jdate(p.dlv?p.dlv.date:d.date)}</dd><dt>お支払期限</dt><dd>${jdate(d.due)}</dd>`;
+  const toAddr=(p.zip||p.addr)?`<div class="toaddr">${p.zip?esc(p.zip)+' ':''}${esc(p.addr||'')}</div>`:'';
+  return `<div class="paper d-${S.design||'mono'}">
+    <div class="t">${D.title}</div>
+    <div class="meta"><span>No. ${esc(d.no)}</span><span>${jdate(d.date)}</span></div>
+    <div class="top">
+      <div>
+        ${toAddr}<div class="to">${esc(p.client||'（宛先未入力）')}<span>${esc(p.honor||'御中')}</span></div>
+        <div class="lead">${D.lead}</div>
+        <dl class="kv">${kv}</dl>
+        <div class="grand"><span>${D.grand}</span><b>${yen(c.total)}</b></div>
+      </div>
+      <div class="me">
+        <div class="hanko">${hk2}</div>
+        <div class="nm">${esc(co.name)}</div>
+        <div>${esc(co.zip)}<br>${esc(co.addr)}<br>${esc(co.tel)}<br>${esc(co.person)}</div>
+        <div class="reg">登録番号 ${esc(co.reg||'（未設定）')}</div>
+      </div>
+    </div>
+    <table><thead><tr><th style="width:46%">品名</th><th>数量</th><th>単位</th><th>単価</th><th>金額</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+    <div class="tots">
+      <div>10%対象 小計</div><div>${yen(c.s10)}</div>
+      <div>消費税（10%）</div><div>${yen(c.t10)}</div>
+      ${has8?`<div>8%対象 小計</div><div>${yen(c.s8)}</div><div>消費税（8%）</div><div>${yen(c.t8)}</div>`:''}
+      <div>合計（税込）</div><div>${yen(c.total)}</div>
+    </div>
+    ${kind==='inv'?`<div class="bank">お振込先：${esc(co.bank)}</div>`:''}
+    <div class="note">${has8?'※印は軽減税率（8%）対象\n':''}${esc(d.note)}</div>
+    <div class="foot">消費税は税率ごとに合計して計算し、1円未満を切り捨てています。</div>
+  </div>`;
+}
+function refreshCalc(p){
+  const d=p[S.doc];d.upd=Date.now();$('#totline').innerHTML=totHtml(calc(d.items));$('#pv').innerHTML=paperHtml(p,S.doc);fitPaper();
+  document.querySelectorAll('#rows tr[data-i]').forEach(tr=>{const it=d.items[+tr.dataset.i];const a=(+it.qty||0)*(+it.price||0);const td=tr.querySelector('.amt');td.textContent=yen(a);td.classList.toggle('neg',a<0)});
+  save();
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recog=null;
+function startMic(btn,el){
+  if(recog){recog.stop();return}
+  if(!SR){toast('このブラウザは声の入力に対応していません。Chrome か Edge で開いてください');return}
+  if(framed){toast('この画面では声の入力が使えません。HTMLファイル版で使えます');return}
+  const base=el.value?(el.value.replace(/\s+$/,'')+(el.id==='f-note'?'\n':' ')):'';
+  recog=new SR();recog.lang='ja-JP';recog.interimResults=true;recog.continuous=true;
+  btn.classList.add('rec');btn.setAttribute('aria-pressed','true');
+  recog.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;el.value=base+(el.id==='f-note'?'・':'')+t;el.dispatchEvent(new Event('input',{bubbles:true}))};
+  recog.onerror=e=>{toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'マイクが許可されていません。アドレス欄の左のマークから許可してください':e.error==='network'?'声の入力にはインターネットが必要です':'声を聞き取れませんでした。もう一度押してください')};
+  recog.onend=()=>{btn.classList.remove('rec');btn.setAttribute('aria-pressed','false');recog=null;
+    if(el.id==='talk'&&el.value.trim())toast('内容を確かめて「送る」を押してください')};
+  try{recog.start();toast('どうぞ話してください。終わったらもう一度押します')}catch(err){recog=null;btn.classList.remove('rec');toast('声の入力を始められませんでした')}
+}
+function bindEditor(p,I){
+  document.querySelectorAll('[data-mic]').forEach(b=>b.addEventListener('click',()=>{const el=document.getElementById(b.dataset.mic);if(el)startMic(b,el)}));
+  const d=p[S.doc];
+  $('#back').addEventListener('click',()=>{S.view='list';save();render()});
+  document.querySelectorAll('[data-pane]').forEach(b=>b.addEventListener('click',()=>{S.pane=b.dataset.pane;save();renderEditor()}));
+  document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>makeDoc(p,b.dataset.next)));
+  $('#talkBtn').addEventListener('click',()=>runTalk($('#talk').value));
+  $('#talk').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runTalk($('#talk').value)}});
+  document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>{$('#talk').value=b.dataset.ex;$('#talk').focus()}));
+  const bindF=(id,fn)=>{const el=$(id);if(el)el.addEventListener('input',e=>{fn(e.target.value);refreshCalc(p)})};
+  bindF('#f-title',v=>p.title=v);bindF('#f-site',v=>p.site=v);bindF('#f-period',v=>p.period=v);
+  bindF('#f-zip',v=>p.zip=v);bindF('#f-addr',v=>p.addr=v);bindF('#f-honor',v=>p.honor=v);
+  bindF('#f-date',v=>d.date=v);bindF('#f-valid',v=>d.valid=v);bindF('#f-due',v=>d.due=v);bindF('#f-no',v=>d.no=v);bindF('#f-note',v=>d.note=v);
+  $('#f-honor').addEventListener('change',e=>{p.honor=e.target.value;refreshCalc(p)});
+  $('#f-client').addEventListener('input',e=>{p.client=e.target.value;const k=S.clients.find(x=>x.name===p.client);
+    if(k){p.zip=k.zip||'';p.addr=k.addr||'';p.honor=k.honor||'御中';$('#f-zip').value=p.zip;$('#f-addr').value=p.addr;$('#f-honor').value=p.honor}refreshCalc(p)});
+  $('#f-client').addEventListener('change',()=>renderEditor());
+  const sv=$('#f-save');if(sv&&!sv.disabled)sv.addEventListener('change',()=>{const v=(p.client||'').trim();if(!v){toast('宛先の名称を入れてください');sv.checked=false;return}
+    S.clients.push({name:v,ind:p.industry,honor:p.honor,zip:p.zip,addr:p.addr});save();renderEditor();toast('取引先帳に入れました')});
+  $('#rows').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const it=d.items[+e.target.closest('tr').dataset.i];
+    let v=e.target.value;if(k==='qty'||k==='price'||k==='tax')v=parseFloat(z2h(v).replace(/,/g,''))||0;it[k]=v;refreshCalc(p)});
+  $('#rows').addEventListener('change',e=>{if(e.target.tagName==='SELECT')refreshCalc(p)});
+  $('#rows').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(!x)return;d.items.splice(+x.dataset.del,1);save();renderEditor()});
+  $('#addRow').addEventListener('click',()=>{d.items.push({name:'',spec:'',qty:1,unit:I.units[0],price:0,tax:10});save();renderEditor();const ins=document.querySelectorAll('#rows input[data-k="name"]');ins[ins.length-1]?.focus()});
+  document.querySelectorAll('[data-pr]').forEach(b=>b.addEventListener('click',()=>{const x=I.presets[+b.dataset.pr];d.items.push({name:x[0],spec:'',qty:1,unit:x[1],price:x[2],tax:10});save();renderEditor()}));
+  document.querySelectorAll('[data-design]').forEach(b=>b.addEventListener('click',()=>{S.design=b.dataset.design;save();
+    document.querySelectorAll('[data-design]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));refreshCalc(p)}));
+  $('#goSet').addEventListener('click',()=>{S.view='settings';save();render()});
+  bindFlow(p);
+  const pa=$('#p-add');if(pa)pa.addEventListener('click',()=>{const amt=parseFloat(z2h($('#p-amt').value).replace(/,/g,''))||0;const dt=$('#p-date').value;
+    if(amt<=0||!dt){toast('入金日と金額を入れてください');return}
+    p.pays.push({date:dt,amount:amt,memo:$('#p-memo').value});save();renderEditor();toast(remain(p)<=0?'入金済になりました':`一部入金を記録しました（残 ${yen(remain(p))}）`)});
+  document.querySelectorAll('[data-pdel]').forEach(b=>b.addEventListener('click',()=>{p.pays.splice(+b.dataset.pdel,1);save();renderEditor()}));
+  $('#pdfBtn').addEventListener('click',()=>{
+    const first=(S.doc==='est'||S.doc==='inv')&&!p[S.doc].saved&&p[S.doc].items.length>0;
+    const mark=()=>{if(!first)return;p[S.doc].saved=today();p[S.doc].upd=Date.now();save();renderEditor()};
+    if(framed){mark();toast(first?'この画面ではPDFを作れないため、保存したことにして進めます（PDFはHTMLファイル版で作れます）':'この画面ではPDFを作れません。HTMLファイル版で「PDFで保存」を押してください');return}
+    const area=$('#print-area');area.innerHTML=paperHtml(p,S.doc);area.hidden=false;
+    const old=document.title;document.title=`${DOCS[S.doc].label}_${p.client||'宛先未入力'}_${p[S.doc].no}`;
+    window.print();document.title=old;area.hidden=true;
+    const was=S.doc;mark();if(first)toast(was==='est'?'見積書を保存しました。次は「見積書から請求書を作る」です':'請求書を保存しました。入金があったら記録します');
+  });
+}
+
+/* ---------- 売上・入金 ---------- */
+let salesRange=6;
+function monthsBack(n){const t=new Date();const out=[];for(let i=n-1;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1);out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}return out}
+function renderSales(){
+  const t=today(),ym=t.slice(0,7),months=monthsBack(salesRange),from=months[0];
+  const invd=S.projects.filter(p=>p.inv&&inInd(p));
+  const inRange=invd.filter(p=>p.inv.date.slice(0,7)>=from&&p.inv.date.slice(0,7)<=ym);
+  const thisMonth=invd.filter(p=>p.inv.date.slice(0,7)===ym).reduce((a,p)=>a+invTotal(p),0);
+  const rangeSum=inRange.reduce((a,p)=>a+invTotal(p),0);
+  const open=invd.filter(p=>remain(p)>0).sort((a,b)=>a.inv.due.localeCompare(b.inv.due));
+  const openSum=open.reduce((a,p)=>a+remain(p),0),late=open.filter(p=>p.inv.due<t);
+  const lateSum=late.reduce((a,p)=>a+remain(p),0);
+  const by={};for(const p of inRange){by[p.client]=by[p.client]||{v:0,ind:p.industry};by[p.client].v+=invTotal(p)}
+  const clients=Object.entries(by).sort((a,b)=>b[1].v-a[1].v).slice(0,8);const cmax=clients.length?clients[0][1].v:1;
+  const indSum={construction:0,ad:0};for(const p of inRange)indSum[p.industry]+=invTotal(p);
+  const showInds=['ad'];
+  const col={construction:'var(--s2)',ad:'var(--s1)'};
+  $('#app').innerHTML=`
+  <div class="head-row">
+    <div><h1>売上・入金</h1><div class="muted">売上は請求書の日付で数えています（税込）。</div></div>
+    <div class="actions"><div class="seg" role="group" aria-label="期間">${[[6,'直近6か月'],[12,'直近12か月']].map(([v,l])=>`<button type="button" data-rg="${v}" aria-pressed="${salesRange===v}">${l}</button>`).join('')}</div></div>
+  </div>
+  <div class="sums">
+    <div class="sum"><div class="k">今月の売上</div><div class="v">${yen(thisMonth)}</div></div>
+    <div class="sum"><div class="k">直近${salesRange}か月の売上</div><div class="v">${yen(rangeSum)}</div></div>
+    <div class="sum alert"><div class="k">未入金の残高</div><div class="v">${yen(openSum)}<small>${open.length}件</small></div></div>
+    <div class="sum alert"><div class="k">うち期限超過</div><div class="v">${yen(lateSum)}<small>${late.length}件</small></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>月ごとの売上</h2><div class="sub">直近${salesRange}か月・請求ベース</div>
+      ${showInds.length>1?`<div class="legend">${showInds.map(k=>`<span><i style="background:${col[k]}"></i>${IND[k].label} ${yen(indSum[k])}</span>`).join('')}</div>`:''}
+      <div class="chart" id="mchart"></div></div>
+    <div class="card"><h2>取引先ごとの売上</h2><div class="sub">直近${salesRange}か月・上位${clients.length}社</div>
+      ${showInds.length>1?`<div class="legend">${showInds.map(k=>`<span><i style="background:${col[k]}"></i>${IND[k].label}</span>`).join('')}</div>`:''}
+      <div class="hbars">${clients.length?clients.map(([n,o])=>`<div class="hbar" title="${esc(n)}：${yen(o.v)}"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="display:block;width:${(o.v/cmax*100).toFixed(1)}%;background:${col[o.ind]}"></span></span><span class="v">${man(o.v)}円</span></div>`).join(''):'<div class="muted">この期間の売上はありません</div>'}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="sec-h"><div><h2>未入金の一覧</h2><div class="sub" style="margin:0">支払期限の近い順</div></div></div>
+    <div class="tbl-wrap" style="border:0"><table class="list" style="min-width:820px">
+      <thead><tr><th>支払期限</th><th>状態</th><th>取引先</th><th>件名・工事名</th><th class="num">請求額</th><th class="num">入金済</th><th class="num">残高</th><th></th></tr></thead>
+      <tbody>${open.length?open.map(p=>{const dd=daysBetween(t,p.inv.due);const cls=dd<0?'late':dd<=7?'soon':'ok';const lab=dd<0?`${-dd}日超過`:dd===0?'今日まで':`あと${dd}日`;
+        return `<tr data-id="${p.id}"><td>${jdate(p.inv.due)}</td><td><span class="state ${cls}">${lab}</span></td><td>${esc(p.client)}</td><td>${esc(p.title)}</td><td class="num">${yen(invTotal(p))}</td><td class="num">${yen(paid(p))}</td><td class="num"><b>${yen(remain(p))}</b></td>
+        <td class="num"><button class="btn sm" type="button" data-full="${p.id}">全額入金</button> <button class="btn ghost sm" type="button" data-open="${p.id}">開く</button></td></tr>`}).join(''):`<tr><td colspan="8" class="empty">未入金はありません</td></tr>`}</tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>会計ソフト向けに書き出す</h2>
+    <div class="sub">期間：直近${salesRange}か月（${from.replace('-','年')}月〜）／${S.industry==='all'?'全業種':IND[S.industry].label}。Excelで文字化けしない形式（UTF-8・BOM付き）で書き出します。</div>
+    <div class="csvbox">
+      <button class="btn" type="button" id="csvJ">仕訳の形（売掛金／売上高・入金）</button>
+      <button class="btn" type="button" id="csvL">請求書の一覧</button>
+      <span class="muted" style="font-size:12px">列の並びは導入先の会計ソフトに合わせて変えられます。</span>
+    </div>
+  </div>`;
+  drawMonthly($('#mchart'),months,showInds,col,invd);
+  document.querySelectorAll('[data-rg]').forEach(b=>b.addEventListener('click',()=>{salesRange=+b.dataset.rg;renderSales()}));
+  document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openDoc(b.dataset.open,'inv')}));
+  document.querySelectorAll('[data-full]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const p=S.projects.find(x=>x.id===b.dataset.full);
+    p.pays.push({date:t,amount:remain(p),memo:'振込'});save();renderSales();toast(`${p.client}の入金を記録しました`)}));
+  $('#csvJ').addEventListener('click',()=>exportJournal(invd,from,ym));
+  $('#csvL').addEventListener('click',()=>exportList(inRange));
+}
+function drawMonthly(el,months,inds,col,invd){
+  const data=months.map(m=>{const o={m};for(const k of inds)o[k]=invd.filter(p=>p.industry===k&&p.inv.date.slice(0,7)===m).reduce((a,p)=>a+invTotal(p),0);o.total=inds.reduce((a,k)=>a+o[k],0);return o});
+  const W=Math.max(320,el.clientWidth||600),H=250,ml=52,mr=8,mt=10,mb=26,iw=W-ml-mr,ih=H-mt-mb;
+  const mx=Math.max(1,...data.map(d=>d.total));const raw=mx/4,mag=Math.pow(10,Math.floor(Math.log10(raw)));const step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);const top=step*Math.ceil(mx/step);
+  const y=v=>mt+ih-(v/top)*ih,band=iw/data.length,bw=Math.min(44,band*0.56);
+  let g='<g class="grid">';for(let v=0;v<=top+1e-6;v+=step){g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end">${v?man(v):'0'}</text>`}g+='</g>';
+  let bars='',hits='';data.forEach((d,i)=>{const x=ml+band*i+(band-bw)/2;let base=0;const segs=inds.filter(k=>d[k]>0);
+    segs.forEach((k,j)=>{const y0=y(base),y1=y(base+d[k]);const gap=j>0?2:0;const top_=y1,bot=y0-gap;const h=Math.max(0,bot-top_);
+      if(j===segs.length-1&&h>4){const r=4;bars+=`<path fill="${col[k]}" d="M${x},${bot} V${top_+r} Q${x},${top_} ${x+r},${top_} H${x+bw-r} Q${x+bw},${top_} ${x+bw},${top_+r} V${bot} Z"/>`}
+      else bars+=`<rect fill="${col[k]}" x="${x}" y="${top_}" width="${bw}" height="${h}"/>`;base+=d[k]});
+    const [yy,mm]=d.m.split('-');bars+=`<text x="${ml+band*i+band/2}" y="${H-8}" text-anchor="middle">${+mm}月${mm==='01'||i===0?`<tspan font-size="9"> ${yy}</tspan>`:''}</text>`;
+    hits+=`<rect class="hit" data-i="${i}" x="${ml+band*i}" y="${mt}" width="${band}" height="${ih}"/>`});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="月ごとの売上">${g}${hits}<g class="bars">${bars}</g></svg><div class="tip" hidden></div>`;
+  const tip=el.querySelector('.tip');
+  el.querySelectorAll('.hit').forEach(h=>{h.addEventListener('mousemove',e=>{const d=data[+h.dataset.i];const [yy,mm]=d.m.split('-');
+    tip.innerHTML=`<b>${yy}年${+mm}月</b><br>${inds.map(k=>`<i style="background:${col[k]}"></i>${IND[k].label} ${yen(d[k])}`).join('<br>')}${inds.length>1?`<br>合計 <b>${yen(d.total)}</b>`:''}`;
+    tip.hidden=false;const r=el.getBoundingClientRect();let lx=e.clientX-r.left+12;if(lx+tip.offsetWidth>r.width)lx=e.clientX-r.left-tip.offsetWidth-12;tip.style.left=lx+'px';tip.style.top=Math.max(0,e.clientY-r.top-tip.offsetHeight-8)+'px'});
+    h.addEventListener('mouseleave',()=>tip.hidden=true)});
+}
+const csvCell=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCsv=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+function exportJournal(invd,from,ym){
+  const rows=[['取引日','伝票番号','借方勘定科目','借方金額','貸方勘定科目','貸方金額','税区分','取引先','摘要']];
+  for(const p of invd){const c=calc(p.inv.items);
+    if(p.inv.date.slice(0,7)>=from&&p.inv.date.slice(0,7)<=ym){
+      if(c.s10)rows.push([p.inv.date,p.inv.no,'売掛金',c.s10+c.t10,'売上高',c.s10+c.t10,'課税売上10%',p.client,p.title]);
+      if(c.s8)rows.push([p.inv.date,p.inv.no,'売掛金',c.s8+c.t8,'売上高',c.s8+c.t8,'課税売上8%（軽減）',p.client,p.title])}
+    for(const x of p.pays)if(x.date.slice(0,7)>=from&&x.date.slice(0,7)<=ym)rows.push([x.date,p.inv.no,'普通預金',x.amount,'売掛金',x.amount,'対象外',p.client,'入金 '+p.title])}
+  rows.splice(1,rows.length-1,...rows.slice(1).sort((a,b)=>a[0].localeCompare(b[0])));
+  if(download(`仕訳_${from}_${ym}.csv`,toCsv(rows),'text/csv'))toast(`${rows.length-1}行を書き出しました`);
+}
+function exportList(list){
+  const rows=[['請求日','請求書番号','取引先','業種','件名','10%対象(税抜)','消費税10%','8%対象(税抜)','消費税8%','請求額(税込)','入金済','残高','支払期限']];
+  for(const p of [...list].sort((a,b)=>a.inv.date.localeCompare(b.inv.date))){const c=calc(p.inv.items);rows.push([p.inv.date,p.inv.no,p.client,IND[p.industry].label,p.title,c.s10,c.t10,c.s8,c.t8,c.total,paid(p),remain(p),p.inv.due])}
+  if(download(`請求書一覧_${today()}.csv`,toCsv(rows),'text/csv'))toast(`${rows.length-1}件を書き出しました`);
+}
+
+/* ---------- 設定 ---------- */
+function renderSettings(){
+  const f=(ind,k,l,full)=>`<label class="f ${full?'full':''}">${l}<input data-co="${ind}" data-k="${k}" value="${esc(S.company[ind][k])}"></label>`;
+  const box=ind=>`<div class="card"><h2>自社情報（デモ会社）</h2><div class="sub">書類の右上と振込先に出ます。</div>
+    <div class="fgrid">${f(ind,'name','会社名',1)}${f(ind,'zip','郵便番号')}${f(ind,'tel','電話')}${f(ind,'addr','住所',1)}${f(ind,'person','担当者')}${f(ind,'hanko','印影の文字')}${f(ind,'reg','適格請求書発行事業者の登録番号',1)}${f(ind,'bank','振込先',1)}</div></div>`;
+  $('#app').innerHTML=`
+  <div class="head-row"><div><h1>設定</h1><div class="muted">変更はすぐ保存され、書類に反映されます。</div></div></div>
+  <div class="set-grid">${box('ad')}</div>
+  <div class="set-grid" style="margin-top:16px">
+    <div class="card"><h2>請求書のお支払期限</h2><div class="sub">新しく請求書を作るときの初期値</div>
+      <div class="seg" role="group" aria-label="支払期限">${[['nextMonthEnd','翌月末'],['days30','請求日から30日']].map(([v,l])=>`<button type="button" data-due="${v}" aria-pressed="${S.dueRule===v}">${l}</button>`).join('')}</div></div>
+    <div class="card"><h2>データの保存</h2><div class="sub">データはこのPCのブラウザの中にあります。ブラウザの履歴を消すと消えるため、ときどき書き出してください。</div>
+      <div class="csvbox"><button class="btn" id="expBtn" type="button">バックアップを書き出す</button><button class="btn" id="impBtn" type="button">バックアップを読み込む</button>
+      <span id="resetBox"><button class="btn ghost" id="resetBtn" type="button">デモデータに戻す</button></span></div></div>
+  </div>`;
+  document.querySelectorAll('[data-co]').forEach(i=>i.addEventListener('input',e=>{S.company[e.target.dataset.co][e.target.dataset.k]=e.target.value;save()}));
+  document.querySelectorAll('[data-due]').forEach(b=>b.addEventListener('click',()=>{S.dueRule=b.dataset.due;save();renderSettings()}));
+  $('#expBtn').addEventListener('click',()=>{if(download('uriage-backup-'+today()+'.json',JSON.stringify(S,null,1),'application/json'))toast('バックアップを書き出しました')});
+  $('#impBtn').addEventListener('click',()=>$('#importFile').click());
+  $('#resetBtn').addEventListener('click',()=>{$('#resetBox').innerHTML=`<span class="confirm">入力した内容は消えます。<button class="btn sm" id="rsY" type="button">戻す</button><button class="btn ghost sm" id="rsN" type="button">やめる</button></span>`;
+    $('#rsY').addEventListener('click',()=>{S=seed();S.view='settings';save();render();toast('デモデータに戻しました')});$('#rsN').addEventListener('click',renderSettings)});
+}
+$('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(d.v!==2||!Array.isArray(d.projects))throw 0;S=d;save();render();toast('バックアップを読み込みました')}catch(err){toast('読み込めませんでした。このデモで書き出したJSONファイルを選んでください')}};
+  r.readAsText(f);e.target.value=''});
+
+function render(){if(recog)recog.abort();syncBar();const app=$('#app');app.classList.toggle('is-editor',S.view==='editor');setTop();({editor:renderEditor,sales:renderSales,settings:renderSettings}[S.view]||renderList)();window.scrollTo(0,0)}
+function setTop(){const h=$('.bar').offsetHeight+$('.fake').offsetHeight;document.documentElement.style.setProperty('--top',h+'px')}
+function fitPaper(){const pb=document.querySelector('.pv-col .pane-b'),pp=pb&&pb.querySelector('.paper');if(!pp)return;
+  if(window.innerWidth>=1100){const z=Math.max(.6,Math.min(1.6,(pb.clientWidth-48)/520));pp.style.zoom=z}else pp.style.zoom=''}
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{setTop();if(S.view==='sales')renderSales();if(S.view==='editor')fitPaper()},150)});
+load();if(S.view==='editor'&&!proj())S.view='list';render();
+})();
+</script>
+
+</body></html>

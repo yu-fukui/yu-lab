@@ -72,7 +72,7 @@
 <footer><div class="wrap"><p class="fnote">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p>運営：YU Lab　© YU Lab</p></div></footer>
 <script>
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PICK = ["vote","game-coffee","game-fukui","odekake","ekimae","linebot"];
+const PICK = ["vote","sales","chatbot","game-coffee","game-fukui","odekake"];
 fetch("demos.json").then(r => { if(!r.ok) throw 0; return r.json(); }).then(all => {
   const list = PICK.map(id => all.find(d => d.id === id)).filter(d => d && d.status === "open" && d.url);
   document.getElementById("picks").innerHTML = list.map(d => `
