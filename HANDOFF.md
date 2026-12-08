@@ -1,0 +1,48 @@
+# 引き継ぎ：YU Lab デモ一覧（yu-lab.fukui-fukui.com）
+
+2026-12-08 時点。前の担当セッション（session_01Hb8LpEi9w8p6GWwcp8JaY3）は「信頼された端末からだけ使える」状態になり、ほかのセッションからのメッセージを受け取れなくなったため、この続きは新しいセッションで行う。
+
+## いまの状態
+- 公開中：https://yu-lab.fukui-fukui.com/ （GitHub Pages・main の / から。HTTPS 可）
+- リポジトリ：yu-fukui/yu-lab（fukui-fukui ではない）
+- DNS：さくらインターネット（ns1/ns2.dns.ne.jp）。`yu-lab` CNAME → `yu-fukui.github.io.`（代表が設定済み）
+- 仮公開のため `<meta name="robots" content="noindex">` を入れている。正式公開の OK が出たら外す。
+- 作業は main に直接（代表の指示「仮公開中なので、問題なければそのまま反映してよい」）。
+
+## つくり
+- `index.html`：一覧（業種で絞り込み）。`demos.json` を読んでカードを出す。
+- `demo.html?id=…`：各デモの紹介ページ（できること・使い方・注意書き）。
+- `demos.json`：デモの一覧。1件足すとカードと紹介ページが増える。項目は README.md。
+  - `status`：`open`（ボタンが押せる）／`soon`（「準備中」で押せない）
+  - `cta`：ボタンの文字（例「note で入手する」）。なければ「デモを開く」
+  - `note`：note 記事の URL。あればカードと紹介ページに「note の記事を読む」
+- `images/`：カードの画像
+
+## 載せているもの（11件）
+| id | 名前 | 状態 | メモ |
+|---|---|---|---|
+| pdf | PDFツール | open（note で入手・500円） | note 記事あり |
+| mask-tracker | Mask Tracker for Premiere | open（note で入手・980円） | note 記事あり |
+| vote | 写真・動画 投票アプリ「みんなで投票」 | open | https://photo-vote-one.vercel.app 。本番と同じ環境で、だれでも回を作れる点は代表に確認中 |
+| chatbot | 事務局チャットボット | soon | 架空の制度で作成中 |
+| sales | 売上管理 | soon | note 記事あり。ログインが要るので公開デモの URL なし |
+| mitekara | ミテカラ（会社説明会） | soon | 説明文は確認中 |
+| mitekara-training | ミテカラ（社内研修） | soon | デモ用モードなし。画面だけ動く版を作るか代表に確認中 |
+| linebot | LINEボット | soon | 見せ方（会話の例を見せる形）を確認中 |
+| game-fukui | 福井、一位へ。 | soon | Muse のレビュー待ち |
+| game-coffee | わたしのコーヒーの木 | soon | 公開可。載せ方（Artifact のリンク／サイト内 games/coffee-tree/ に置く）が未決定 |
+
+## 頼んでいること
+- note制作部（📖【note制作部】Mac）に、記事のない7件の記事作成を依頼済み。公開されたら `demos.json` の `note` に URL を入れる。
+
+## 代表に確認中のこと
+- お問い合わせの連絡先（いまは「確認中」と表示）
+- 投票アプリをこのまま公開してよいか
+- ゲームの載せ方
+- 正式公開（noindex を外す）の時期
+
+## 決まり（代表の好み）
+- 書くのは事実だけ。実績・数字・導入事例を作らない。
+- 「提案」という漢字は使わない。AIっぽい言い回しを避ける。
+- お客さまの本物のデータ・本番の URL は載せない。お客さま専用のシステムは代表の OK なしに載せない。
+- 鍵・パスワードは書かない。
