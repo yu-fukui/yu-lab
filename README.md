@@ -1,6 +1,9 @@
 # yu-lab.fukui-fukui.com
 
-AIで作ったシステム・アプリのデモを公開するサイト（GitHub Pages）。
+YU の仕事と、AI で作ったものを紹介するサイト（GitHub Pages）。
+
+- `index.html` トップ／`about.html` 私のできること／`services.html` サービス紹介／`demos.html` デモ一覧／`demo.html?id=…` 各デモの紹介
+- 設計：`docs/site-plan.md`　引き継ぎ：`HANDOFF.md`
 
 ## デモを足す
 `demos.json` に1件書き足すと、一覧にカードが1枚、紹介ページ（`demo.html?id=…`）が1つ増えます。
