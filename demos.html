@@ -71,6 +71,7 @@
   @media (max-width:520px){ nav a{margin-left:.8em;display:inline-flex;align-items:center;min-height:44px;font-size:.85rem} .logo small{margin-left:.35em} .hero{padding:36px 0 24px} .contact{padding:28px 0} .contact .notebtn{display:flex;justify-content:center;width:100%} }
   .filters{scroll-margin-top:16px}
   .card .body h2{line-height:1.4;overflow-wrap:anywhere}
+  .card .body p.caution{font-size:.8rem;color:var(--warn);background:var(--warn-bg);padding:4px 8px;border-radius:6px}
   .card .body p{line-height:1.65}
   .btn[href]:active,.filters button:active,nav a:active{box-shadow:inset 0 0 0 2px currentColor}
   .back-to-filters{position:fixed;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10;background:var(--ink);color:var(--bg);text-decoration:none;font-size:.875rem;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
@@ -86,7 +87,7 @@
 <header>
   <div class="wrap">
     <a class="logo" href="./" style="color:inherit;text-decoration:none">YU Lab</a>
-    <nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html">デモ</a><a href="#contact">制作記事</a></nav>
+    <nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html">デモ</a><a href="./#articles">制作記事</a></nav>
   </div>
 </header>
 
@@ -135,23 +136,26 @@ function render(filter){
   grid.innerHTML = list.map(d => {
       const open = d.status === "open" && d.url;
       const showNote = d.note && d.note !== d.url;
+      const live = d.status === "open";
       const primary = open
         ? `<a class="btn primary" href="${esc(d.url)}"${/^https?:\/\//.test(d.url) ? ' target="_blank" rel="noopener"' : ""}>${esc(d.cta || "デモを開く")}</a>`
+        : live ? `<a class="btn primary" href="demo.html?id=${esc(d.id)}">紹介を見る</a>`
         : `<span class="btn primary disabled">準備中</span>`;
       return `
       <article class="card" data-id="${esc(d.id)}">
         <div class="shot">
           <span class="fallback">${esc(d.name)}</span>
           ${d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy" width="640" height="400" onerror="this.remove()">` : ""}
-          ${open && d.kind ? `<span class="badge kind">${esc(d.kind)}</span>` : ""}
+          ${live && d.kind ? `<span class="badge kind">${esc(d.kind)}</span>` : ""}
         </div>
         <div class="body">
           <h2>${esc(d.name)}</h2>
           <p>${esc(d.summary)}</p>
           <div class="tags">${d.industries.map(i => `<span>${esc(i)}</span>`).join("")}</div>
           ${showNote ? `<a class="notelink" href="${esc(d.note)}" target="_blank" rel="noopener">note の記事を読む →</a>` : ""}
+          ${d.caution ? `<p class="caution">${esc(d.caution)}</p>` : ""}
           <div class="actions">
-            <a class="btn ghost" href="demo.html?id=${esc(d.id)}" aria-label="${esc(d.name)}をくわしく">くわしく</a>
+            ${open || !live ? `<a class="btn ghost" href="demo.html?id=${esc(d.id)}" aria-label="${esc(d.name)}をくわしく">くわしく</a>` : ""}
             ${primary}
           </div>
         </div>

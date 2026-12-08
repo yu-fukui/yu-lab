@@ -9,33 +9,32 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231f6f5c%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EYU%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
+<body class="home">
 <header>
   <div class="wrap">
     <a class="logo" href="./" style="color:inherit;text-decoration:none">YU Lab</a>
-    <nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html">デモ</a><a href="#contact">制作記事</a></nav>
+    <nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html">デモ</a><a href="#articles">制作記事</a></nav>
   </div>
 </header>
 
 <main>
   <section class="lead-sec">
     <div class="wrap">
-      <h1>AIと分担して、動画・Web・業務ツールを作っています</h1>
-      <p>YU Lab は、YU の仕事と、作ったものを紹介するサイトです。福井で、動画・Web 制作と SNS 運用をしています。プログラムは書かずに、AI で業務ツールや投稿の自動化を作っています。</p>
-      <p>作ったものは、このサイトで試せます。</p>
+      <h1>福井で、動画・Web 制作と SNS 運用をしています</h1>
+      <p>YU Lab の YU です。AI と分担して、業務ツールや投稿の自動化も作っています。</p>
       <div class="cta-row">
-        <a class="btn primary" href="services.html">頼めることを見る</a>
-        <a class="btn ghost" href="demos.html">デモを見る</a>
+        <a class="btn primary" href="#services">頼めることを見る</a>
+        <a class="btn ghost" href="demos.html">デモ一覧を見る</a>
       </div>
     </div>
   </section>
 
   <section class="sec">
     <div class="wrap">
-      <h2>頼めること</h2>
+      <h2 id="services" style="scroll-margin-top:16px">頼めること</h2>
       <p class="sub">4つの仕事をしています。くわしい内容は、それぞれのページにまとめています。</p>
       <div class="tiles">
-        <a class="tile" href="services.html#ai"><h3>AI コンサル</h3><p>Claude・Claude Code を仕事に取り入れる手伝いと、業務の自動化。</p><span class="more">くわしく見る</span></a>
+        <a class="tile" href="services.html#ai"><h3>AI コンサル</h3><p>Claude・Claude Code を仕事で使う手伝いと、業務ツールづくり。</p><span class="more">くわしく見る</span></a>
         <a class="tile" href="services.html#sns"><h3>SNS 運用</h3><p>Instagram・Threads などの運用のサポート。</p><span class="more">くわしく見る</span></a>
         <a class="tile" href="services.html#video"><h3>動画制作・編集</h3><p>ショート動画、会社紹介、採用動画などの制作と編集。</p><span class="more">くわしく見る</span></a>
         <a class="tile" href="services.html#web"><h3>WEB 制作</h3><p>LP、採用サイト、業務で使うシステム・アプリの制作。</p><span class="more">くわしく見る</span></a>
@@ -46,7 +45,7 @@
   <section class="sec">
     <div class="wrap">
       <h2>作ったもの</h2>
-      <p class="sub">開いてすぐ試せるものを並べました。</p>
+      <p class="sub">操作できるデモ、制作の見本、運用中のサイトを紹介します。</p>
       <div class="grid" id="picks" style="padding-bottom:8px"></div>
       <p><a class="textlink" href="demos.html">デモをすべて見る</a></p>
     </div>
@@ -54,7 +53,7 @@
 
   <section class="sec">
     <div class="wrap">
-      <h2>新しい制作記事</h2>
+      <h2 id="articles" style="scroll-margin-top:16px">新しい制作記事</h2>
       <p class="sub">作り方と、つまずいた所を note に書いています。有料の記事もあります。</p>
       <ul class="notes"><li><a href="https://note.com/yuchannel/n/n996491e337f6" target="_blank" rel="noopener"><span>2026/12/05</span><b>小さな制作会社が、AIと分担して売上管理を作った話　見積書から入金まで、ひとつの画面で</b></a></li><li><a href="https://note.com/yuchannel/n/na7d1f83e1b02" target="_blank" rel="noopener"><span>2026/11/24</span><b>Premiereでトラッキングしたマスクの動きを、テキストに貼る。Mac用の拡張機能「Mask Tracker for Premiere」</b></a></li><li><a href="https://note.com/yuchannel/n/n78929c9a5b83" target="_blank" rel="noopener"><span>2026/11/10</span><b>AIに一言たのんだら数分でできた。PDFの結合・分割・並び替えツールの作り方【完成品ダウンロード付き】</b></a></li></ul>
     </div>
@@ -69,19 +68,20 @@
   </section>
 </main>
 
-<footer><div class="wrap"><p class="fnote">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p>運営：YU Lab　© YU Lab</p></div></footer>
+<footer><div class="wrap"><p class="fnote">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p><a href="https://note.com/yuchannel" target="_blank" rel="noopener">YU の note を読む</a></p><p>運営：YU Lab　© YU Lab</p></div></footer>
 <script>
 if (location.hash === "#list") location.replace("demos.html#list");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PICK = ["vote","sales","chatbot","game-coffee","game-fukui","odekake"];
+const PICK = ["sales","mirai-seiki","odekake","vote","chatbot","game-fukui"];
 fetch("demos.json").then(r => { if(!r.ok) throw 0; return r.json(); }).then(all => {
   const list = PICK.map(id => all.find(d => d.id === id)).filter(d => d && d.status === "open" && d.url);
-  document.getElementById("picks").innerHTML = list.map(d => `
+  document.getElementById("picks").innerHTML = list.map((d, i) => `
     <article class="card">
-      <div class="shot"><span class="fallback">${esc(d.name)}</span>${d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy" width="640" height="400" onerror="this.remove()">` : ""}${d.kind ? `<span class="badge kind">${esc(d.kind)}</span>` : ""}</div>
+      <div class="shot"><span class="fallback">${esc(d.name)}</span>${d.image ? `<img src="${esc(d.image)}" alt="" loading="${i < 2 ? "eager" : "lazy"}" width="640" height="400" onerror="this.remove()">` : ""}${d.kind ? `<span class="badge kind">${esc(d.kind)}</span>` : ""}</div>
       <div class="body">
         <h2>${esc(d.name)}</h2>
         <p>${esc(d.summary)}</p>
+        ${d.caution ? `<p class="caution">${esc(d.caution)}</p>` : ""}
         <div class="actions">
           <a class="btn ghost" href="demo.html?id=${esc(d.id)}" aria-label="${esc(d.name)}をくわしく">くわしく</a>
           <a class="btn primary" href="${esc(d.url)}"${/^https?:\/\//.test(d.url) ? ' target="_blank" rel="noopener"' : ""}>${esc(d.cta || "デモを開く")}</a>

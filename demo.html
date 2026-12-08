@@ -85,7 +85,7 @@
 </head>
 <body>
 <header><div class="wrap"><a class="logo" href="./" style="color:inherit;text-decoration:none">YU Lab</a>
-<nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html">デモ</a><a href="demos.html#contact">制作記事</a></nav></div></header>
+<nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html">デモ</a><a href="./#articles">制作記事</a></nav></div></header>
 <main class="detail"><div class="wrap" id="main">読み込み中…</div></main>
 <footer><div class="wrap"><p style="margin:0 0 6px">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p style="margin:0">運営：YU Lab　© YU Lab</p></div></footer>
 <script>
@@ -99,9 +99,9 @@ function show(d){
   document.title = d.name + "｜YU Lab";
   const open = d.status==="open" && d.url;
   const noteLink = d.note && d.note!==d.url ? `<a href="${esc(d.note)}" target="_blank" rel="noopener">${open ? "note の記事を読む" : "開発の内容を note で読む"}</a>` : "";
-  const label = open ? (d.kind ? `<span class="kind">${esc(d.kind)}</span>` : "") : '<span class="kind soon">準備中</span>';
+  const label = d.status==="open" ? (d.kind ? `<span class="kind">${esc(d.kind)}</span>` : "") : '<span class="kind soon">準備中</span>';
   const btn = open ? `<a class="btn primary" href="${esc(d.url)}"${ext(d.url)}>${esc(d.cta||"デモを開く")}</a>` : "";
-  const feats = d.features && d.features.length ? `<h2>${open ? "できること" : "公開予定の機能"}</h2>${list(d.features,"ul")}` : "";
+  const feats = d.features && d.features.length ? `<h2>${d.status==="open" ? "できること" : "公開予定の機能"}</h2>${list(d.features,"ul")}` : "";
   const how = open && d.howto && d.howto.length ? `<h2>使い方</h2>${list(d.howto,"ol")}` : "";
   const hl = d.highlight ? `<h2>見どころ</h2><p>${esc(d.highlight)}</p>` : "";
   el.innerHTML = `
@@ -109,7 +109,7 @@ function show(d){
     <div>${label}</div>
     <h1>${esc(d.name)}</h1>
     <p class="lead">${esc(d.summary)}</p>
-    ${open ? "" : '<p class="status">デモは公開の準備中です。</p>'}
+    ${d.status==="open" ? "" : '<p class="status">デモは公開の準備中です。</p>'}
     <div class="tags">${d.industries.map(i=>`<span>${esc(i)}</span>`).join("")}</div>
     ${btn || noteLink ? `<div class="actions">${btn}${noteLink}</div>` : ""}
     <div class="shot"><span class="fallback">${esc(d.name)}</span>${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.shotAlt||"")}" width="640" height="400" onerror="this.remove()">` : ""}</div>

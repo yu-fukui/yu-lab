@@ -26,9 +26,10 @@
       "イベント・投票"
     ],
     "kind": "操作デモ",
-    "cta": "デモを試す",
+    "cta": "参加者の画面を開く",
     "notice": "試すときは、人に見られてよい写真・動画を使ってください。",
-    "shotAlt": "見本の回の参加画面"
+    "shotAlt": "見本の回の参加画面",
+    "caution": "人に見られてよい写真・動画で試してください。"
   },
   {
     "id": "game-coffee",
@@ -150,7 +151,8 @@
     "kind": "操作デモ",
     "cta": "デモを試す",
     "notice": "自治体名・制度名・金額・日付はすべて架空です。入力した質問は保存されません。個人情報は入力しないでください。1日に使える回数に上限があります。",
-    "shotAlt": "チャットで質問に答えている画面"
+    "shotAlt": "チャットで質問に答えている画面",
+    "caution": "個人情報は入れないでください。質問は AI に送られます。1日の回数に上限があります。"
   },
   {
     "id": "odekake",
@@ -200,12 +202,12 @@
   {
     "id": "machiyori",
     "name": "小売店発注管理",
-    "summary": "お店の発注をまとめて管理するシステム。ログインなしで、見本のデータで試せます。",
+    "summary": "お店の発注をまとめて管理するシステムの紹介です。操作できるデモは準備中です。",
     "industries": [
       "小売店"
     ],
     "image": "images/machiyori.webp",
-    "url": "https://machiyori.pages.dev",
+    "url": "",
     "status": "open",
     "features": [],
     "howto": [],
@@ -214,11 +216,11 @@
       "業務ツール",
       "店舗・集客"
     ],
-    "kind": "操作デモ",
+    "kind": "紹介",
     "cta": "デモを開く",
-    "notice": "画面の発注データは見本です。",
-    "highlight": "ログイン画面にある「ログインせずにデモを見る」から入ります。",
-    "shotAlt": "ログイン画面"
+    "highlight": "見本のデータで操作できるデモを準備しています。",
+    "shotAlt": "ログイン画面",
+    "extUrl": "https://machiyori.pages.dev"
   },
   {
     "id": "linebot",
@@ -327,7 +329,7 @@
     "features": [],
     "howto": [],
     "note": "",
-    "kind": "サービス紹介",
+    "kind": "関係するサービスの紹介",
     "cta": "サービス紹介を見る",
     "categories": [
       "採用・研修",
@@ -350,7 +352,7 @@
     "features": [],
     "howto": [],
     "note": "",
-    "kind": "サービス紹介",
+    "kind": "関係するサービスの紹介",
     "cta": "サービス紹介を見る",
     "categories": [
       "採用・研修",
@@ -362,24 +364,25 @@
   {
     "id": "mitekara-web",
     "name": "ミテカラ｜ホームページ制作",
-    "summary": "北陸の中小企業向けに、先にサンプルサイトを作って見てもらってから決めるホームページ制作の紹介ページ。",
+    "summary": "先にサンプルサイトを作って、見てもらってから依頼を決めるホームページ制作の紹介です。",
     "industries": [
       "店舗・団体の窓口",
       "業種を問わず"
     ],
     "image": "images/mitekara-web.webp",
-    "url": "https://mitekara-lp.vercel.app",
+    "url": "",
     "status": "open",
     "features": [],
     "howto": [],
     "note": "",
-    "kind": "サービス紹介",
+    "kind": "関係するサービスの紹介",
     "cta": "サービス紹介を見る",
     "categories": [
       "店舗・集客"
     ],
     "highlight": "サンプルサイトを見てから依頼を決める流れ",
-    "shotAlt": "紹介ページの最初の画面"
+    "shotAlt": "紹介ページの最初の画面",
+    "extUrl": "https://mitekara-lp.vercel.app"
   },
   {
     "id": "koenavi",
