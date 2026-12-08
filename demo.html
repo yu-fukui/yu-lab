@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>デモの紹介｜YU Lab デモ一覧</title>
+<title>紹介ページ｜YU Lab</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="AIで作ったシステム・アプリのデモ一覧。ブラウザで開いて試せます。">
+<meta name="description" content="YU Lab のツール・ゲーム・サービスの紹介">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231f6f5c%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EYU%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -58,46 +58,70 @@
   .contact{background:var(--surface);border-top:1px solid var(--line);padding:40px 0}
   .contact h2{margin:0 0 .3em;font-size:1.2rem}
   .contact p{margin:0;color:var(--muted)}
-  footer{padding:20px 0;color:var(--muted);font-size:.8rem}
+  footer{padding:20px 0;color:var(--muted);font-size:.875rem}
   @media (max-width:520px){ nav a{margin-left:.8em} .logo small{margin-left:.35em} }
 </style>
 <style>
   .detail{padding:40px 0 56px}
-  .detail .shot{border-radius:12px;border:1px solid var(--line);max-width:720px}
-  .detail h1{font-size:clamp(1.4rem,4vw,1.9rem);margin:24px 0 .3em}
+  .detail a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+  .detail a.btn{text-decoration:none}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .detail .kind{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:.75rem;padding:2px 8px;border-radius:4px}
+  .detail .kind.soon{background:var(--tag);color:var(--muted)}
+  .detail h1{font-size:clamp(1.4rem,4vw,1.9rem);margin:8px 0 .3em;line-height:1.4}
+  .detail .lead{margin:0;max-width:42em}
+  .detail .status{margin:8px 0 0;color:var(--muted)}
+  .detail .tags{margin-top:10px}
+  .detail .actions{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:16px;max-width:none}
+  .detail .actions .btn{flex:0 1 360px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:8px 12px}
+  .detail .shot{border-radius:12px;border:1px solid var(--line);max-width:720px;margin-top:28px}
+  .detail .notice{margin:16px 0 0;color:var(--muted)}
+  .detail .note{display:inline-block}
   .detail h2{font-size:1.05rem;margin:28px 0 .4em}
   .detail ul,.detail ol{margin:0;padding-left:1.4em}
-  .notelink{color:var(--accent);text-decoration:none}
-  .back{display:inline-block;margin-bottom:16px;color:var(--muted);text-decoration:none;font-size:.9rem}
-  .detail .actions{max-width:360px;margin-top:24px}
+  .back{display:inline-block;margin-bottom:16px;color:var(--muted);font-size:.9rem}
+  @media (max-width:520px){ .detail{padding-top:24px} }
 </style>
 </head>
 <body>
 <header><div class="wrap"><a class="logo" href="./" style="color:inherit;text-decoration:none">YU Lab<small>デモ一覧</small></a>
-<nav><a href="./#list">デモ</a><a href="./#contact">お問い合わせ</a></nav></div></header>
+<nav><a href="./#list">デモを見る</a><a href="./#contact">制作記事</a></nav></div></header>
 <main class="detail"><div class="wrap" id="main">読み込み中…</div></main>
-<footer><div class="wrap">© YU Lab</div></footer>
+<footer><div class="wrap"><p style="margin:0 0 6px">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p style="margin:0">© YU Lab</p></div></footer>
 <script>
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const id = new URLSearchParams(location.search).get("id");
-const list = (a, tag) => a && a.length ? `<${tag}>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}>` : "<p>（準備中）</p>";
-fetch("demos.json").then(r=>r.json()).then(demos=>{
-  const d = demos.find(x=>x.id===id); const el = document.getElementById("main");
-  if(!d){ el.innerHTML = '<a class="back" href="./">← 一覧へ</a><p>このデモは見つかりませんでした。</p>'; return; }
-  document.title = d.name + "｜YU Lab デモ一覧";
+const el = document.getElementById("main");
+const back = '<a class="back" href="./#list">← デモ一覧に戻る</a>';
+const list = (a, tag) => `<${tag}>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}>`;
+const ext = u => /^https?:\/\//.test(u) ? ' target="_blank" rel="noopener"' : "";
+function show(d){
+  document.title = d.name + "｜YU Lab";
   const open = d.status==="open" && d.url;
+  const noteLink = d.note && d.note!==d.url ? `<a href="${esc(d.note)}" target="_blank" rel="noopener">${open ? "note の記事を読む" : "開発の内容を note で読む"}</a>` : "";
+  const label = open ? (d.kind ? `<span class="kind">${esc(d.kind)}</span>` : "") : '<span class="kind soon">準備中</span>';
+  const btn = open ? `<a class="btn primary" href="${esc(d.url)}"${ext(d.url)}>${esc(d.cta||"デモを開く")}</a>` : "";
+  const feats = d.features && d.features.length ? `<h2>${open ? "できること" : "公開予定の機能"}</h2>${list(d.features,"ul")}` : "";
+  const how = open && d.howto && d.howto.length ? `<h2>使い方</h2>${list(d.howto,"ol")}` : "";
+  const hl = d.highlight ? `<h2>見どころ</h2><p>${esc(d.highlight)}</p>` : "";
   el.innerHTML = `
-    <a class="back" href="./">← 一覧へ</a>
-    <div class="shot"><span class="fallback">${esc(d.name)}</span>${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.name)}" width="640" height="400" onerror="this.remove()">` : ""}</div>
+    ${back}
+    <div>${label}</div>
     <h1>${esc(d.name)}</h1>
-    <p>${esc(d.summary)}</p>
+    <p class="lead">${esc(d.summary)}</p>
+    ${open ? "" : '<p class="status">デモは公開の準備中です。</p>'}
     <div class="tags">${d.industries.map(i=>`<span>${esc(i)}</span>`).join("")}</div>
-    ${d.note && d.note!==d.url ? `<p><a class="notelink" href="${esc(d.note)}" target="_blank" rel="noopener">note の記事を読む →</a></p>` : ""}
-    <h2>できること</h2>${list(d.features,"ul")}
-    <h2>使い方</h2>${list(d.howto,"ol")}
-    ${d.kind === "サイトの見本" ? `<p class="note">架空の会社・お店のサイトの見本です。実在の会社・お店とは関係ありません。</p>` : (!d.kind || ["操作デモ","会話例"].includes(d.kind)) ? `<p class="note">デモです。実在のデータではありません。個人情報や大切なデータは入れないでください。</p>` : ""}
-    <div class="actions">${open?`<a class="btn primary" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.cta||"デモを開く")}</a>`:`<span class="btn primary" style="opacity:.5">準備中</span>`}</div>`;
-});
+    ${btn || noteLink ? `<div class="actions">${btn}${noteLink}</div>` : ""}
+    <div class="shot"><span class="fallback">${esc(d.name)}</span>${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.shotAlt||"")}" width="640" height="400" onerror="this.remove()">` : ""}</div>
+    ${d.notice ? `<p class="notice">${esc(d.notice)}</p>` : ""}
+    ${hl}${feats}${how}`;
+}
+if(!id){ el.innerHTML = back + '<p>紹介ページが指定されていません。</p>'; }
+else fetch("demos.json").then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(demos => {
+  const d = demos.find(x=>x.id===id);
+  if(!d){ el.innerHTML = back + '<p>この紹介ページは見つかりませんでした。<a href="./#list">デモ一覧へ</a></p>'; return; }
+  show(d);
+}).catch(() => { el.innerHTML = back + '<p>読み込めませんでした。<button type="button" onclick="location.reload()">再読み込み</button></p>'; });
 </script>
 </body>
 </html>
