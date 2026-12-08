@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>デモの紹介｜YU Lab デモ一覧</title>
 <meta name="robots" content="noindex">
+<meta name="description" content="AIで作ったシステム・アプリのデモ一覧。ブラウザで開いて試せます。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231f6f5c%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EYU%3C/text%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#f7f6f2; --surface:#ffffff; --ink:#1f2328; --muted:#5b6370;
@@ -92,7 +94,7 @@ fetch("demos.json").then(r=>r.json()).then(demos=>{
     <h2>できること</h2>${list(d.features,"ul")}
     <h2>使い方</h2>${list(d.howto,"ol")}
     <p class="note">デモです。実在のデータではありません。個人情報や大切なデータは入れないでください。</p>
-    <div class="actions"><a class="btn primary" href="${open?esc(d.url):"#"}" ${open?'target="_blank" rel="noopener"':'aria-disabled="true"'}>${open?"デモを開く":"準備中"}</a></div>`;
+    <div class="actions"><a class="btn primary" href="${open?esc(d.url):"#"}" ${open?'target="_blank" rel="noopener"':'aria-disabled="true"'}>${open?esc(d.cta||"デモを開く"):"準備中"}</a></div>`;
 });
 </script>
 </body>

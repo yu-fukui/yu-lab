@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YU Lab デモ一覧</title>
-<meta name="robots" content="noindex"><!-- 見本のあいだは検索に出さない -->
+<meta name="robots" content="noindex">
+<meta name="description" content="AIで作ったシステム・アプリのデモ一覧。ブラウザで開いて試せます。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231f6f5c%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EYU%3C/text%3E%3C/svg%3E"><!-- 見本のあいだは検索に出さない -->
 <style>
   :root{
     --bg:#f7f6f2; --surface:#ffffff; --ink:#1f2328; --muted:#5b6370;
@@ -71,8 +73,8 @@
   <section class="hero">
     <div class="wrap">
       <h1>AIで作ったシステムを、<br>その場で試せるデモに。</h1>
-      <p>見積・請求の管理、問い合わせ窓口のチャット、PDFの整理など。ブラウザで開いて、そのまま試せます。</p>
-      <span class="note">どのデモも架空のデータで動いています。実在の会社・制度・人物とは関係ありません。</span>
+      <p>見積・請求の管理、問い合わせ窓口のチャット、PDFの整理、写真の投票など。ブラウザで開いて、そのまま試せます。</p>
+      <span class="note">デモに入っているデータは架空のものです。実在の会社・制度・人物とは関係ありません。</span>
     </div>
   </section>
 
@@ -86,7 +88,7 @@
   <section class="contact" id="contact">
     <div class="wrap">
       <h2>お問い合わせ</h2>
-      <p>「うちの業務でも使えるか」など、お気軽にご相談ください。<br>（連絡先は確認中です）</p>
+      <p>「うちの業務でも使えるか」など、お気軽にご相談ください。<br>（連絡先は確認中です）<br>作ったものの記事は <a href="https://note.com/yuchannel" target="_blank" rel="noopener" style="color:var(--accent)">note</a> に書いています。</p>
     </div>
   </section>
 </main>
@@ -118,7 +120,7 @@ function render(filter){
           ${d.note ? `<a class="notelink" href="${esc(d.note)}" target="_blank" rel="noopener">note の記事を読む →</a>` : ""}
           <div class="actions">
             <a class="btn ghost" href="demo.html?id=${esc(d.id)}">くわしく</a>
-            <a class="btn primary" href="${open ? esc(d.url) : "#"}" ${open ? 'target="_blank" rel="noopener"' : 'aria-disabled="true"'}>${open ? "デモを開く" : "準備中"}</a>
+            <a class="btn primary" href="${open ? esc(d.url) : "#"}" ${open ? 'target="_blank" rel="noopener"' : 'aria-disabled="true"'}>${open ? esc(d.cta || "デモを開く") : "準備中"}</a>
           </div>
         </div>
       </article>`;
