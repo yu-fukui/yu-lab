@@ -32,10 +32,12 @@
   .hero p{margin:0;color:var(--muted);max-width:40em}
   .note{display:inline-block;margin-top:18px;background:var(--warn-bg);color:var(--warn);
     padding:6px 12px;border-radius:6px;font-size:.875rem}
-  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
   .filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink);
     padding:6px 14px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer;min-height:44px}
-  .filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+  .filters button[aria-pressed="true"]::before{content:"✓";margin-right:.35em}
+  nav a[aria-current="page"]{font-weight:700;color:var(--accent)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px;padding-bottom:56px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
   .shot{aspect-ratio:16/10;background:var(--tag);display:flex;align-items:center;justify-content:center;
@@ -57,7 +59,7 @@
   .btn.primary{flex:1.25}
   .btn.primary.disabled{background:var(--tag);color:var(--muted);cursor:default}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .count{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .count{margin:0 0 12px;font-size:.9rem;color:var(--muted);font-weight:700}
   .loaderr{padding:24px 0;color:var(--muted)} .loaderr button{margin-left:.6em;font:inherit;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
   .btn.primary{background:var(--accent);color:var(--accent-ink)}
   .btn.ghost{border:1px solid var(--line);color:var(--ink)}
@@ -80,14 +82,14 @@
     :root:not([data-theme="light"]) .btn.primary.disabled{opacity:1;background:#343c3b;color:#b6c2be}
     :root:not([data-theme="light"]) .btn.ghost,:root:not([data-theme="light"]) .filters button[aria-pressed="false"]{border-color:#69737c}
   }
-  @media (max-width:520px){ .back-to-filters{left:0;right:0;bottom:0;border-radius:0;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);min-height:calc(44px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(0,0,0,.15)} .card .shot{aspect-ratio:16/9} header nav{display:flex;align-items:center;gap:12px} header nav a{margin-left:0} }
+  @media (max-width:520px){ .back-to-filters{left:0;right:0;bottom:0;border-radius:0;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);min-height:calc(44px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(0,0,0,.15)} .card .shot{aspect-ratio:16/9} header nav{display:flex;align-items:center;gap:12px} header nav a{margin-left:0} .hero{padding:20px 0 8px} .hero h1{font-size:1.3rem} .hero p{font-size:.9rem;line-height:1.6} .note{margin-top:10px;padding:4px 10px;font-size:.8rem} .filters{flex-wrap:nowrap;overflow-x:auto;margin:8px -16px 10px;padding:2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch} .filters::-webkit-scrollbar{display:none} .filters button{flex:none;white-space:nowrap} .count{margin-bottom:8px} }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <a class="logo" href="./" style="color:inherit;text-decoration:none">YU Lab</a>
-    <nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html">デモ</a><a href="./#articles">制作記事</a></nav>
+    <nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html" aria-current="page">デモ</a><a href="./#articles">制作記事</a></nav>
   </div>
 </header>
 
@@ -95,8 +97,8 @@
   <section class="hero">
     <div class="wrap">
       <h1>AIで作ったアプリ・ツールのデモ一覧</h1>
-      <p>YU Lab が AI を使って作ったアプリやツールを紹介します。写真・動画の投票アプリ、見積書・請求書の売上管理、AI の問い合わせチャット、ブラウザで遊べるゲームは、その場で試せます。配布しているツールやサービスの紹介ページ、サイトの見本も載せています。</p>
-      <span class="note">デモにあらかじめ入っているサンプルデータは架空です。実在の会社・制度・人物とは関係ありません。</span>
+      <p>YU Lab が AI を使って作ったアプリやツールです。その場で試せるデモと、紹介ページ・サイトの見本を載せています。</p>
+      <span class="note">デモのサンプルデータは架空です。</span>
     </div>
   </section>
 
@@ -132,7 +134,7 @@ const countEl = document.getElementById("count");
 
 function render(filter){
   const list = DEMOS.filter(d => !filter || (d.categories || []).includes(filter));
-  countEl.textContent = (filter ? filter + "：" : "すべて：") + list.length + "件";
+  countEl.textContent = (filter || "すべて") + "・" + list.length + "件";
   grid.innerHTML = list.map((d, i) => {
       const open = d.status === "open" && d.url;
       const showNote = d.note && d.note !== d.url;
