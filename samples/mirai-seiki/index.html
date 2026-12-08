@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
-<div id="yulab-bar" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#fff6e0;color:#5a3d00;font:13px/1.6 -apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;padding:8px 16px;text-align:center;border-bottom:1px solid #e9d9a8">YU Lab のデモ：架空の会社「ミライ精機」の採用サイトの見本です。会社・人物・数字はすべて架空です。 <a href="../../" style="color:#1f6f5c;font-weight:700;margin-left:.5em">デモ一覧へ戻る</a></div>
+<div id="yulab-bar" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#fff6e0;color:#5a3d00;font:13px/1.6 -apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;padding:8px 16px;text-align:center;border-bottom:1px solid #e9d9a8">YU Lab のデモ：架空の会社「ミライ精機」の採用サイトの見本です。会社・人物・数字はすべて架空です。 <a href="../../" style="color:#1f6f5c;font-weight:700;margin-left:.5em;display:inline-block;white-space:nowrap">デモ一覧へ戻る</a></div>
 
 <title>ミライ精機 RECRUIT 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +40,7 @@
 
 /* ---------- 2. Base ---------- */
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:var(--head-h)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head-h) + var(--demo-bar-h,0px))}
 body{
   margin:0;
   font-family:var(--font-ja);
@@ -164,7 +164,11 @@ button,input,select,textarea{font:inherit;color:inherit}
     radial-gradient(70% 90% at 12% 78%,rgba(255,90,31,.42),transparent 60%),
     linear-gradient(90deg,rgba(9,20,33,.94) 0%,rgba(9,20,33,.78) 42%,rgba(9,20,33,.35) 100%);
 }
-.hero__inner{position:relative;z-index:2;width:100%;max-width:var(--wrap);margin-inline:auto;padding:calc(var(--head-h) + 40px) var(--gut) 140px}
+.hero__inner{position:relative;z-index:2;width:100%;max-width:var(--wrap);margin-inline:auto;padding:calc(var(--demo-bar-h,0px) + var(--head-h) + 40px) var(--gut) 140px}
+.hero__ja{font-size:14px;letter-spacing:.08em;color:#cdd8e4;margin:0 0 12px}
+.entry-demo{grid-column:1/-1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);padding:12px 14px;font-size:14px;line-height:1.8}
+.entry-done{grid-column:1/-1;background:#fff;color:var(--ink);padding:14px;font-size:14px}
+.hamburger{min-width:44px;min-height:44px}
 .hero__eyebrow{display:flex;align-items:center;gap:14px;font-family:var(--font-en);letter-spacing:.34em;font-size:14px;margin-bottom:26px}
 .hero__eyebrow span{position:relative;padding-left:52px}
 .hero__eyebrow span::before{content:"";position:absolute;left:0;top:50%;width:38px;height:1px;background:var(--accent)}
@@ -507,7 +511,7 @@ button,input,select,textarea{font:inherit;color:inherit}
         <li><a href="#faq"><span class="en">FAQ</span><span class="ja">よくある質問</span></a></li>
       </ul>
       <div class="gnav__foot">
-        <a class="btn btn--ghost" href="tel:0000000000">0000-00-0000<small>平日 9:00-17:00</small></a>
+        <span class="btn btn--ghost">0000-00-0000<small>電話窓口の表示例（架空の番号）</small></span>
       </div>
     </nav>
 
@@ -527,13 +531,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 <!-- ============ HERO ============ -->
 <section class="hero" id="top">
   <div class="hero__bg" aria-hidden="true">
-    <div class="hero__photo ph ph--hero"><span>MAIN PHOTO</span></div>
+    <div class="hero__photo ph ph--hero"></div>
     <div class="hero__grid"></div>
     <div class="hero__glow"></div>
   </div>
 
   <div class="hero__inner">
     <p class="hero__eyebrow"><span>RECRUITING SITE</span><b>2027</b></p>
+    <p class="hero__ja">ミライ精機 2027年採用サイトの見本</p>
     <h1 class="hero__copy">
       <span class="line"><span>削り出すのは、</span></span>
       <span class="line"><span>部品じゃない。</span></span>
@@ -590,7 +595,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <section class="message section section--dark" id="message" aria-labelledby="message-h">
   <div class="container message__inner">
     <div class="message__media reveal">
-      <div class="ph ph--portrait"><span>PHOTO / 代表取締役</span></div>
+      <div class="ph ph--portrait"><span>写真が入る位置（見本）</span></div>
       <p class="message__name"><span>代表取締役社長</span><strong>山口 隆之</strong></p>
     </div>
     <div class="message__body">
@@ -623,7 +628,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <li class="num-card reveal"><p class="num-card__label">未経験入社比率</p><p class="num-card__value"><span class="counter" data-to="90">0</span><em>%</em></p><p class="num-card__note">前職は接客・物流・農業など</p></li>
       <li class="num-card reveal"><p class="num-card__label">3年定着率</p><p class="num-card__value"><span class="counter" data-to="94">0</span><em>%</em></p><p class="num-card__note">直近5年の新卒・中途合算</p></li>
     </ul>
-    <p class="numbers__note">※ 2026年3月時点の実績値（サンプルデータ）</p>
+    <p class="numbers__note">※ 架空のデータです</p>
   </div>
 </section>
 
@@ -638,7 +643,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
     <ul class="work__list">
       <li class="work-card reveal">
-        <div class="work-card__media ph"><span>PHOTO / NC加工</span><b class="work-card__no">01</b></div>
+        <div class="work-card__media ph"><span>写真が入る位置（見本）</span><b class="work-card__no">01</b></div>
         <div class="work-card__body">
           <h3>NCオペレーター<small>機械加工</small></h3>
           <p>マシニングセンタや旋盤に材料をセットし、プログラムを呼び出して削り出す仕事。刃物の交換、寸法の測定、微調整までを一人で担当します。慣れてくると、削っている音だけで機械の調子が分かるように。</p>
@@ -646,7 +651,7 @@ button,input,select,textarea{font:inherit;color:inherit}
         </div>
       </li>
       <li class="work-card reveal">
-        <div class="work-card__media ph"><span>PHOTO / CAD・CAM</span><b class="work-card__no">02</b></div>
+        <div class="work-card__media ph"><span>写真が入る位置（見本）</span><b class="work-card__no">02</b></div>
         <div class="work-card__body">
           <h3>CAD／CAMプログラマ<small>生産技術</small></h3>
           <p>お客様の3Dデータをもとに、どの刃物でどの順番に削るかを設計する仕事。同じ形でも、段取りひとつで加工時間は半分になります。現場と話しながら、いちばん速くて確実な道筋を組み立てます。</p>
@@ -654,7 +659,7 @@ button,input,select,textarea{font:inherit;color:inherit}
         </div>
       </li>
       <li class="work-card reveal">
-        <div class="work-card__media ph"><span>PHOTO / 品質保証</span><b class="work-card__no">03</b></div>
+        <div class="work-card__media ph"><span>写真が入る位置（見本）</span><b class="work-card__no">03</b></div>
         <div class="work-card__body">
           <h3>品質保証<small>検査・測定</small></h3>
           <p>三次元測定機やマイクロメータで、図面通りに仕上がっているかを確かめる最後の砦。数値の裏にある「なぜズレたか」を現場と一緒に追いかけ、次の不良を未然に防ぎます。</p>
@@ -662,7 +667,7 @@ button,input,select,textarea{font:inherit;color:inherit}
         </div>
       </li>
       <li class="work-card reveal">
-        <div class="work-card__media ph"><span>PHOTO / 生産管理</span><b class="work-card__no">04</b></div>
+        <div class="work-card__media ph"><span>写真が入る位置（見本）</span><b class="work-card__no">04</b></div>
         <div class="work-card__body">
           <h3>生産管理<small>調達・納期</small></h3>
           <p>受注から出荷までのスケジュールを組み、材料の手配と進捗をコントロール。工場全体を俯瞰して、人と機械がいちばん気持ちよく動く並べ方を考えるポジションです。</p>
@@ -690,12 +695,12 @@ button,input,select,textarea{font:inherit;color:inherit}
     <header class="sec-head reveal">
       <p class="sec-head__en">PEOPLE</p>
       <h2 class="sec-head__ja" id="people-h">人を知る</h2>
-      <p class="sec-head__lead">3人の先輩に、入社前の不安とその後を聞きました。</p>
+      <p class="sec-head__lead">3人の先輩に、入社前の不安とその後を聞きました（架空の社員インタビュー）。</p>
     </header>
 
     <ul class="people__list">
       <li class="person reveal">
-        <div class="person__media ph"><span>PHOTO / 社員01</span></div>
+        <div class="person__media ph"><span>写真が入る位置（見本）</span></div>
         <div class="person__body">
           <p class="person__quote">「音でわかる」が<br>本当になった日。</p>
           <p class="person__meta"><strong>田中 陽介</strong><span>NCオペレーター／2021年入社（前職：飲食）</span></p>
@@ -703,7 +708,7 @@ button,input,select,textarea{font:inherit;color:inherit}
         </div>
       </li>
       <li class="person reveal">
-        <div class="person__media ph"><span>PHOTO / 社員02</span></div>
+        <div class="person__media ph"><span>写真が入る位置（見本）</span></div>
         <div class="person__body">
           <p class="person__quote">0.005mmを<br>笑って追いかける。</p>
           <p class="person__meta"><strong>佐々木 美咲</strong><span>品質保証／2019年入社（前職：アパレル販売）</span></p>
@@ -711,11 +716,11 @@ button,input,select,textarea{font:inherit;color:inherit}
         </div>
       </li>
       <li class="person reveal">
-        <div class="person__media ph"><span>PHOTO / 社員03</span></div>
+        <div class="person__media ph"><span>写真が入る位置（見本）</span></div>
         <div class="person__body">
           <p class="person__quote">段取りを変えたら、<br>4時間が90分に。</p>
           <p class="person__meta"><strong>中村 拓海</strong><span>CAD／CAM・生産技術／2016年入社</span></p>
-          <p class="person__text">工程を組み替えて加工時間を1/3にできたときは、現場のみんなが自分のことのように喜んでくれました。改善提案は誰が出しても同じ土俵で検討される。年次に関係なく試させてもらえるのが、この会社の一番好きなところです。</p>
+          <p class="person__text">工程を組み替えて加工時間を4時間から90分に短くできたときは、現場のみんなが自分のことのように喜んでくれました。改善提案は誰が出しても同じ土俵で検討される。年次に関係なく試させてもらえるのが、この会社の一番好きなところです。</p>
         </div>
       </li>
     </ul>
@@ -762,6 +767,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <header class="sec-head sec-head--center reveal">
       <p class="sec-head__en">REQUIREMENTS</p>
       <h2 class="sec-head__ja" id="req-h">募集要項</h2>
+      <p class="sec-head__lead">募集条件の記載例（架空）</p>
     </header>
 
     <div class="tabs reveal" data-tabs>
@@ -830,7 +836,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>残業や休日出勤はどのくらいありますか。</summary><div class="faq-item__a"><span>A</span><p>月平均7.2時間、週1回のノー残業デーを設けています。繁忙期に休日出勤をお願いすることはありますが、その場合は必ず振替休日を取得していただきます。</p></div></details>
       <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>女性の社員はいますか。</summary><div class="faq-item__a"><span>A</span><p>全社員の約24%が女性で、品質保証・生産管理・NC加工の各部門で活躍しています。産休・育休からの復帰率は100%、時短勤務の実績もあります。</p></div></details>
       <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>どんな資格が取れますか。</summary><div class="faq-item__a"><span>A</span><p>機械加工技能士（1・2級）、CAD利用技術者、フォークリフト、玉掛け、クレーンなど。受験料・講習費は会社が全額負担し、合格後は資格手当を支給します。</p></div></details>
-      <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>まずは見学だけでも可能ですか。</summary><div class="faq-item__a"><span>A</span><p>もちろんです。応募の意思がなくても構いません。エントリーフォームの「工場見学を希望」を選ぶか、お電話でお気軽にご連絡ください。所要時間は約60分です。</p></div></details>
+      <details class="faq-item reveal"><summary><span class="faq-item__q">Q</span>まずは見学だけでも可能ですか。</summary><div class="faq-item__a"><span>A</span><p>もちろんです。応募の意思がなくても構いません。デモでは、エントリーフォームの「工場見学を希望」を選ぶ操作を試せます。所要時間は約60分です。</p></div></details>
     </div>
   </div>
 </section>
@@ -846,7 +852,8 @@ button,input,select,textarea{font:inherit;color:inherit}
     </header>
 
     <div class="entry__grid">
-      <form class="entry-form reveal" action="#" method="post" novalidate>
+      <form class="entry-form reveal" novalidate onsubmit="return false">
+        <p class="entry-demo">応募フォームの見本です。入力した内容は送られません。試すときは架空の情報を使ってください。</p>
         <div class="field"><label for="f-name">お名前 <b>必須</b></label><input id="f-name" name="name" type="text" required placeholder="福井 太郎" autocomplete="name"></div>
         <div class="field"><label for="f-mail">メールアドレス <b>必須</b></label><input id="f-mail" name="email" type="email" required placeholder="taro@example.com" autocomplete="email"></div>
         <div class="field"><label for="f-tel">電話番号</label><input id="f-tel" name="tel" type="tel" placeholder="090-0000-0000" autocomplete="tel"></div>
@@ -860,18 +867,16 @@ button,input,select,textarea{font:inherit;color:inherit}
           </select>
         </div>
         <div class="field field--full"><label for="f-msg">ご質問・ご要望</label><textarea id="f-msg" name="message" rows="4" placeholder="気になっていることを自由にご記入ください。"></textarea></div>
-        <div class="field field--full field--check">
-          <label class="check"><input type="checkbox" name="agree" required><span>個人情報の取り扱いに同意します</span></label>
-        </div>
-        <button class="btn btn--primary btn--lg btn--block" type="submit"><span>SEND</span><em>この内容で送信する</em></button>
-        <p class="entry-form__note">※ 本ページはデザインサンプルのため、送信は行われません。</p>
+        <button class="btn btn--primary btn--lg btn--block" type="button" id="demo-confirm"><span>CHECK</span><em>入力内容を確認する（デモ）</em></button>
+        <p class="entry-done" id="demo-done" hidden>デモのため、ここで終わりです。入力した内容はどこにも送られていません。</p>
+        
       </form>
 
       <aside class="entry-side reveal">
         <div class="entry-side__card">
           <p class="entry-side__label">お電話でのご応募・お問い合わせ</p>
-          <a class="entry-side__tel" href="tel:0000000000">0000-00-0000</a>
-          <p class="entry-side__hours">採用担当直通／平日 9:00〜17:00</p>
+          <span class="entry-side__tel">0000-00-0000</span>
+          <p class="entry-side__hours">電話窓口の表示例（架空の番号）</p>
         </div>
         <ul class="entry-side__points">
           <li>履歴書なしでOK</li>
@@ -912,8 +917,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 <!-- fixed CTA (SP) -->
 <div class="fixed-cta" aria-hidden="false">
-  <a class="fixed-cta__tel" href="tel:0000000000"><span>電話する</span></a>
-  <a class="fixed-cta__entry" href="#entry"><span>エントリー</span></a>
+  <a class="fixed-cta__tel" href="#work"><span>仕事を見る</span></a>
+  <a class="fixed-cta__entry" href="#entry"><span>エントリー画面を試す</span></a>
 </div>
 
 
@@ -1065,14 +1070,13 @@ button,input,select,textarea{font:inherit;color:inherit}
   /* ---- 7. Form: sample only, no submission ---- */
   var form = document.querySelector('.entry-form');
   if (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      window.alert('デザインサンプルのため送信は行われません。');
-    });
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    var bt = document.getElementById('demo-confirm'), done = document.getElementById('demo-done');
+    if (bt && done) bt.addEventListener('click', function () { done.hidden = false; done.scrollIntoView({block:'nearest'}); });
   }
 })();
 
 </script>
 
-<script>(function(){var b=document.getElementById("yulab-bar"),h=document.getElementById("header");function f(){if(h)h.style.top=b.offsetHeight+"px";}f();addEventListener("resize",f);})();</script>
+<script>(function(){var b=document.getElementById("yulab-bar"),h=document.getElementById("header");function f(){if(h)h.style.top=b.offsetHeight+"px";document.documentElement.style.setProperty("--demo-bar-h",b.offsetHeight+"px");}f();addEventListener("resize",f);})();</script>
 </body></html>
