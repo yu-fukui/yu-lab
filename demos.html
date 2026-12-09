@@ -6,95 +6,32 @@
 <title>デモ一覧｜YU Lab</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="AIで作ったシステム・アプリのデモ一覧。ブラウザで開いて試せます。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231f6f5c%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EYU%3C/text%3E%3C/svg%3E"><!-- 見本のあいだは検索に出さない -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23263F79%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EYU%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/design.css">
 <style>
-  :root{
-    --bg:#f7f6f2; --surface:#ffffff; --ink:#1f2328; --muted:#5b6370;
-    --line:#e3e1da; --accent:#1f6f5c; --accent-ink:#ffffff; --tag:#eef3f1; --warn:#8a5a00; --warn-bg:#fff6e0;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#16181b; --surface:#1f2226; --ink:#e8e9eb; --muted:#a4abb5;
-      --line:#2e3238; --accent:#5fbfa5; --accent-ink:#0f1a17; --tag:#24302c; --warn:#f0c46a; --warn-bg:#2d2616;
-    }
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;line-height:1.75}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
-  header{border-bottom:1px solid var(--line);background:var(--surface)}
-  header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-  .logo{font-weight:700;letter-spacing:.04em}
-  .logo small{font-weight:400;color:var(--muted);margin-left:.5em;font-size:.8rem}
-  nav a{color:var(--ink);text-decoration:none;margin-left:1.2em;font-size:.92rem}
-  .hero{padding:56px 0 36px}
-  .hero h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 .4em;line-height:1.4;word-break:auto-phrase;text-wrap:balance}
-  .hero p{margin:0;color:var(--muted);max-width:40em}
-  .note{display:inline-block;margin-top:18px;background:var(--warn-bg);color:var(--warn);
-    padding:6px 12px;border-radius:6px;font-size:.875rem}
-  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
-  .filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink);
-    padding:6px 14px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer;min-height:44px}
-  .filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
-  .filters button[aria-pressed="true"]::before{content:"✓";margin-right:.35em}
-  nav a[aria-current="page"]{font-weight:700;color:var(--accent)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px;padding-bottom:56px}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-  .shot{aspect-ratio:16/10;background:var(--tag);display:flex;align-items:center;justify-content:center;
-    color:var(--muted);font-size:.85rem;position:relative}
-  .shot{overflow:hidden}
-  .shot .fallback{padding:0 20px;text-align:center;font-weight:700;font-size:1rem;color:var(--muted)}
-  .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .badge.kind{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-  .badge{position:absolute;top:10px;left:10px;background:var(--surface);color:var(--muted);
-    border:1px solid var(--line);font-size:.75rem;padding:2px 8px;border-radius:4px}
-  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
-  .body h2{font-size:1.1rem;margin:0}
-  .body p{margin:0;font-size:.92rem;color:var(--muted)}
-  .tags{display:flex;flex-wrap:wrap;gap:6px}
-  .tags span{background:var(--tag);font-size:.75rem;padding:2px 8px;border-radius:4px}
-  .notelink{font-size:.85rem;color:var(--accent);text-decoration:none}
-  .actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
-  .btn{flex:1;text-align:center;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:.9rem;min-height:44px;display:flex;align-items:center;justify-content:center}
-  .btn.primary{flex:1.25}
-  .btn.primary.disabled{background:var(--tag);color:var(--muted);cursor:default}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .count{margin:0 0 12px;font-size:.9rem;color:var(--muted);font-weight:700}
-  .loaderr{padding:24px 0;color:var(--muted)} .loaderr button{margin-left:.6em;font:inherit;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-  .btn.primary{background:var(--accent);color:var(--accent-ink)}
-  .btn.ghost{border:1px solid var(--line);color:var(--ink)}
-  .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
-  .contact{background:var(--surface);border-top:1px solid var(--line);padding:40px 0}
-  .contact h2{margin:0 0 8px;font-size:1.25rem;line-height:1.4}
-  .contact p{margin:0 0 8px;color:var(--muted);font-size:1rem;max-width:42rem}
-  .contact .notebtn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;margin-top:8px;border:1px solid var(--line);border-radius:8px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;background:var(--bg)}
-  footer p{margin:0 0 6px}
-  footer{padding:20px 0;color:var(--muted);font-size:.875rem}
-  @media (max-width:520px){ nav a{margin-left:.8em;display:inline-flex;align-items:center;min-height:44px;font-size:.85rem} .logo small{margin-left:.35em} .hero{padding:36px 0 24px} .contact{padding:28px 0} .contact .notebtn{display:flex;justify-content:center;width:100%} }
-  .filters{scroll-margin-top:16px}
-  .card .body h2{line-height:1.4;overflow-wrap:anywhere}
-  .card .body p.caution{font-size:.8rem;color:var(--warn);background:var(--warn-bg);padding:4px 8px;border-radius:6px}
-  .card .body p{line-height:1.65}
-  .btn[href]:active,.filters button:active,nav a:active{box-shadow:inset 0 0 0 2px currentColor}
-  .back-to-filters{position:fixed;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10;background:var(--ink);color:var(--bg);text-decoration:none;font-size:.875rem;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
-  .back-to-filters[hidden]{display:none}
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]) .btn.primary.disabled{opacity:1;background:#343c3b;color:#b6c2be}
-    :root:not([data-theme="light"]) .btn.ghost,:root:not([data-theme="light"]) .filters button[aria-pressed="false"]{border-color:#69737c}
-  }
-  @media (max-width:520px){ .back-to-filters{left:0;right:0;bottom:0;border-radius:0;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);min-height:calc(44px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(0,0,0,.15)} .card .shot{aspect-ratio:16/9} header nav{display:flex;align-items:center;gap:12px} header nav a{margin-left:0} .hero{padding:20px 0 8px} .hero h1{font-size:1.3rem} .hero p{font-size:.9rem;line-height:1.6} .note{margin-top:10px;padding:4px 10px;font-size:.8rem} .filters{flex-wrap:nowrap;overflow-x:auto;margin:8px -16px 10px;padding:2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch} .filters::-webkit-scrollbar{display:none} .filters button{flex:none;white-space:nowrap} .count{margin-bottom:8px} }
+/* スマホの最初の画面に1件目の題まで入れる（12/9） */
+@media (max-width:520px){
+  .lead-sec{padding-block:24px 16px}
+  .lead-sec h1{font-size:26px;word-break:auto-phrase;text-wrap:balance}
+  .lead-sec h1 + p{margin-top:8px;font-size:15px;line-height:1.6}
+  .lead-sec p + p{margin-top:4px;font-size:14px}
+  #list{padding-top:16px}
+  .filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * var(--gutter));padding:2px var(--gutter);scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .filters button{flex:none;white-space:nowrap}
+}
 </style>
 </head>
-<body>
+<body class="demo-list">
 <header>
   <div class="wrap">
-    <a class="logo" href="./" style="color:inherit;text-decoration:none">YU Lab</a>
-    <nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html" aria-current="page">デモ</a><a href="./#articles">制作記事</a></nav>
+    <a class="logo" href="./">YU Lab</a>
+    <nav aria-label="メインナビゲーション"><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html" aria-current="page">デモ</a><a href="./#articles">制作記事</a></nav>
   </div>
 </header>
 
 <main>
-  <section class="hero">
+  <section class="lead-sec">
     <div class="wrap">
       <h1>AIで作ったアプリ・ツールのデモ一覧</h1>
       <p>YU Lab が AI を使って作ったアプリやツールです。その場で試せるデモと、紹介ページ・サイトの見本を載せています。</p>
@@ -102,16 +39,16 @@
     </div>
   </section>
 
-  <section id="list">
+  <section class="sec band" id="list">
     <div class="wrap">
       <div class="filters" id="filters" role="group" aria-label="用途で絞り込む" tabindex="-1"></div>
       <p class="count" id="count" aria-live="polite"></p>
-      <div class="grid" id="grid"></div>
-      <a class="back-to-filters" id="toFilters" href="#filters" hidden>絞り込みへ戻る</a>
+      <div class="grid catalog" id="grid"></div>
+      <a class="btn primary back-to-filters" id="toFilters" href="#filters" hidden>絞り込みへ戻る</a>
     </div>
   </section>
 
-  <section class="contact" id="contact">
+  <section class="sec" id="contact">
     <div class="wrap">
       <h2>制作記事</h2>
       <p>デモの作り方や工夫を note にまとめています。</p>
@@ -130,6 +67,7 @@ const filters = document.getElementById("filters");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const CATS = ["業務ツール","動画・制作","イベント・投票","店舗・集客","採用・研修","地域・観光","ゲーム"];
+const localUrl = url => url;
 const countEl = document.getElementById("count");
 
 function render(filter){
@@ -140,21 +78,21 @@ function render(filter){
       const showNote = d.note && d.note !== d.url;
       const live = d.status === "open";
       const primary = open
-        ? `<a class="btn primary" href="${esc(d.url)}"${/^https?:\/\//.test(d.url) ? ' target="_blank" rel="noopener"' : ""}>${esc(d.cta || "デモを開く")}</a>`
+        ? `<a class="btn primary" href="${esc(localUrl(d.url))}"${/^https?:\/\//.test(d.url) ? ' target="_blank" rel="noopener"' : ""}>${esc(d.cta || "デモを開く")}</a>`
         : live ? `<a class="btn primary" href="demo.html?id=${esc(d.id)}">紹介を見る</a>`
         : `<span class="btn primary disabled">準備中</span>`;
       return `
       <article class="card" data-id="${esc(d.id)}">
         <div class="shot">
           <span class="fallback" aria-hidden="true">${esc(d.name)}</span>
-          ${d.image ? `<img src="${esc(d.image)}" alt="" loading="${i === 0 ? "eager" : "lazy"}" width="640" height="400" onerror="this.remove()">` : ""}
-          ${live && d.kind ? `<span class="badge kind">${esc(d.kind)}</span>` : ""}
+          ${d.image ? `<img src="${esc(localUrl(d.image))}" alt="" loading="${i === 0 ? "eager" : "lazy"}" width="640" height="400" onerror="this.remove()">` : ""}
         </div>
         <div class="body">
+          ${live && d.kind ? `<p class="kind">${esc(d.kind)}</p>` : ""}
           <h2>${esc(d.name)}</h2>
           <p>${esc(d.summary)}</p>
           <div class="tags">${d.industries.map(i => `<span>${esc(i)}</span>`).join("")}</div>
-          ${showNote ? `<a class="notelink" href="${esc(d.note)}" target="_blank" rel="noopener">note の記事を読む →</a>` : ""}
+          ${showNote ? `<a class="notelink" href="${esc(localUrl(d.note))}" target="_blank" rel="noopener">note の記事を読む →</a>` : ""}
           ${d.caution ? `<p class="caution">${esc(d.caution)}</p>` : ""}
           <div class="actions">
             ${open || !live ? `<a class="btn ghost" href="demo.html?id=${esc(d.id)}" aria-label="${esc(d.name)}をくわしく">くわしく</a>` : ""}
@@ -193,7 +131,7 @@ load();
   addEventListener("scroll",()=>{const y=scrollY; if(Math.abs(y-lastY)>8){goingUp=y<lastY; lastY=y; upd();}},{passive:true});
   new IntersectionObserver(es=>{es.forEach(e=>{above=!e.isIntersecting && e.boundingClientRect.top<0;});upd();}).observe(f);
   new IntersectionObserver(es=>{es.forEach(e=>{atEnd=e.isIntersecting;});upd();}).observe(c);
-  btn.addEventListener("click",e=>{e.preventDefault();f.scrollIntoView({behavior:"smooth",block:"start"});(f.querySelector('[aria-pressed="true"]')||f).focus({preventScroll:true});});
+  btn.addEventListener("click",e=>{e.preventDefault();f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",block:"start"});(f.querySelector('[aria-pressed="true"]')||f).focus({preventScroll:true});});
 })();
 </script>
 </body>
