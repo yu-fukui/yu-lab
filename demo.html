@@ -7,85 +7,40 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="YU Lab のツール・ゲーム・サービスの紹介">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23263F79%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EYU%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/design.css">
 <style>
-  :root{
-    --bg:#F8F6F0; --surface:#ffffff; --ink:#202631; --muted:#4F5A6A;
-    --line:#A4AEBC; --accent:#263F79; --accent-ink:#ffffff; --tag:#E8EDF5; --warn:#8a5a00; --warn-bg:#fff6e0;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;line-height:1.75}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
-  header{border-bottom:1px solid var(--line);background:var(--surface)}
-  header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-  .logo{font-weight:700;letter-spacing:.04em}
-  .logo small{font-weight:400;color:var(--muted);margin-left:.5em;font-size:.8rem}
-  nav a{color:var(--ink);text-decoration:none;margin-left:1.2em;font-size:.92rem}
-  .hero{padding:56px 0 36px}
-  .hero h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 .4em;line-height:1.4}
-  .hero p{margin:0;color:var(--muted);max-width:40em}
-  .note{display:inline-block;margin-top:18px;background:var(--warn-bg);color:var(--warn);
-    padding:6px 12px;border-radius:6px;font-size:.85rem}
-  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
-  .filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink);
-    padding:6px 14px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
-  .filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;padding-bottom:56px}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
-  .shot{aspect-ratio:16/10;background:var(--tag);display:flex;align-items:center;justify-content:center;
-    color:var(--muted);font-size:.85rem;position:relative}
-  .shot{position:relative;overflow:hidden}
-  .shot .fallback{padding:0 20px;text-align:center;font-weight:700;color:var(--muted)}
-  .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .badge{position:absolute;top:10px;left:10px;background:var(--surface);color:var(--muted);
-    border:1px solid var(--line);font-size:.75rem;padding:2px 8px;border-radius:4px}
-  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
-  .body h2{font-size:1.1rem;margin:0}
-  .body p{margin:0;font-size:.92rem;color:var(--muted)}
-  .tags{display:flex;flex-wrap:wrap;gap:6px}
-  .tags span{background:var(--tag);font-size:.75rem;padding:2px 8px;border-radius:4px}
-  .actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
-  .btn{flex:1;text-align:center;text-decoration:none;padding:9px 0;border-radius:8px;font-size:.9rem}
-  .btn.primary{background:var(--accent);color:var(--accent-ink)}
-  .btn.ghost{border:1px solid var(--line);color:var(--ink)}
-  .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
-  .contact{background:var(--surface);border-top:1px solid var(--line);padding:40px 0}
-  .contact h2{margin:0 0 .3em;font-size:1.2rem}
-  .contact p{margin:0;color:var(--muted)}
-  footer{padding:20px 0;color:var(--muted);font-size:.875rem}
-  @media (max-width:520px){ nav a{margin-left:.8em} .logo small{margin-left:.35em} }
-</style>
-<style>
-  .detail{padding:40px 0 56px}
-  .detail a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-  .detail a.btn{text-decoration:none}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .detail .kind{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:.75rem;padding:2px 8px;border-radius:4px}
-  .detail .kind.soon{background:var(--tag);color:var(--muted)}
-  .detail h1{font-size:clamp(1.4rem,4vw,1.9rem);margin:8px 0 .3em;line-height:1.4}
-  .detail .lead{margin:0;max-width:42em}
-  .detail .status{margin:8px 0 0;color:var(--muted)}
-  .detail .tags{margin-top:10px}
-  .detail .actions{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:16px;max-width:none}
-  .detail .actions .btn{flex:0 1 360px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:8px 12px}
-  .detail .shot{border-radius:8px;border:1px solid var(--line);max-width:720px;margin-top:28px}
-  .detail .notice{margin:12px 0 0;color:var(--muted);max-width:42em}
-  .detail .cap{margin:6px 0 0;color:var(--muted);font-size:.8rem}
-  .back,header nav a{display:inline-flex;align-items:center;min-height:44px}
-  main button{min-height:44px;padding:0 14px;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-  .btn[href]:active,nav a:active{box-shadow:inset 0 0 0 2px currentColor}
-  .detail .note{display:inline-block}
-  .detail h2{font-size:1.05rem;margin:28px 0 .4em}
-  .detail ul,.detail ol{margin:0;padding-left:1.4em}
-  .back{display:inline-block;margin-bottom:16px;color:var(--muted);font-size:.9rem}
-  @media (max-width:520px){ .detail{padding-top:24px} .detail .shot{aspect-ratio:16/9} }
+  /* 紹介ページだけの指定。共通の見た目は assets/design.css */
+  .detail{padding-block:48px 80px}
+  .detail .wrap{max-width:880px}
+  .detail .back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--muted);font-size:14px}
+  .detail .kind{display:inline-block;color:var(--accent);font-size:14px;font-weight:700}
+  .detail .kind.soon{color:var(--muted)}
+  .detail h1{font-size:clamp(28px,4vw,36px);line-height:1.35;margin:4px 0 8px;word-break:auto-phrase}
+  .detail .lead{max-width:42em}
+  .detail .status,.detail .notice{margin-top:8px;color:var(--muted);max-width:42em}
+  .detail .tags{margin-top:12px}
+  .detail .actions{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:24px}
+  .detail .actions .btn{flex:0 1 360px}
+  .detail .actions a:not(.btn){display:inline-flex;align-items:center;min-height:44px}
+  .detail .shot{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:8px;border:1px solid var(--line);background:var(--band);max-width:720px;margin-top:32px;display:flex;align-items:center;justify-content:center}
+  .detail .shot .fallback{padding:0 20px;text-align:center;font-weight:700;color:var(--muted)}
+  .detail .shot img{width:100%}
+  .detail .cap{margin-top:8px;color:var(--muted);font-size:14px}
+  .detail h2{font-size:22px;line-height:1.45;margin:32px 0 8px;letter-spacing:0}
+  .detail ul,.detail ol{margin:0;padding-left:1.4em;list-style:revert}
+  .detail main button,.detail button{min-height:44px;padding:0 14px;font:inherit;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  @media (max-width:760px){ .detail{padding-block:24px 48px} .detail .shot{aspect-ratio:16/9} .detail .actions .btn{flex:1 1 100%} }
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="./" style="color:var(--accent);text-decoration:none;font-size:24px;letter-spacing:-.04em">YU Lab</a>
-<nav><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html">デモ</a><a href="./#articles">制作記事</a></nav></div></header>
+<header>
+  <div class="wrap">
+    <a class="logo" href="./">YU Lab</a>
+    <nav aria-label="メインナビゲーション"><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html" aria-current="page">デモ</a><a href="./#articles">制作記事</a></nav>
+  </div>
+</header>
 <main class="detail"><div class="wrap" id="main">読み込み中…</div></main>
-<footer><div class="wrap"><p style="margin:0 0 6px">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p style="margin:0">この紹介サイトの運営：YU Lab　© YU Lab</p></div></footer>
+<footer><div class="wrap"><p class="fnote">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p>この紹介サイトの運営：YU Lab　© YU Lab</p></div></footer>
 <script>
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const id = new URLSearchParams(location.search).get("id");
