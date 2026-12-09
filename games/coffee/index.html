@@ -12,7 +12,7 @@
    PICTURE: 窓とテラコッタの鉢と木。工程が進むと同じ枠の中が焙煎機やドリッパーに変わる
    COLOUR and TYPE: クリーム地、焙煎ブラウン、完熟チェリーの赤、葉の深緑。Zen Maru Gothic
    LAYOUT: スクロールなしの1画面。上に工程、中央に舞台、下にようすと操作。記録はスマホでは引き出し、PCでは右のタブ */
-:root{color-scheme:light dark;--bg:light-dark(#f4ead9,#1d130d);--card:light-dark(#fffaf1,#2b1d14);--ink:light-dark(#3b2418,#f3e6d4);--muted:light-dark(#8a6f5c,#b89c84);--brown:#6b3f22;--red:#c8323a;--leaf:#2f6b3a;--line:light-dark(#e2d2bb,#4a3426)}
+:root{color-scheme:light dark;--bg:light-dark(#f4ead9,#1d130d);--card:light-dark(#fffaf1,#2b1d14);--ink:light-dark(#3b2418,#f3e6d4);--muted:light-dark(#7d6352,#b89c84);--brown:#6b3f22;--red:#c8323a;--leaf:#2f6b3a;--line:light-dark(#e2d2bb,#4a3426)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -40,11 +40,11 @@ h1{font-weight:700;font-size:clamp(20px,5.4vw,30px);line-height:1.1;margin:0}
 button{font:700 16px "Zen Maru Gothic";border:0;border-radius:14px;padding:8px 12px;min-height:48px;cursor:pointer;background:#fff3e2;color:var(--brown);box-shadow:0 4px 0 #c9ab88;flex:1 1 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button.hot{background:var(--red);color:#fff;box-shadow:0 4px 0 #861d23;flex-basis:100%;animation:pulse .8s infinite alternate}
 button.go{background:var(--leaf);color:#fff;box-shadow:0 4px 0 #1b4223}
-button.fire{background:#e2402c;color:#fff;box-shadow:0 4px 0 #8f2416}
+button.fire{background:#c8331f;color:#fff;box-shadow:0 4px 0 #8f2416}
 button:active,button.held{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
 button:disabled{opacity:.45;cursor:default;transform:none}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.rec{flex:none;min-height:40px;padding:6px 14px;font-size:15px;background:var(--card);border:2px solid var(--line);box-shadow:none}
+.rec{flex:none;min-height:44px;padding:6px 14px;font-size:15px;background:var(--card);border:2px solid var(--line);box-shadow:none}
 @keyframes pulse{to{filter:brightness(1.15)}}
 .side{grid-area:side;display:none;flex-direction:column;min-height:0;background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden}
 .side.open{display:flex;position:fixed;inset:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.35)}
@@ -333,7 +333,7 @@ function roastLoop(t){
 function endRoast(){cancelAnimationFrame(ro.raf);ro.heat=false;S.roast=ro.r;S.roastName=rname(ro.r);S.scorch=ro.sc;save();sceneRoast();
   say(ro.r<20?"まだ青い…生焼けになっちゃった":ro.r>=95?"真っ黒に焦げた…":`${S.roastName}ローストで仕上がり！ いい香り`);
   ctrl.innerHTML="";btn("抽出へ",()=>go("brew"),"go")}
-function ctlRoast(){ctrl.innerHTML="";holdBtn("押して加熱","",()=>{ro.heat=true},()=>{ro.heat=false}).style.background="#e2402c";
+function ctlRoast(){ctrl.innerHTML="";holdBtn("押して加熱","",()=>{ro.heat=true},()=>{ro.heat=false}).style.background="#c8331f";
   ctrl.lastChild.style.color="#fff";btn("取り出す",()=>{if(ro.r<5){say("まだ温めはじめたばかり");return}endRoast()},"go")}
 
 /* ---------- 抽出 ---------- */
