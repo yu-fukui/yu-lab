@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>デモ一覧｜YU Lab</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="AIで作ったシステム・アプリのデモ一覧。ブラウザで開いて試せます。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23263F79%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EYU%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="design.css">
+</head>
+<body class="demo-list">
+<header>
+  <div class="wrap">
+    <a class="logo" href="index.html">YU Lab</a>
+    <nav aria-label="メインナビゲーション"><a href="about.html">できること</a><a href="services.html">サービス</a><a href="demos.html" aria-current="page">デモ</a><a href="index.html#articles">制作記事</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="lead-sec">
+    <div class="wrap">
+      <h1>AIで作ったアプリ・ツールのデモ一覧</h1>
+      <p>YU Lab が AI を使って作ったアプリやツールです。その場で試せるデモと、紹介ページ・サイトの見本を載せています。</p>
+      <span class="note">デモのサンプルデータは架空です。</span>
+    </div>
+  </section>
+
+  <section class="sec band" id="list">
+    <div class="wrap">
+      <div class="filters" id="filters" role="group" aria-label="用途で絞り込む" tabindex="-1"></div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div class="grid catalog" id="grid"></div>
+      <a class="btn primary back-to-filters" id="toFilters" href="#filters" hidden>絞り込みへ戻る</a>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="wrap">
+      <h2>制作記事</h2>
+      <p>デモの作り方や工夫を note にまとめています。</p>
+      <p><a class="notebtn" href="https://note.com/yuchannel" target="_blank" rel="noopener">YU Lab の note を読む</a></p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><p class="fnote">見本のページには架空のデータを使っています。試すときは、個人情報や仕事の大切な情報を入れないでください。</p><p>運営：YU Lab　© YU Lab</p></div></footer>
+
+<script>
+let DEMOS = [];
+
+const grid = document.getElementById("grid");
+const filters = document.getElementById("filters");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const CATS = ["業務ツール","動画・制作","イベント・投票","店舗・集客","採用・研修","地域・観光","ゲーム"];
+const localUrl = url => /^https?:\/\//.test(url) ? url : "../" + url;
+const countEl = document.getElementById("count");
+
+function render(filter){
+  const list = DEMOS.filter(d => !filter || (d.categories || []).includes(filter));
+  countEl.textContent = (filter || "すべて") + "・" + list.length + "件";
+  grid.innerHTML = list.map((d, i) => {
+      const open = d.status === "open" && d.url;
+      const showNote = d.note && d.note !== d.url;
+      const live = d.status === "open";
+      const primary = open
+        ? `<a class="btn primary" href="${esc(localUrl(d.url))}"${/^https?:\/\//.test(d.url) ? ' target="_blank" rel="noopener"' : ""}>${esc(d.cta || "デモを開く")}</a>`
+        : live ? `<a class="btn primary" href="../demo.html?id=${esc(d.id)}">紹介を見る</a>`
+        : `<span class="btn primary disabled">準備中</span>`;
+      return `
+      <article class="card" data-id="${esc(d.id)}">
+        <div class="shot">
+          <span class="fallback" aria-hidden="true">${esc(d.name)}</span>
+          ${d.image ? `<img src="${esc(localUrl(d.image))}" alt="" loading="${i === 0 ? "eager" : "lazy"}" width="640" height="400" onerror="this.remove()">` : ""}
+        </div>
+        <div class="body">
+          ${live && d.kind ? `<p class="kind">${esc(d.kind)}</p>` : ""}
+          <h2>${esc(d.name)}</h2>
+          <p>${esc(d.summary)}</p>
+          <div class="tags">${d.industries.map(i => `<span>${esc(i)}</span>`).join("")}</div>
+          ${showNote ? `<a class="notelink" href="${esc(localUrl(d.note))}" target="_blank" rel="noopener">note の記事を読む →</a>` : ""}
+          ${d.caution ? `<p class="caution">${esc(d.caution)}</p>` : ""}
+          <div class="actions">
+            ${open || !live ? `<a class="btn ghost" href="../demo.html?id=${esc(d.id)}" aria-label="${esc(d.name)}をくわしく">くわしく</a>` : ""}
+            ${primary}
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+}
+
+function setup(){
+const used = CATS.filter(c => DEMOS.some(d => (d.categories || []).includes(c)));
+filters.innerHTML = [`<button aria-pressed="true" data-f="">すべて</button>`]
+  .concat(used.map(i => `<button aria-pressed="false" data-f="${esc(i)}">${esc(i)}</button>`)).join("");
+filters.addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  filters.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render(b.dataset.f);
+});
+render("");
+}
+function load(){
+  fetch("../demos.json").then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { DEMOS = d; setup(); })
+    .catch(() => { grid.innerHTML = '<p class="loaderr" role="alert">一覧を読み込めませんでした。<button type="button" onclick="location.reload()">再読み込み</button></p>'; });
+}
+load();
+
+// 絞り込みへ戻る：絞り込みが画面の上へ出ていて、上へ戻ろうとしているときだけ出す。下の欄が見えたら隠す
+(function(){
+  const btn=document.getElementById("toFilters"), f=document.getElementById("filters"), c=document.getElementById("contact");
+  if(!("IntersectionObserver" in window)) return;
+  let above=false, atEnd=false, goingUp=false, lastY=scrollY;
+  const small=matchMedia("(max-width:520px)");
+  const upd=()=>{btn.hidden=!(above&&!atEnd&&(small.matches||goingUp));};
+  addEventListener("scroll",()=>{const y=scrollY; if(Math.abs(y-lastY)>8){goingUp=y<lastY; lastY=y; upd();}},{passive:true});
+  new IntersectionObserver(es=>{es.forEach(e=>{above=!e.isIntersecting && e.boundingClientRect.top<0;});upd();}).observe(f);
+  new IntersectionObserver(es=>{es.forEach(e=>{atEnd=e.isIntersecting;});upd();}).observe(c);
+  btn.addEventListener("click",e=>{e.preventDefault();f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",block:"start"});(f.querySelector('[aria-pressed="true"]')||f).focus({preventScroll:true});});
+})();
+</script>
+</body>
+</html>
