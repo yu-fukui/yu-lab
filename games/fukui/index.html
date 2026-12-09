@@ -12,7 +12,7 @@
    PICTURE: 中央のゲーム箱そのもの。横に47都道府県ランキングの番付表
    COLOUR and TYPE: 日本海ティール地、越前がにの赤、雪の白、恐竜の緑を差し色。Dela Gothic One + M PLUS Rounded
    LAYOUT: 上に順位バナー、下に箱と番付。600px未満は縦積み */
-:root{color-scheme:light dark;--bg:light-dark(#0f6b7f,#06303a);--sea:light-dark(#0b5566,#04232b);--ink:#fff;--paper:light-dark(#fffaf0,#16343b);--pink:light-dark(#1d2a2e,#e8f1f2);--red:#e2402c;--gold:#ffcf33;--muted:light-dark(#5d6b6f,#9fb5ba)}
+:root{color-scheme:light dark;--bg:light-dark(#0f6b7f,#06303a);--sea:light-dark(#0b5566,#04232b);--ink:#fff;--paper:light-dark(#fffaf0,#16343b);--pink:light-dark(#1d2a2e,#e8f1f2);--red:#c8331f;--gold:#ffcf33;--muted:light-dark(#5d6b6f,#9fb5ba)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
@@ -354,7 +354,7 @@ function render(){
   const warn=danger>0;
   ctx.strokeStyle=warn?`rgba(226,64,44,${.5+.5*Math.sin(Date.now()/80)})`:"rgba(122,74,34,.35)";
   ctx.setLineDash([8,8]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,LINE);ctx.lineTo(W,LINE);ctx.stroke();ctx.setLineDash([]);
-  if(danger>20&&!over){const sec=Math.max(0,(DANGER-danger)/60);ctx.fillStyle="#e2402c";ctx.font='700 15px "M PLUS Rounded 1c",sans-serif';ctx.textAlign="right";ctx.fillText(`あふれるまで あと約${sec.toFixed(1)}秒`,W-8,LINE-8)}
+  if(danger>20&&!over){const sec=Math.max(0,(DANGER-danger)/60);ctx.fillStyle="#c8331f";ctx.font='700 15px "M PLUS Rounded 1c",sans-serif';ctx.textAlign="right";ctx.fillText(`あふれるまで あと約${sec.toFixed(1)}秒`,W-8,LINE-8)}
   if(combo>1&&comboT>0){ctx.fillStyle="rgba(255,207,51,.9)";ctx.fillRect(0,0,W*comboT/70,6);ctx.fillStyle="#a3171b";ctx.font='700 13px "M PLUS Rounded 1c",sans-serif';ctx.textAlign="left";ctx.fillText(`連鎖 ×${(1+Math.min(combo-1,9)*.5).toFixed(1)}`,8,22)}
   if(!over&&!paused){
     const r=R[cur],x=Math.max(r,Math.min(W-r,aimX));
