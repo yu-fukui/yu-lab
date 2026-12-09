@@ -9,6 +9,45 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23263F79%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EYU%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/design.css">
 <link rel="stylesheet" href="assets/bright.css">
+<style>
+.hv-switcher { min-width: 0; }
+.hv-panel {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.hv-panel[aria-hidden="false"] { opacity: 1; }
+.hv-fade .hv-panel { transition: opacity .6s ease; }
+
+.hv-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.hv-controls .hv-btn {
+  flex: 0 0 auto;
+  min-width: 44px;
+  padding-inline: 10px;
+  cursor: pointer;
+}
+.hv-controls [aria-current="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.hv-controls button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hv-controls button:disabled { cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-fade .hv-panel { transition: none; }
+}
+</style>
 </head>
 <body class="home">
 <header>
@@ -31,21 +70,37 @@
         </div>
         <p class="hv-note">ご相談の窓口は準備中です。</p>
       </div>
-      <div class="hv-arts" id="hvArts">
-      <div class="hv-art hv-art-a is-on" id="hvA">
-        <div class="hv-stage" aria-hidden="true">
-          <div class="hv-plane">
-            <div class="hv-col">
-              <div class="hv-card"><img src="images/mitekara.webp" alt="" width="640" height="400"></div>
-              <div class="hv-card"><img src="images/game-fukui.webp" alt="" width="640" height="400"></div>
-              <div class="hv-card"><img src="images/mask-tracker.webp" alt="" width="640" height="400"></div>
-              <div class="hv-card"><img src="images/ekimae.webp" alt="" width="640" height="400"></div>
-              <div class="hv-card"><img src="images/mitekara-web.webp" alt="" width="640" height="400"></div>
+      <div class="hv-switcher">
+        <div class="hv-art hv-switch-art">
+          <div class="hv-panel" id="hvA" aria-hidden="true" inert>
+            <div class="hv-stage" aria-hidden="true">
+              <div class="hv-plane">
+                <div class="hv-col"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hv-panel hv-art-b" id="hvB" aria-hidden="true" inert>
+            <div class="hv-device">
+              <div class="hv-screen">
+                <img data-src="images/sales.webp" alt="" width="640" height="400">
+              </div>
             </div>
           </div>
         </div>
+        <div class="hv-controls" hidden>
+          <button type="button" class="hv-btn" aria-controls="hvA">3D のカード</button>
+          <button type="button" class="hv-btn" aria-controls="hvB">ノートパソコン</button>
+          <button type="button" class="hv-btn" id="hvMotion" aria-pressed="false">動きを止める</button>
+        </div>
+        <template id="hvMobile">
+          <div class="hv-card"><img src="images/mitekara.webp" alt="" width="640" height="400"></div>
+          <div class="hv-card"><img src="images/game-fukui.webp" alt="" width="640" height="400"></div>
+          <div class="hv-card"><img src="images/mask-tracker.webp" alt="" width="640" height="400"></div>
+          <div class="hv-card"><img src="images/ekimae.webp" alt="" width="640" height="400"></div>
+          <div class="hv-card"><img src="images/mitekara-web.webp" alt="" width="640" height="400"></div>
+        </template>
         <template id="hvDesktopLead">
-          <div class="hv-card"><img src="images/sales.webp" alt="" width="640" height="400"></div>
+          <div class="hv-card"><img src="images/service-ai.webp" alt="" width="800" height="500"></div>
         </template>
         <template id="hvDesktop">
           <div class="hv-col hv-col-middle">
@@ -65,19 +120,6 @@
             <div class="hv-card"><img src="images/mitekara-training.webp" alt="" width="640" height="400"></div>
           </div>
         </template>
-      </div>
-      <div class="hv-art hv-art-b" id="hvB" aria-hidden="true">
-        <div class="hv-device">
-          <div class="hv-screen">
-            <img data-src="images/sales.webp" alt="" width="640" height="400">
-          </div>
-        </div>
-      </div>
-      <div class="hv-switch" role="group" aria-label="右の絵の切り替え">
-        <button type="button" class="hv-dot" id="hvDotA" aria-pressed="true" aria-label="作ったものが流れる絵を出す"></button>
-        <button type="button" class="hv-dot" id="hvDotB" aria-pressed="false" aria-label="売上管理の画面の絵を出す"></button>
-        <button type="button" class="hv-pause" id="hvPause" aria-pressed="false">動きを止める</button>
-      </div>
       </div>
     </div>
   </section>
@@ -247,7 +289,21 @@ const desktop = matchMedia('(min-width: 761px)');
 const desktopCards = document.getElementById('hvDesktop');
 const desktopLead = document.getElementById('hvDesktopLead');
 const firstColumn = plane.firstElementChild;
-const mobileCards = [...firstColumn.children];
+const mobileCards = document.getElementById('hvMobile').content.children;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const art = hero.querySelector('.hv-switch-art');
+const controls = hero.querySelector('.hv-controls');
+const choices = [...controls.querySelectorAll('[aria-controls]')];
+const panels = choices.map(choice => document.getElementById(choice.getAttribute('aria-controls')));
+const laptopImage = panels[1].querySelector('img');
+const motion = document.getElementById('hvMotion');
+
+let current = reducedMotion.matches ? 1 : 0;
+let inView = false;
+let stopped = false;
+let timer;
+let selection = 0;
+let laptopReady;
 
 function repeatCards(column) {
   const cards = [...column.children];
@@ -258,59 +314,96 @@ function repeatCards(column) {
 }
 
 function updateColumns() {
-  firstColumn.replaceChildren(...mobileCards);
+  firstColumn.replaceChildren(...Array.from(mobileCards, card => card.cloneNode(true)));
+  plane.querySelectorAll('.hv-col:not(:first-child)').forEach(column => column.remove());
   if (desktop.matches) {
     firstColumn.append(desktopLead.content.cloneNode(true));
     const columns = desktopCards.content.cloneNode(true);
     columns.querySelectorAll('.hv-col').forEach(repeatCards);
     plane.append(columns);
-  } else {
-    plane.querySelectorAll('.hv-col:not(:first-child)').forEach(column => column.remove());
   }
   repeatCards(firstColumn);
 }
 
-updateColumns();
-hero.classList.add('hv-ready');
-desktop.addEventListener('change', updateColumns);
+function loadLaptop() {
+  if (!laptopReady) {
+    laptopImage.src = laptopImage.dataset.src;
+    laptopReady = laptopImage.decode().catch(() => {});
+  }
+  return laptopReady;
+}
 
-const pause = document.getElementById('hvPause');
-pause.addEventListener('click', () => {
-  const stopped = hero.classList.toggle('hv-stop');
-  pause.setAttribute('aria-pressed', stopped);
-  pause.textContent = stopped ? '動きを再開' : '動きを止める';
+function show(index) {
+  if (index === 0 && !hero.classList.contains('hv-ready')) {
+    updateColumns();
+    hero.classList.add('hv-ready');
+  }
+  if (index === 1) loadLaptop();
+  current = index;
+  panels.forEach((panel, position) => {
+    const active = position === current;
+    panel.setAttribute('aria-hidden', String(!active));
+    panel.inert = !active;
+    choices[position].setAttribute('aria-current', String(active));
+  });
+}
+
+function syncMotion() {
+  clearTimeout(timer);
+  timer = undefined;
+  const running = inView && !document.hidden && !reducedMotion.matches && !stopped;
+  hero.classList.toggle('hv-stop', !running || current !== 0);
+  motion.disabled = reducedMotion.matches;
+  motion.setAttribute('aria-pressed', String(stopped || reducedMotion.matches));
+  motion.textContent = stopped ? '動きを再開' : '動きを止める';
+
+  if (running) {
+    const nextTimer = setTimeout(async () => {
+      const next = 1 - current;
+      if (next === 1) await loadLaptop();
+      if (timer !== nextTimer) return;
+      show(next);
+      syncMotion();
+    }, 7000);
+    timer = nextTimer;
+  }
+}
+
+choices.forEach((choice, index) => {
+  choice.addEventListener('click', async () => {
+    const request = ++selection;
+    stopped = true;
+    syncMotion();
+    if (index === 1) await loadLaptop();
+    if (request !== selection) return;
+    show(index);
+    syncMotion();
+  });
 });
 
-/* 右の絵（A：流れるカード／B：売上管理の画面）を切り替える。見出しとボタンは動かさない */
-const arts = [document.getElementById('hvA'), document.getElementById('hvB')];
-const dots = [document.getElementById('hvDotA'), document.getElementById('hvDotB')];
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const bImg = arts[1].querySelector('img[data-src]');
-let current = 0;
-function loadB() { if (bImg && !bImg.src) bImg.src = bImg.dataset.src; }
-function show(n) {
-  if (n === 1) loadB();
-  current = n;
-  arts.forEach((art, i) => art.classList.toggle('is-on', i === n));
-  dots.forEach((dot, i) => dot.setAttribute('aria-pressed', i === n));
-}
-dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); userPicked = true; }));
-let userPicked = false;
-/* 2枚目の画像は、ページを読み終えてから読む */
-addEventListener('load', () => setTimeout(loadB, 1500));
-setInterval(() => {
-  if (reduce.matches || userPicked || document.hidden) return;
-  if (hero.classList.contains('hv-stop') || hero.classList.contains('hv-off')) return;
-  if (hero.matches(':hover') && matchMedia('(hover:hover)').matches) return;
-  if (hero.contains(document.activeElement) && document.activeElement.matches('.hv-dot')) return;
-  show(current ? 0 : 1);
-}, 7000);
+motion.addEventListener('click', () => {
+  stopped = !stopped;
+  syncMotion();
+});
 
-if ('IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    hero.classList.toggle('hv-off', !entry.isIntersecting);
-  }).observe(document.getElementById('hvArts'));
-}
+show(current);
+syncMotion();
+controls.hidden = false;
+
+requestAnimationFrame(() => requestAnimationFrame(() => art.classList.add('hv-fade')));
+desktop.addEventListener('change', () => {
+  if (hero.classList.contains('hv-ready')) updateColumns();
+});
+reducedMotion.addEventListener('change', () => {
+  ++selection;
+  if (reducedMotion.matches) show(1);
+  syncMotion();
+});
+document.addEventListener('visibilitychange', syncMotion);
+new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting;
+  syncMotion();
+}).observe(art);
 </script>
 </body>
 </html>

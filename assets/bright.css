@@ -300,22 +300,3 @@ footer {
   .hv-ready .hv-col { animation: none; }
   .hv-pause { display: none; }
 }
-
-
-/* 右の絵の切り替え（A と B。代表 12/9「どちらも採用して切り替わるように」） */
-.hv-arts { position: relative; min-width: 0; height: clamp(340px, 43vw, 550px); }
-.hv-arts .hv-art { position: absolute; inset: 0; height: auto; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s linear .9s; }
-.hv-arts .hv-art.is-on { opacity: 1; visibility: visible; transition: opacity .9s ease; }
-.hv-switch { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 4px; }
-.hv-dot { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-.hv-dot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); background: var(--surface); }
-.hv-dot[aria-pressed="true"]::before { background: var(--accent); width: 28px; border-radius: 6px; }
-.hv-switch .hv-pause { position: static; margin-left: 8px; }
-.hv:not(.hv-ready) .hv-switch .hv-pause { display: inline-flex; }
-@media (max-width: 760px) {
-  .hv-arts { height: clamp(260px, 74vw, 460px); padding-bottom: 44px; }
-  .hv-arts .hv-art { inset: 0 0 44px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hv-arts .hv-art, .hv-arts .hv-art.is-on { transition: none; }
-}
