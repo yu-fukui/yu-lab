@@ -350,7 +350,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
 /* サービス紹介の画像（12/9） */
-.svc-img { display: block; width: 100%; height: auto; margin-top: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--band); }
+.svc-img { display: block; width: 100%; height: auto; margin-top: 24px; border-radius: 8px; background: var(--band); }
 
 /* ヘッダーを画面の上に付いてこさせる（12/9） */
 header { position: sticky; top: 0; z-index: 30; }

@@ -2,6 +2,8 @@
 
 代表の指示：「メインビジュアルをもとに、各ページをリッチに仕上げて。画像や背景のデザインなど、Codex と相談し、デザイン・パーツ制作を Codex に依頼すること」。
 
+> 12/9 追記：このあと代表の決定で、公開ページは明るい版になった（白い地、琥珀の差し色、トップの絵は A と B が切り替わる。docs/design-direction.md の「明るい版に変更」）。下の「濃紺の地」「メインビジュアルの地 #141D33」は、明るい版の色（assets/bright.css）に読みかえる。頼みたいこと（題の帯、サービスの画像、イメージカット、背景のパーツ）は同じ。
+
 ## 今の状態（公開中）
 
 - https://yu-lab.fukui-fukui.com （index.html／about.html／services.html／demos.html／demo.html?id=…）。共通の CSS は assets/design.css、方針は docs/design-direction.md。
