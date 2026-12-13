@@ -36,8 +36,8 @@
 ## 載せているもの（17件）
 | id | 名前 | 状態 | URL |
 |---|---|---|---|
-| pdf | PDFツール | open | https://note.com/yuchannel/n/n78929c9a5b83 |
-| mask-tracker | Mask Tracker for Premiere | open | https://note.com/yuchannel/n/na7d1f83e1b02 |
+| pdf | PDFツール | open | https://note.com/yu_lab_note/n/n78929c9a5b83 |
+| mask-tracker | Mask Tracker for Premiere | open | https://note.com/yu_lab_note/n/na7d1f83e1b02 |
 | vote | 写真・動画 投票アプリ「みんなで投票」 | open | https://photo-vote-one.vercel.app |
 | machiyori | 小売店発注管理 | open | https://machiyori.pages.dev |
 | game-coffee | わたしのコーヒーの木 | open | games/coffee/ |
