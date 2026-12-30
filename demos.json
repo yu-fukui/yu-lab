@@ -494,6 +494,75 @@
     "shotAlt": "見本サイトの最初の画面"
   },
   {
+    "id": "megane-sumi",
+    "name": "眼鏡工房 澄",
+    "summary": "架空の鯖江のメガネ店のサイトの見本。スクロールに合わせてメガネが回りながら近づき、部品に分かれてまた組み上がります。店・商品・価格はすべて架空です。",
+    "industries": [
+      "小売店"
+    ],
+    "image": "images/megane-sumi.webp",
+    "url": "samples/megane-sumi/",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "cta": "見本を見る",
+    "kind": "サイトの見本",
+    "categories": [
+      "店舗・集客"
+    ],
+    "notice": "架空のメガネ店のサイトの見本です。フォームには本当の連絡先を入れないでください。",
+    "highlight": "スクロールで動くメガネ（回転・分解図・回転台）",
+    "shotAlt": "見本サイトの最初の画面"
+  },
+  {
+    "id": "shiomi",
+    "name": "海の宿 汐見",
+    "summary": "架空の越前海岸の宿のサイトの見本。暖簾が開いて海へ入っていく最初の画面、障子と窓の奥行き、回りながら手前に来る料理の皿をスクロールで見せます。宿・料金はすべて架空です。",
+    "industries": [
+      "観光・地域"
+    ],
+    "image": "images/shiomi.webp",
+    "url": "samples/shiomi/",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "cta": "見本を見る",
+    "kind": "サイトの見本",
+    "categories": [
+      "地域・観光",
+      "店舗・集客"
+    ],
+    "notice": "架空の宿のサイトの見本です。フォームには本当の連絡先を入れないでください。",
+    "highlight": "スクロールで開く暖簾と、回る料理の皿",
+    "shotAlt": "見本サイトの最初の画面"
+  },
+  {
+    "id": "shizukusha",
+    "name": "しずく舎酒造",
+    "summary": "架空の福井の酒蔵のサイトの見本。瓶が起き上がって回る最初の画面、削れていく米と酒造りの工程、3銘柄の回転台までをスクロールで見せます。蔵・銘柄・価格はすべて架空です。",
+    "industries": [
+      "小売店",
+      "観光・地域"
+    ],
+    "image": "images/shizukusha.webp",
+    "url": "samples/shizukusha/",
+    "status": "open",
+    "features": [],
+    "howto": [],
+    "note": "",
+    "cta": "見本を見る",
+    "kind": "サイトの見本",
+    "categories": [
+      "店舗・集客",
+      "地域・観光"
+    ],
+    "notice": "架空の酒蔵のサイトの見本です。購入・申込みはできません。フォームには本当の連絡先を入れないでください。",
+    "highlight": "スクロールで回る瓶と、3銘柄の回転台",
+    "shotAlt": "見本サイトの最初の画面"
+  },
+  {
     "id": "threads-kit",
     "name": "Threads 自動投稿キット",
     "summary": "Threads の予約投稿と、AI で翌日分の下書きを作る手順をまとめた記事です。自前のサーバーは要りません。",
